@@ -14332,12 +14332,23 @@ if (el) el.value = '0';
 const el = document.getElementById(id);
 if (el) el.value = '';
 });
+if (window.syncKasirAkunDropdownRestrictions) window.syncKasirAkunDropdownRestrictions();
 if (window.hitungCuan) window.hitungCuan();
 if (window.cekValidasiPasanganNominalAkunUI) window.cekValidasiPasanganNominalAkunUI();
 if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
-window.showToast("🎁 Mode Bonus / Komisi / Bunga aktif: Modal diset Rp 0 (100% Cuan & Tambah Saldo) dan tidak dihitung jumlah pelanggan (0 ORG).", "info");
+window.showToast("🎁 Mode Bonus / Komisi / Bunga aktif: Akun Server (DIGIPOS, SIDIVA, SIMPEL, RITA, O KUOTA, PROPANA, KOMISI EDC) kini terbuka di Akun Masuk, Modal Rp 0, dan 0 Pelanggan (0 ORG).", "info");
 } else {
 if (chkCust) chkCust.checked = true;
+const serverSet = new Set((window.ATURAN_AKUN_KASIR?.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim()));
+['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2'].forEach(id => {
+const el = document.getElementById(id);
+if (el && serverSet.has(String(el.value || '').toUpperCase().trim())) {
+el.value = '';
+}
+});
+if (window.syncKasirAkunDropdownRestrictions) window.syncKasirAkunDropdownRestrictions();
+if (window.cekValidasiPasanganNominalAkunUI) window.cekValidasiPasanganNominalAkunUI();
+if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
 }
 };
 window.onToggleMutasiCabangKasir = function(checked) {
@@ -15389,16 +15400,30 @@ const editId = document.getElementById('editTrxId')?.value || '';
 const editTrxObj = editId ? (window.transaksiJurnal || []).find(x => x.id == editId) : null;
 const matchedVlookup = window.findMasterVlookupRule ? window.findMasterVlookupRule(ketRaw) : null;
 const vlookupUsesTedc = Boolean(matchedVlookup && (matchedVlookup.akunMasuk === 'KOMISI EDC' || matchedVlookup.akunMasuk2 === 'KOMISI EDC'));
-const allowTedc = window.isKeteranganT_EDC(ketRaw) || vlookupUsesTedc || Boolean(editTrxObj && window.isKeteranganT_EDC(editTrxObj.ket || ''));
+const isBonusChecked = Boolean(document.getElementById('chkIsBonusNonPelanggan')?.checked);
+const serverList = (window.ATURAN_AKUN_KASIR?.BLOKIR_MASUK_SERVER || ['O KUOTA', 'ORDER KUOTA', 'RITA', 'SIDIVA', 'SIMPEL', 'PROPANA', 'DIGIPOS']).map(x => String(x).toUpperCase().trim());
+const serverSet = new Set(serverList);
+const editUsesServerMasuk = Boolean(editTrxObj && (serverSet.has(String(editTrxObj.akunMasuk1 || '').toUpperCase().trim()) || serverSet.has(String(editTrxObj.akunMasuk2 || '').toUpperCase().trim())));
+const allowBonusServer = isBonusChecked || editUsesServerMasuk;
+const allowTedc = allowBonusServer || window.isKeteranganT_EDC(ketRaw) || vlookupUsesTedc || Boolean(editTrxObj && (window.isKeteranganT_EDC(editTrxObj.ket || '') || editTrxObj.akunMasuk1 === 'KOMISI EDC' || editTrxObj.akunMasuk2 === 'KOMISI EDC'));
 const allowPelunasan = window.hasValidReferensiPelunasanPiutang(ketRaw, editTrxObj);
 ['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2'].forEach(id => {
 const sel = document.getElementById(id);
 if (!sel) return;
-const optEdc = Array.from(sel.options).find(o => o.value === 'KOMISI EDC');
-if (optEdc) {
-optEdc.disabled = !allowTedc;
-optEdc.textContent = allowTedc ? 'KOMISI EDC (Khusus T EDC)' : '🔒 KOMISI EDC (Khusus T EDC)';
+Array.from(sel.options).forEach(opt => {
+const vUp = String(opt.value || '').toUpperCase().trim();
+if (vUp === 'KOMISI EDC') {
+opt.disabled = !allowTedc;
+opt.textContent = allowBonusServer
+? '🎁 KOMISI EDC (Bonus / Komisi)'
+: (allowTedc ? 'KOMISI EDC (Khusus T EDC)' : '🔒 KOMISI EDC (Khusus T EDC / Bonus)');
+} else if (serverSet.has(vUp)) {
+opt.disabled = !allowBonusServer;
+opt.hidden = !allowBonusServer;
+opt.style.display = allowBonusServer ? '' : 'none';
+opt.textContent = allowBonusServer ? `🎁 ${opt.value} (Cashback / Bonus Server)` : `🔒 ${opt.value} (Khusus Mode Bonus)`;
 }
+});
 });
 ['akunKeluar1', 'splitAkunKeluar1', 'akunKeluar2'].forEach(id => {
 const sel = document.getElementById(id);
@@ -15443,18 +15468,23 @@ const editTrxObj = opts?.editTrxObj || null;
 const rules = window.ATURAN_AKUN_KASIR;
 const matchedVlookup = !isVlookupForm && window.findMasterVlookupRule ? window.findMasterVlookupRule(ketRaw) : null;
 const vlookupUsesTedc = Boolean(matchedVlookup && (matchedVlookup.akunMasuk === 'KOMISI EDC' || matchedVlookup.akunMasuk2 === 'KOMISI EDC'));
+const isBonusMode = !isVlookupForm && (Boolean(document.getElementById('chkIsBonusNonPelanggan')?.checked) || Boolean(editTrxObj && editTrxObj.isBonusNonPelanggan));
 const errors = [];
 masukList.forEach(ak => {
 if (rules.BLOKIR_PENUH_KASIR.includes(ak)) {
 errors.push(`Akun Masuk <b>${ak}</b> tidak bisa digunakan di transaksi biasa (hanya bisa melalui menu <b>Pindah Saldo</b>).`);
 } else if (rules.BLOKIR_MASUK_SERVER.includes(ak)) {
-errors.push(`Akun Server <b>${ak}</b> tidak bisa menerima saldo masuk di Kasir (topup saldo server hanya melalui menu <b>Pindah Saldo</b>).`);
+if (!isBonusMode) {
+errors.push(`Akun Server <b>${ak}</b> tidak bisa menerima saldo masuk di transaksi biasa (centang <b>🎁 Bonus / Komisi / Bunga App</b> jika mencatat Cashback/Bonus Server, atau gunakan <b>Pindah Saldo</b> untuk topup server).`);
+} else if (keluarList.length > 0) {
+errors.push(`Dalam mode <b>🎁 Bonus / Komisi / Bunga App</b> ke Akun Server <b>${ak}</b>, kolom <b>Modal Keluar Dari</b> wajib dikosongkan (Rp 0).`);
+}
 } else if (rules.BLOKIR_MASUK_STOK_PART.includes(ak)) {
 errors.push(`Akun Stok/Part <b>${ak}</b> tidak bisa menerima uang masuk di Kasir (penambahan nilai stok hanya melalui <b>Belanja Stok Opname / Sparepart</b>).`);
 } else if (rules.BLOKIR_MASUK_PIUTANG.includes(ak)) {
 errors.push(`Akun <b>PIUTANG</b> tidak bisa menjadi Akun Masuk di Kasir (gunakan menu <b>Catat Piutang Baru</b> untuk mencatat orang berutang).`);
-} else if (ak === rules.KHUSUS_MASUK_TEDC && !window.isKeteranganT_EDC(ketRaw) && !vlookupUsesTedc) {
-errors.push(`Akun Masuk <b>KOMISI EDC</b> hanya boleh digunakan khusus untuk transaksi <b>"T EDC"</b>.`);
+} else if (ak === rules.KHUSUS_MASUK_TEDC && !isBonusMode && !window.isKeteranganT_EDC(ketRaw) && !vlookupUsesTedc) {
+errors.push(`Akun Masuk <b>KOMISI EDC</b> hanya boleh digunakan untuk transaksi <b>"T EDC"</b> atau dengan mencentang <b>🎁 Bonus / Komisi / Bunga App</b>.`);
 }
 });
 keluarList.forEach(ak => {
@@ -16128,19 +16158,41 @@ pSumberEl.innerHTML = sumberHtml;
 }
 if (window.updateDatalistStokPiutang) window.updateDatalistStokPiutang('');
 if (cfgAkun) window.saldoList.forEach(s => cfgAkun.innerHTML += `<option value="${s}">${s}</option>`);
-const excludeMasukKasir = new Set([
+const excludeMasukHard = new Set([
 ...rules.BLOKIR_PENUH_KASIR,
-...rules.BLOKIR_MASUK_SERVER,
 ...rules.BLOKIR_MASUK_STOK_PART,
 ...rules.BLOKIR_MASUK_PIUTANG
 ]);
-['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2', 'v_akunMasuk', 'v_akunMasuk2', 'v_akunMasuk_fast'].forEach(id => {
+const serverMasukSet = new Set((rules.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim()));
+const isBonusCurrentlyChecked = Boolean(document.getElementById('chkIsBonusNonPelanggan')?.checked);
+['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2'].forEach(id => {
 const el = document.getElementById(id);
 if (el) {
 el.innerHTML = '<option value="">-- Pilih Akun Masuk --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
-if (excludeMasukKasir.has(sUp)) return;
+if (excludeMasukHard.has(sUp)) return;
+if (sUp === 'KOMISI EDC') {
+el.innerHTML += isBonusCurrentlyChecked
+? `<option value="${s}">🎁 KOMISI EDC (Bonus / Komisi)</option>`
+: `<option value="${s}" disabled>🔒 KOMISI EDC (Khusus T EDC / Bonus)</option>`;
+} else if (serverMasukSet.has(sUp)) {
+el.innerHTML += isBonusCurrentlyChecked
+? `<option value="${s}">🎁 ${s} (Cashback / Bonus Server)</option>`
+: `<option value="${s}" disabled hidden style="display:none;">🔒 ${s} (Khusus Mode Bonus)</option>`;
+} else {
+el.innerHTML += `<option value="${s}">${s}</option>`;
+}
+});
+}
+});
+['v_akunMasuk', 'v_akunMasuk2', 'v_akunMasuk_fast'].forEach(id => {
+const el = document.getElementById(id);
+if (el) {
+el.innerHTML = '<option value="">-- Pilih Akun Masuk --</option>';
+window.saldoList.forEach(s => {
+const sUp = String(s).toUpperCase().trim();
+if (excludeMasukHard.has(sUp) || serverMasukSet.has(sUp)) return;
 if (sUp === 'KOMISI EDC') {
 el.innerHTML += `<option value="${s}" disabled>🔒 KOMISI EDC (Khusus T EDC)</option>`;
 } else {
@@ -21163,14 +21215,20 @@ if (btnSubmitEl) btnSubmitEl.innerText = '💾 Simpan Perubahan';
 document.getElementById('trxDateInput').value = t.isoDate || window.getTodayIso();
 document.getElementById('keterangan').value = t.ket || '';
 document.getElementById('trxQty').value = t.qty || 1;
-if (window.syncKasirAkunDropdownRestrictions) window.syncKasirAkunDropdownRestrictions();
 const editKatVal = (window.isTransaksiPelunasanPiutang && window.isTransaksiPelunasanPiutang(t))
 ? window.resolveKategoriAsliPelunasan(t)
 : ((t.kat && t.kat !== 'PIUTANG') ? t.kat : 'VOUCHER');
 document.getElementById('kategori').value = editKatVal;
 document.getElementById('chkIsNewCustomer').checked = (t.isNewCustomer !== false);
 const chkMutasiCab = document.getElementById('chkIsMutasiCabang');
-if (chkMutasiCab) chkMutasiCab.checked = Boolean(window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(t));
+const isMutasiTrx = Boolean(window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(t));
+if (chkMutasiCab) chkMutasiCab.checked = isMutasiTrx;
+const serverListEdit = (window.ATURAN_AKUN_KASIR?.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim());
+const isServerMasukEdit = serverListEdit.includes(String(t.akunMasuk1 || '').toUpperCase().trim()) || serverListEdit.includes(String(t.akunMasuk2 || '').toUpperCase().trim());
+const isBonusTrxEdit = !isMutasiTrx && (isServerMasukEdit || (!t.akunKeluar1 && Number(t.hargaModal || 0) === 0 && t.isNewCustomer === false));
+const chkBonusEl = document.getElementById('chkIsBonusNonPelanggan');
+if (chkBonusEl) chkBonusEl.checked = isBonusTrxEdit;
+if (window.syncKasirAkunDropdownRestrictions) window.syncKasirAkunDropdownRestrictions();
 const isSplit = Boolean(t.isSplit);
 const jTotal = Number(t.hargaJual || 0);
 const mTotal = Number(t.hargaModal || 0);
