@@ -7829,18 +7829,13 @@ Ikut Reset Semua Nominal Saldo Awal menjadi Rp 0
 <select id="kategori" class="form-control" required></select>
 </div>
 <div id="boxInfoPelangganAuto" class="form-group" style="background-color:var(--primary-light); padding:6px 8px; border-radius:8px; border:1px solid var(--border);">
-<label style="color:var(--primary); font-weight:bold;">Hitungan Pelanggan</label>
-<div id="txtModePelangganAuto" style="font-size:10.5px; font-weight:800; color:#0F172A; margin-top:3px; line-height:1.3;">
-👤 Otomatis 1 Konsumen <span style="color:#64748B; font-weight:600;">(Klik +Tambah Trx jika beli lagi)</span>
-</div>
-</div>
-<div id="boxEditPelangganManual" class="form-group" style="display:none; background-color:var(--primary-light); padding:6px 8px; border-radius:8px; border:1px solid var(--border);">
-<label style="color:var(--primary); font-weight:bold;">Pelanggan (Edit)</label>
-<label style="font-size:11px; font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:6px; margin-top:2px;">
+<label style="color:var(--primary); font-weight:bold;">Hitungan Pelanggan (ORG)</label>
+<label style="font-size:11px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; margin-top:2px; color:#0F172A; margin-bottom:0;">
 <input type="checkbox" id="chkIsNewCustomer" checked style="width:15px; height:15px;">
-👤 Hitung +1 Pelanggan
+<span id="txtModePelangganAuto">👤 Hitung +1 Pelanggan <span style="color:#64748B; font-weight:600; font-size:10px;">(Matikan jika Bonus/Bunga)</span></span>
 </label>
 </div>
+<div id="boxEditPelangganManual" style="display:none;"></div>
 </div>
 <div id="boxSingleModeInputs">
 <div class="row-2">
@@ -7866,9 +7861,12 @@ Ikut Reset Semua Nominal Saldo Awal menjadi Rp 0
 </div>
 </div>
 </div>
-<div class="form-group" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+<div class="form-group" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
 <label style="font-size:11px; cursor:pointer; font-weight:bold; color:var(--primary); margin-bottom:0;">
-<input type="checkbox" id="chkSplit" onchange="toggleSplitMode(this.checked)"> 🔀 Pembayaran Campuran / Split Saldo (2 Akun)
+<input type="checkbox" id="chkSplit" onchange="toggleSplitMode(this.checked)"> 🔀 Pembayaran Campuran (2 Akun)
+</label>
+<label style="font-size:11px; cursor:pointer; font-weight:800; color:#047857; background:#ECFDF5; border:1px solid #6EE7B7; padding:3px 8px; border-radius:6px; margin-bottom:0;" title="Centang untuk pemasukan Cashback GoPay, Komisi EDC, Bonus Aplikasi, atau Bunga Bank agar Modal otomatis Rp 0 (100% Cuan &amp; Tambah Saldo) dan tidak dihitung jumlah pelanggan (0 ORG)">
+<input type="checkbox" id="chkIsBonusNonPelanggan" onchange="onToggleBonusKomisiKasir(this.checked)"> 🎁 Bonus / Komisi / Bunga App (0 Modal &amp; 0 ORG)
 </label>
 <label style="font-size:11px; cursor:pointer; font-weight:800; color:#4F46E5; background:#EEF2FF; border:1px solid #C7D2FE; padding:3px 8px; border-radius:6px; margin-bottom:0;" title="Centang jika transaksi ini adalah pengambilan stok oleh cabang sebelah agar tidak dihitung Omset &amp; Jumlah TRX">
 <input type="checkbox" id="chkIsMutasiCabang" onchange="onToggleMutasiCabangKasir(this.checked)"> 🏢 Ambil Stok Cabang (Non-Omset &amp; 0 TRX)
@@ -14250,16 +14248,16 @@ window._kasirMultiQueue = [];
 window.openModalKasir = function() { 
 const isEdit = Boolean(document.getElementById('editTrxId').value);
 const boxAuto = document.getElementById('boxInfoPelangganAuto');
-const boxEdit = document.getElementById('boxEditPelangganManual');
 const boxAddBtn = document.getElementById('boxAddQueueBtnWrap');
-if (boxAuto) boxAuto.style.display = isEdit ? 'none' : 'block';
-if (boxEdit) boxEdit.style.display = isEdit ? 'block' : 'none';
+if (boxAuto) boxAuto.style.display = 'block';
 if (boxAddBtn) boxAddBtn.style.display = isEdit ? 'none' : 'block';
 if (!isEdit) {
 document.getElementById('trxDateInput').value = window.getDefaultKasirDate();
 document.getElementById('chkSplit').checked = false;
 const chkCust = document.getElementById('chkIsNewCustomer');
 if (chkCust) chkCust.checked = true;
+const chkBonus = document.getElementById('chkIsBonusNonPelanggan');
+if (chkBonus) chkBonus.checked = false;
 window.toggleSplitMode(false);
 if (window.renderKasirMultiQueueUI) window.renderKasirMultiQueueUI();
 }
@@ -14306,16 +14304,48 @@ window._pendingPiutangIdToLunas = null; window._pendingPiutangGroupNama = null;
 document.getElementById('chkSplit').checked = false;
 const chkMutasiCab = document.getElementById('chkIsMutasiCabang');
 if (chkMutasiCab) chkMutasiCab.checked = false;
+const chkBonus = document.getElementById('chkIsBonusNonPelanggan');
+if (chkBonus) chkBonus.checked = false;
+const chkCust = document.getElementById('chkIsNewCustomer');
+if (chkCust) chkCust.checked = true;
 if (window.applyKasirExactStokLockUI) window.applyKasirExactStokLockUI();
 if (window.syncKasirAkunDropdownRestrictions) window.syncKasirAkunDropdownRestrictions();
 window.toggleSplitMode(false);
 if (window.cekValidasiPasanganNominalAkunUI) window.cekValidasiPasanganNominalAkunUI();
 if (window.renderKasirMultiQueueUI) window.renderKasirMultiQueueUI();
 };
+window.onToggleBonusKomisiKasir = function(checked) {
+const chkCust = document.getElementById('chkIsNewCustomer');
+const chkMutasiCab = document.getElementById('chkIsMutasiCabang');
+if (checked) {
+if (chkCust) chkCust.checked = false;
+if (chkMutasiCab) chkMutasiCab.checked = false;
+['akunKeluar1', 'splitAkunKeluar1', 'akunKeluar2'].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.value = '';
+});
+['hargaModal', 'modalSplit1', 'modalSplit2'].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.value = '0';
+});
+['hargaModalDisplay', 'modalSplit1Display', 'modalSplit2Display'].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.value = '';
+});
+if (window.hitungCuan) window.hitungCuan();
+if (window.cekValidasiPasanganNominalAkunUI) window.cekValidasiPasanganNominalAkunUI();
+if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
+window.showToast("🎁 Mode Bonus / Komisi / Bunga aktif: Modal diset Rp 0 (100% Cuan & Tambah Saldo) dan tidak dihitung jumlah pelanggan (0 ORG).", "info");
+} else {
+if (chkCust) chkCust.checked = true;
+}
+};
 window.onToggleMutasiCabangKasir = function(checked) {
 if (checked) {
 const chkCust = document.getElementById('chkIsNewCustomer');
 if (chkCust) chkCust.checked = false;
+const chkBonus = document.getElementById('chkIsBonusNonPelanggan');
+if (chkBonus) chkBonus.checked = false;
 const modalVal = parseFloat(document.getElementById('hargaModal')?.value) || 0;
 if (modalVal > 0) {
 const jEl = document.getElementById('hargaJual');
@@ -14338,10 +14368,8 @@ if (btnSubmitEl) btnSubmitEl.innerText = '💾 Simpan Transaksi';
 document.getElementById('trxDateInput').value = window.getDefaultKasirDate();
 window.updateTrxDateNoticeBadge();
 const boxAuto = document.getElementById('boxInfoPelangganAuto');
-const boxEdit = document.getElementById('boxEditPelangganManual');
 const boxAddBtn = document.getElementById('boxAddQueueBtnWrap');
 if (boxAuto) boxAuto.style.display = 'block';
-if (boxEdit) boxEdit.style.display = 'none';
 if (boxAddBtn) boxAddBtn.style.display = 'block';
 if (window.renderKasirMultiQueueUI) window.renderKasirMultiQueueUI();
 }
@@ -20729,6 +20757,7 @@ if (!okForce) return null;
 }
 }
 const isMutasiCabangChecked = Boolean(document.getElementById('chkIsMutasiCabang')?.checked || (existingTrx && existingTrx.isMutasiStokCabang && document.getElementById('chkIsMutasiCabang')?.checked !== false));
+const isNewCustomerChecked = Boolean(document.getElementById('chkIsNewCustomer')?.checked);
 return {
 selectedDate,
 ket,
@@ -20747,6 +20776,7 @@ modalSplit2: Number(modalSplit2 || 0),
 cuan: hargaJualTotal - hargaModalTotal,
 isSplit: Boolean(isSplit),
 isMutasiStokCabang: isMutasiCabangChecked,
+isNewCustomerChoice: isNewCustomerChecked,
 idStokRef: exactStokSubmit ? exactStokSubmit.id : (existingTrx ? existingTrx.idStokRef : null),
 namaBarangStok: exactStokSubmit ? (exactStokSubmit.nama || exactStokSubmit.namaBarang || '') : (existingTrx ? existingTrx.namaBarangStok : ''),
 garansiStruk: exactStokSubmit && exactStokSubmit.garansi ? exactStokSubmit.garansi : (existingTrx && existingTrx.garansiStruk ? existingTrx.garansiStruk : (kat === 'ACC' ? 'TANPA GARANSI (Cek di Tempat)' : '')),
@@ -20773,7 +20803,7 @@ return;
 if (q.length === 0) {
 box.style.display = 'none';
 if (lblKetEl) lblKetEl.innerHTML = 'Keterangan Transaksi / Nama Barang / Pelanggan Utang / Tiket Servis';
-if (txtAutoEl) txtAutoEl.innerHTML = '👤 Otomatis 1 Konsumen <span style="color:#64748B; font-weight:600;">(Klik +Tambah Trx jika beli lagi)</span>';
+if (txtAutoEl) txtAutoEl.innerHTML = '👤 Hitung +1 Pelanggan <span style="color:#64748B; font-weight:600; font-size:10px;">(Matikan jika Bonus/Bunga)</span>';
 if (btnSubmitEl) btnSubmitEl.innerText = '💾 Simpan Transaksi';
 return;
 }
@@ -20921,11 +20951,14 @@ let lastSavedDate = itemsToProcess[0].selectedDate;
 itemsToProcess.forEach((rawItem, idx) => {
 const nowMs = window.getNextUniqueTs();
 const isMutasiCabangItem = Boolean(rawItem.isMutasiStokCabang);
+const userCheckedCust = rawItem.isNewCustomerChoice !== undefined
+? Boolean(rawItem.isNewCustomerChoice)
+: Boolean(document.getElementById('chkIsNewCustomer')?.checked);
 const isNewCustomer = isMutasiCabangItem
 ? false
 : (editId
-? document.getElementById('chkIsNewCustomer').checked
-: (idx === 0));
+? Boolean(document.getElementById('chkIsNewCustomer')?.checked)
+: (idx === 0 ? userCheckedCust : false));
 const trxData = {
 id: editId ? editId : 'trx_' + nowMs,
 waktu: existingTrx ? (existingTrx.waktu || timeStr) : timeStr,
