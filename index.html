@@ -182,13 +182,13 @@ background: #4F46E5 !important;
 box-shadow: 0 3px 8px rgba(79, 70, 229, 0.26) !important;
 }
 body.theme-cream .top-kpi-wrapper.kpi-mode-modern .summary-card.kpi-c8 {
-background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%) !important;
-border: 1.5px solid #FECDD3 !important;
-border-top: 3px solid #E11D48 !important;
+background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%) !important;
+border: 1.5px solid #DDD6FE !important;
+border-top: 3px solid #7C3AED !important;
 }
 body.theme-cream .top-kpi-wrapper.kpi-mode-modern .summary-card.kpi-c8 .kpi-icon-box {
-background: #E11D48 !important;
-box-shadow: 0 3px 8px rgba(225, 29, 72, 0.26) !important;
+background: #7C3AED !important;
+box-shadow: 0 3px 8px rgba(124, 58, 237, 0.28) !important;
 }
 body.theme-cream .summary-card .lbl {
 color: #1E293B !important;
@@ -865,7 +865,7 @@ background: linear-gradient(135deg, #0D9488 0%, #14B8A6 100%) !important;
 background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%) !important;
 }
 .top-kpi-wrapper.kpi-mode-modern .summary-card.kpi-c8 {
-background: linear-gradient(135deg, #1E3A8A 0%, #0284C7 100%) !important;
+background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%) !important;
 }
 @media (max-width: 560px) {
 .top-kpi-wrapper.kpi-mode-modern .summary-card {
@@ -1548,12 +1548,12 @@ box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
 --nav-glow: rgba(59, 130, 246, 0.38);
 }
 .nav-item.nav-piutang {
---nav-grad: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
---nav-solid: #D97706;
---nav-accent: #F59E0B;
---nav-soft-bg: rgba(245, 158, 11, 0.12);
---nav-soft-border: rgba(245, 158, 11, 0.28);
---nav-glow: rgba(245, 158, 11, 0.38);
+--nav-grad: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%);
+--nav-solid: #7C3AED;
+--nav-accent: #8B5CF6;
+--nav-soft-bg: rgba(139, 92, 246, 0.14);
+--nav-soft-border: rgba(139, 92, 246, 0.32);
+--nav-glow: rgba(124, 58, 237, 0.38);
 }
 .nav-item.nav-operasional {
 --nav-grad: linear-gradient(135deg, #0D9488 0%, #14B8A6 100%);
@@ -2673,9 +2673,9 @@ font-size: 9.5px;
 font-weight: 800;
 padding: 2px 6px;
 border-radius: 5px;
-border: 1px solid rgba(5, 150, 105, 0.35);
-background: rgba(255, 255, 255, 0.85);
-color: var(--primary);
+border: 1px solid rgba(124, 58, 237, 0.35);
+background: rgba(255, 255, 255, 0.9);
+color: #6D28D9;
 cursor: pointer;
 white-space: nowrap;
 line-height: 1.15;
@@ -2684,7 +2684,7 @@ flex-shrink: 0;
 }
 .piutang-th-sort-btn:hover {
 background: #FFFFFF;
-border-color: var(--primary);
+border-color: #7C3AED;
 transform: translateY(-0.5px);
 }
 .piutang-th-sort-btn.sort-active {
@@ -2695,8 +2695,61 @@ box-shadow: 0 1px 2px rgba(217, 119, 6, 0.2);
 }
 body.theme-dark .piutang-th-sort-btn {
 background: rgba(15, 23, 42, 0.85);
-color: #34D399;
-border-color: rgba(52, 211, 153, 0.35);
+color: #C4B5FD;
+border-color: rgba(167, 139, 250, 0.35);
+}
+.table-piutang-utama thead th,
+body.theme-cream .table-piutang-utama thead th {
+background-color: #EDE9FE !important;
+color: #5B21B6 !important;
+border-color: #DDD6FE !important;
+}
+body.theme-dark .table-piutang-utama thead th {
+background-color: rgba(109, 40, 217, 0.28) !important;
+color: #DDD6FE !important;
+border-color: rgba(139, 92, 246, 0.35) !important;
+}
+.piutang-nama-card {
+display: block;
+background: rgba(124, 58, 237, 0.045);
+border: 1px solid rgba(124, 58, 237, 0.28);
+border-radius: 7px;
+padding: 4.5px 7px;
+cursor: pointer;
+transition: all 0.15s ease;
+}
+.piutang-nama-card:hover {
+background: rgba(124, 58, 237, 0.11);
+border-color: #7C3AED;
+box-shadow: 0 2px 6px rgba(124, 58, 237, 0.14);
+transform: translateY(-0.5px);
+}
+.piutang-freq-badge {
+display: inline-block;
+background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
+color: #FFFFFF;
+font-size: 9.5px;
+font-weight: 800;
+padding: 1px 6px;
+border-radius: 999px;
+line-height: 1.25;
+vertical-align: middle;
+margin-left: 3px;
+}
+.piutang-link-rincian {
+display: block;
+font-size: 10px;
+font-weight: 800;
+color: #6D28D9;
+margin-top: 2px;
+line-height: 1.2;
+}
+body.theme-dark .piutang-nama-card {
+background: rgba(139, 92, 246, 0.12);
+border-color: rgba(167, 139, 250, 0.35);
+}
+body.theme-dark .piutang-link-rincian {
+color: #C4B5FD;
 }
 .table-piutang .waktu-seragam-wrap {
 line-height: 1.2;
@@ -4592,12 +4645,12 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <div class="val" id="topStokOpnameVal">Rp0</div>
 </div>
 </div>
-<div class="summary-card kpi-c8 clickable" onclick="activateMainTabById('tab-piutang')" title="Klik untuk buka tab Piutang" style="border-top: 3px solid #EF4444;">
+<div class="summary-card kpi-c8 clickable" onclick="activateMainTabById('tab-piutang')" title="Klik untuk buka tab Piutang" style="border-top: 3px solid #7C3AED;">
 <div class="kpi-icon-box">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
 </div>
 <div class="kpi-content-box">
-<div class="lbl" style="color:#DC2626;"><span class="kpi-inline-emoji">🤝 </span>PIUTANG</div>
+<div class="lbl" style="color:#7C3AED;"><span class="kpi-inline-emoji">🤝 </span>PIUTANG</div>
 <div class="val" id="topTotalPiutangVal">Rp0</div>
 </div>
 </div>
@@ -6433,8 +6486,8 @@ Perubahan data master stok opname (nama, modal HPP, harga jual, stok awal, atau 
 </div>
 </div>
 <div id="tab-piutang" class="tab-content" style="margin-top:6px;">
-<div class="card">
-<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div class="card" style="border-top:3.5px solid #7C3AED;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:linear-gradient(135deg, rgba(109, 40, 217, 0.12) 0%, rgba(139, 92, 246, 0.06) 100%); color:#5B21B6; border:1px solid rgba(124, 58, 237, 0.24); border-radius:8px; padding:8px 10px;">
 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
 <span>🤝 REKAP PIUTANG KONSUMEN (BELUM LUNAS & LUNAS HARI INI)</span>
 <span id="badgeCountPiutangAktif" style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800;">0 Belum Lunas</span>
@@ -6442,26 +6495,26 @@ Perubahan data master stok opname (nama, modal HPP, harga jual, stok awal, atau 
 <span id="badgeCountPiutangLunasToday" style="background:#F0FDF4; color:#16A34A; border:1px solid #BBF7D0; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; display:none;">0 Lunas Hari Ini</span>
 </div>
 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-<div style="display:flex; align-items:center; gap:3px; background:var(--card); border:1px solid var(--border); border-radius:6px; padding:1px 6px; height:28px;">
+<div style="display:flex; align-items:center; gap:3px; background:var(--card); border:1px solid #C4B5FD; border-radius:6px; padding:1px 6px; height:28px;">
 <span style="font-size:10.5px;">📅</span>
 <input type="date" id="piutangHeaderDatePicker" class="date-picker-input" onchange="window.syncPiutangDateFilter(this.value)" style="border:none; padding:0; font-size:10.5px; height:24px; font-weight:700;" title="Filter Tanggal Piutang">
 <button type="button" id="btnHeaderResetPiutangDate" onclick="window.resetFilterPiutangTgl()" style="display:none; background:none; border:none; color:#EF4444; font-size:10.5px; font-weight:800; cursor:pointer; padding:0 2px;" title="Reset Tanggal">✕</button>
 </div>
-<select id="piutangFilterUmur" class="date-picker-input" onchange="renderAll()" style="height:28px; font-size:10.5px; padding:2px 7px;">
+<select id="piutangFilterUmur" class="date-picker-input" onchange="renderAll()" style="height:28px; font-size:10.5px; padding:2px 7px; border-color:#C4B5FD;">
 <option value="ALL">📅 Semua Umur Utang</option>
 <option value="OVERDUE_3">⚠️ Lewat ≥ 3 Hari</option>
 <option value="OVERDUE_7">🔥 Lewat ≥ 7 Hari (Lama)</option>
 <option value="TODAY">🆕 Utang Hari Ini</option>
 </select>
-<input type="text" id="piutangAktifSearchInput" class="form-control" placeholder="🔍 Cari nama / ket..." oninput="window.debouncedRenderAll ? window.debouncedRenderAll() : renderAll()" style="width:165px; padding:4px 9px; font-size:11px; height:28px;">
-<button type="button" class="btn" style="width:auto; padding:5px 12px; font-size:11px;" onclick="openModalInputPiutang()">+ Catat Utang Baru</button>
+<input type="text" id="piutangAktifSearchInput" class="form-control" placeholder="🔍 Cari nama / ket..." oninput="window.debouncedRenderAll ? window.debouncedRenderAll() : renderAll()" style="width:165px; padding:4px 9px; font-size:11px; height:28px; border-color:#C4B5FD;">
+<button type="button" class="btn" style="width:auto; padding:5px 12px; font-size:11px; background:linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); box-shadow:0 2px 6px rgba(124, 58, 237, 0.28);" onclick="openModalInputPiutang()">+ Catat Utang Baru</button>
 </div>
 </div>
-<div style="font-size:10.5px; color:#64748B; margin-bottom:8px; padding:0 2px;">
-💡 <i>Piutang yang dilunasi <b>hari ini</b> tetap tampil di tabel ini (warna hijau) agar mudah dicek. Setelah <b>berganti hari (besoknya)</b>, data yang sudah lunas otomatis berpindah ke tabel <b>Rekapan Piutang Lunas (Arsip Lewat Hari)</b> di bawah.</i>
+<div style="font-size:10.5px; color:#64748B; margin-bottom:8px; padding:0 2px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+<span>💡 <i>Klik <b>Nama Pelanggan</b> untuk membuka popup <b>Rekapan Lanjutan (Dia Ngutang Kapan Aja)</b>. Piutang yang lunas hari ini tetap tampil (hijau) dan otomatis pindah ke Arsip esok harinya.</i></span>
 </div>
 <div class="table-responsive">
-<table class="table-piutang">
+<table class="table-piutang table-piutang-utama">
 <thead>
 <tr>
 <th style="text-align:center;">NO</th>
@@ -7636,10 +7689,68 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </div>
 <div id="pEstimasiCuanBar" style="background:#F8FAFC; border:1px dashed var(--border); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px; display:none;"></div>
 <div class="row-2" style="margin-top:12px;">
-<button type="submit" id="btnSubmitPiutang" class="btn">Catat Piutang</button>
+<button type="submit" id="btnSubmitPiutang" class="btn" style="background:linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);">Catat Piutang</button>
 <button type="button" class="btn" style="background:#64748B;" onclick="closeModalInputPiutang()">Batal</button>
 </div>
 </form>
+</div>
+</div>
+<div id="modalRekapanLanjutanPiutangOverlay" class="modal-overlay" onclick="if(event.target===this) window.closeModalRekapanLanjutanPiutang()">
+<div class="modal-content" style="max-width:880px; width:96%; border:2px solid #8B5CF6; border-radius:16px; padding:16px 20px; box-shadow:0 20px 50px rgba(109, 40, 217, 0.28);">
+<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+<div>
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span style="font-size:15px; font-weight:900; color:var(--text);">📋 REKAPAN LANJUTAN:</span>
+<span id="rekapanLanjutanNamaPill" style="background:linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); color:#FFFFFF; padding:3px 12px; border-radius:999px; font-size:13.5px; font-weight:900; letter-spacing:0.3px;">👤 PELANGGAN</span>
+<span id="rekapanLanjutanHpPill" style="display:none; background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800;"></span>
+</div>
+<div style="font-size:11px; color:#64748B; margin-top:3px; font-weight:600;">Rincian lengkap riwayat tanggal pinjaman ("Dia Ngutang Kapan Aja"), sumber saldo, keterangan &amp; pembayaran cicilan</div>
+</div>
+<button type="button" onclick="window.closeModalRekapanLanjutanPiutang()" style="background:#F1F5F9; border:1px solid #CBD5E1; width:28px; height:28px; border-radius:50%; font-size:14px; font-weight:900; cursor:pointer; color:#334155; display:flex; align-items:center; justify-content:center; flex-shrink:0;">✕</button>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin-bottom:12px;">
+<div style="background:#F5F3FF; border:1.5px solid #C4B5FD; border-radius:10px; padding:8px 10px; text-align:center;">
+<div style="font-size:10px; font-weight:800; color:#5B21B6; letter-spacing:0.3px;">FREKUENSI NGUTANG</div>
+<div id="rekapanLanjutanFreqVal" style="font-size:14.5px; font-weight:900; color:#4C1D95; margin-top:2px;">0x Pinjaman</div>
+</div>
+<div style="background:#FFF1F2; border:1.5px solid #FECDD3; border-radius:10px; padding:8px 10px; text-align:center;">
+<div style="font-size:10px; font-weight:800; color:#BE123C; letter-spacing:0.3px;">TOTAL AKUMULASI UTANG</div>
+<div id="rekapanLanjutanTotalAwalVal" style="font-size:14.5px; font-weight:900; color:#E11D48; margin-top:2px;">Rp0</div>
+</div>
+<div style="background:#F0FDF4; border:1.5px solid #BBF7D0; border-radius:10px; padding:8px 10px; text-align:center;">
+<div style="font-size:10px; font-weight:800; color:#15803D; letter-spacing:0.3px;">TOTAL SUDAH DIBAYAR</div>
+<div id="rekapanLanjutanTotalBayarVal" style="font-size:14.5px; font-weight:900; color:#16A34A; margin-top:2px;">Rp0</div>
+</div>
+<div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:10px; padding:8px 10px; text-align:center;">
+<div style="font-size:10px; font-weight:800; color:#B45309; letter-spacing:0.3px;">TOTAL SISA UTANG</div>
+<div id="rekapanLanjutanTotalSisaVal" style="font-size:14.5px; font-weight:900; color:#DC2626; margin-top:2px;">Rp0</div>
+</div>
+</div>
+<div id="rekapanLanjutanQuickActionBar" style="background:rgba(124, 58, 237, 0.05); border:1px solid rgba(124, 58, 237, 0.22); border-radius:10px; padding:8px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+</div>
+<div style="background:linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%); color:#FFFFFF; padding:7px 12px; border-radius:8px 8px 0 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<span id="rekapanLanjutanBannerTitle" style="font-size:11.5px; font-weight:900; letter-spacing:0.3px;">📅 RINCIAN NGUTANG KAPAN AJA</span>
+<span style="font-size:9.5px; font-weight:800; background:rgba(255,255,255,0.18); padding:2px 8px; border-radius:999px;">URUT #1 PALING ATAS (TERBARU)</span>
+</div>
+<div class="table-responsive" style="border:1.5px solid #DDD6FE; border-top:none; border-radius:0 0 8px 8px; max-height:48vh; overflow-y:auto;">
+<table class="table-piutang table-piutang-utama" style="margin:0;">
+<thead>
+<tr>
+<th style="text-align:center;">NO</th>
+<th>KAPAN NGUTANG (WAKTU)</th>
+<th>NOMINAL &amp; HISTORI CICILAN</th>
+<th>SALDO KELUAR</th>
+<th>KETERANGAN</th>
+<th>STATUS</th>
+<th>AKSI</th>
+</tr>
+</thead>
+<tbody id="bodyModalRekapanLanjutanPiutang"></tbody>
+</table>
+</div>
+<div style="display:flex; justify-content:flex-end; margin-top:12px;">
+<button type="button" onclick="window.closeModalRekapanLanjutanPiutang()" style="background:#334155; color:#FFFFFF; border:none; border-radius:8px; padding:7px 16px; font-size:12px; font-weight:800; cursor:pointer;">Tutup Rekapan Lanjutan</button>
+</div>
 </div>
 </div>
 <div id="modalResetOverlay" class="modal-overlay">
@@ -19123,12 +19234,187 @@ if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
 };
 window.prosesBayarPiutangCepat = window.bukaKasirUntukPiutang;
 window._expandedPiutangGroups = window._expandedPiutangGroups || {};
-window.toggleRincianGrupPiutang = function(namaEncoded) {
+window._activeRekapanPiutangNamaKey = '';
+window.openModalInputPiutangUntukNama = function(namaEncoded) {
+const namaKey = decodeURIComponent(namaEncoded || '').trim().toUpperCase();
+window.closeModalRekapanLanjutanPiutang();
+window.openModalInputPiutang();
+if (namaKey) {
+const pNamaEl = document.getElementById('pNama');
+if (pNamaEl) pNamaEl.value = namaKey;
+const matchP = (window.piutangList || []).find(p => (p.nama || '').trim().toUpperCase() === namaKey && p.noHp);
+const pNoHpEl = document.getElementById('pNoHp');
+if (pNoHpEl && matchP && matchP.noHp) pNoHpEl.value = matchP.noHp;
+if (window.cekSopPiutangGanda) window.cekSopPiutangGanda(namaKey);
+}
+};
+window.closeModalRekapanLanjutanPiutang = function() {
+window._activeRekapanPiutangNamaKey = '';
+const ov = document.getElementById('modalRekapanLanjutanPiutangOverlay');
+if (ov) ov.classList.remove('show');
+};
+window.renderIsiModalRekapanLanjutanPiutang = function(namaKeyRaw) {
+const namaKey = String(namaKeyRaw || '').trim().toUpperCase();
+if (!namaKey) return;
+const todayIsoNow = window.getTodayIso();
+const allCustomerItems = (window.piutangList || []).filter(p => (p.nama || '').trim().toUpperCase() === namaKey);
+const activeOrTodayItems = allCustomerItems.filter(p => {
+const isLunas = p.status === 'LUNAS' || Number(p.sisa || 0) <= 0;
+const tglLunasP = p.tglLunas || p.isoDate || '';
+return !isLunas || tglLunasP === todayIsoNow;
+});
+const displayList = (activeOrTodayItems.length > 0 ? activeOrTodayItems : allCustomerItems).slice().sort((a, b) => {
+const lunasA = (a.status === 'LUNAS' || Number(a.sisa || 0) <= 0) ? 1 : 0;
+const lunasB = (b.status === 'LUNAS' || Number(b.sisa || 0) <= 0) ? 1 : 0;
+if (lunasA !== lunasB) return lunasA - lunasB;
+const dA = a.isoDate || '';
+const dB = b.isoDate || '';
+if (dA !== dB) return dB.localeCompare(dA);
+return (Number(b.id) || 0) - (Number(a.id) || 0);
+});
+if (displayList.length === 0) {
+window.closeModalRekapanLanjutanPiutang();
+return;
+}
+let totalAwal = 0;
+let totalBayar = 0;
+let totalSisa = 0;
+let totalTagihSisa = 0;
+let foundHp = '';
+let activeUnpaidCount = 0;
+displayList.forEach(p => {
+const isLunas = p.status === 'LUNAS' || Number(p.sisa || 0) <= 0;
+const pokokAwalP = Number(p.pokokAwal || p.sisa || 0);
+const tagihanJualP = Math.max(pokokAwalP, Number(p.tagihanJual || 0));
+const activeSisa = isLunas ? 0 : Number(p.sisa || 0);
+const activeTagihan = isLunas ? 0 : Number(p.sisaTagihanJual !== undefined ? p.sisaTagihanJual : tagihanJualP);
+if (!isLunas) activeUnpaidCount++;
+totalAwal += pokokAwalP;
+totalSisa += activeSisa;
+totalTagihSisa += activeTagihan;
+totalBayar += Math.max(0, pokokAwalP - activeSisa);
+if (!foundHp && p.noHp) foundHp = p.noHp;
+});
+const encNama = encodeURIComponent(namaKey);
+const pillNama = document.getElementById('rekapanLanjutanNamaPill');
+if (pillNama) pillNama.innerText = `👤 ${namaKey}`;
+const pillHp = document.getElementById('rekapanLanjutanHpPill');
+if (pillHp) {
+if (foundHp) {
+pillHp.style.display = 'inline-block';
+pillHp.innerText = `📱 ${foundHp}`;
+} else {
+pillHp.style.display = 'none';
+}
+}
+const elFreq = document.getElementById('rekapanLanjutanFreqVal');
+if (elFreq) elFreq.innerText = `${displayList.length}x Pinjaman`;
+const elAwal = document.getElementById('rekapanLanjutanTotalAwalVal');
+if (elAwal) elAwal.innerText = window.formatRp(totalAwal);
+const elBayar = document.getElementById('rekapanLanjutanTotalBayarVal');
+if (elBayar) elBayar.innerText = window.formatRp(totalBayar);
+const elSisa = document.getElementById('rekapanLanjutanTotalSisaVal');
+if (elSisa) {
+elSisa.innerText = window.formatRp(totalSisa);
+if (totalTagihSisa > totalSisa) {
+elSisa.innerHTML = `${window.formatRp(totalSisa)} <small style="display:block; font-size:10px; color:#B45309;">(Tagih Jual: ${window.formatRp(totalTagihSisa)})</small>`;
+}
+}
+const elBanner = document.getElementById('rekapanLanjutanBannerTitle');
+if (elBanner) elBanner.innerText = `📅 RINCIAN ${namaKey} NGUTANG KAPAN AJA (${displayList.length} RIWAYAT PINJAMAN)`;
+const elQuickBar = document.getElementById('rekapanLanjutanQuickActionBar');
+if (elQuickBar) {
+elQuickBar.innerHTML = `
+<span style="font-size:11.5px; font-weight:800; color:var(--text);">⚡ Aksi Cepat untuk <b>${namaKey}</b>:</span>
+<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+<button type="button" onclick="window.openModalInputPiutangUntukNama('${encNama}')" style="background:linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); color:#FFFFFF; border:none; border-radius:7px; padding:6px 12px; font-size:11px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(124, 58, 237, 0.25);">+ Tambah Utang Baru a.n. ${namaKey}</button>
+${activeUnpaidCount > 0 ? `
+<button type="button" onclick="window.closeModalRekapanLanjutanPiutang(); window.bukaKasirUntukGrupPiutang('${encNama}');" style="background:linear-gradient(135deg, #15803D 0%, #16A34A 100%); color:#FFFFFF; border:none; border-radius:7px; padding:6px 12px; font-size:11px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(22, 163, 74, 0.25);">💵 Bayar / Cicil Total Utang (${window.formatRp(totalTagihSisa > totalSisa ? totalTagihSisa : totalSisa)})</button>
+<button type="button" onclick="window.kirimWaPengingatPiutangGrup('${encNama}')" style="background:#0284C7; color:#FFFFFF; border:none; border-radius:7px; padding:6px 10px; font-size:11px; font-weight:800; cursor:pointer;" title="Kirim Rekap Gabungan Tagihan ke WhatsApp">📲 WA Rekap</button>
+` : ''}
+</div>
+`;
+}
+const tbodyModal = document.getElementById('bodyModalRekapanLanjutanPiutang');
+if (tbodyModal) {
+tbodyModal.innerHTML = displayList.map((p, idx) => {
+const isLunas = p.status === 'LUNAS' || Number(p.sisa || 0) <= 0;
+const pokokAwalP = Number(p.pokokAwal || p.sisa || 0);
+const activeSisa = isLunas ? 0 : Number(p.sisa || 0);
+const sudahBayarP = Math.max(0, pokokAwalP - activeSisa);
+const tagihanJualP = Math.max(pokokAwalP, Number(p.tagihanJual || 0));
+const activeTagihanJual = isLunas ? 0 : Number(p.sisaTagihanJual !== undefined ? p.sisaTagihanJual : tagihanJualP);
+const waktuHtml = window.formatKolomWaktuSeragam(p.isoDate, p.waktu, p.tglDisplay);
+const umurHari = window.hitungUmurHariPiutang(p.isoDate);
+const badgeUmur = isLunas
+? `<span style="display:inline-block; background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:2px 6px; border-radius:999px; font-size:9.5px; font-weight:800;">✅ LUNAS</span>`
+: window.renderBadgeUmurPiutang(umurHari, false);
+const sumberLabel = (!p.sumber || p.sumber === 'TIDAK POTONG SALDO') ? 'TANPA POTONG' : p.sumber;
+const badgeGadai = window.renderBadgeInfoGadaiPiutang ? window.renderBadgeInfoGadaiPiutang(p) : '';
+const historiCicilanHtml = Array.isArray(p.riwayatCicilan) && p.riwayatCicilan.length > 0
+? `<div style="margin-top:4px; padding:3.5px 6px; border-radius:5px; background:rgba(22,163,74,0.06); border:1px dashed rgba(22,163,74,0.35); font-size:10.5px; line-height:1.3;">` +
+  p.riwayatCicilan.map(c =>
+    `<div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">` +
+    `<span>✓ <b>${window.formatTanggalDDMMYY(c.tgl)}</b> <small style="color:#64748B;">(${c.keAkun || 'LACI'})</small></span>` +
+    `<b style="color:#15803D;">${window.formatRp(c.bayarJual || c.bayar)}</b>` +
+    `</div>`
+  ).join('') +
+  `</div>`
+: '';
+return `
+<tr>
+<td style="text-align:center;"><b style="font-size:12px; color:#5B21B6;">${idx + 1}</b></td>
+<td>${waktuHtml}</td>
+<td>
+<b class="${isLunas ? 'text-kredit' : 'text-debit'}" style="font-size:13px; display:block;">${window.formatRp(isLunas ? pokokAwalP : activeSisa)}</b>
+<div style="font-size:10px; font-weight:700; margin-top:2px;">
+<span style="color:#16A34A;">Bayar: ${window.formatRp(sudahBayarP)}</span> • <span style="color:${isLunas ? '#16A34A' : '#DC2626'};">Sisa: ${window.formatRp(activeSisa)}</span>
+${!isLunas && activeTagihanJual > activeSisa ? ` • <span style="background:#FEF3C7; color:#B45309; border:1px solid #FCD34D; padding:0.5px 4px; border-radius:3px;">Tagih: ${window.formatRp(activeTagihanJual)}</span>` : ''}
+</div>
+${historiCicilanHtml}
+</td>
+<td style="text-align:center;">
+<span style="font-size:11px; font-weight:800; color:${sumberLabel === 'TANPA POTONG' ? '#64748B' : 'var(--text)'}; display:block;">${sumberLabel}</span>
+<span style="font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:3px; background:#EDE9FE; color:#5B21B6; display:inline-block; margin-top:2px;">${p.kategori || 'LAINNYA'}</span>
+</td>
+<td>
+<span style="font-weight:600; font-size:12px; color:${p.catatan && p.catatan !== '-' ? 'var(--text)' : '#94A3B8'};">${p.catatan || '-'}</span>
+${Number(p.qty || 1) > 1 ? ` <span style="font-size:10px; background:#E0F2FE; color:#0369A1; padding:1px 4.5px; border-radius:3px; font-weight:700;">${p.qty} Pcs</span>` : ''}
+${badgeGadai}
+</td>
+<td style="text-align:center;">${badgeUmur}</td>
+<td>
+<div class="aksi-icon-group">
+${!isLunas ? `
+<button type="button" class="btn-aksi-icon aksi-pay" onclick="window.closeModalRekapanLanjutanPiutang(); bukaKasirUntukPiutang(${p.id});" title="Bayar Khusus Pinjaman Nota Ini di Kasir">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line><path d="M16 15h2"></path></svg>
+</button>
+<button type="button" class="btn-aksi-icon aksi-wa" onclick="kirimWaPengingatPiutang(${p.id})" title="Kirim WA Tagihan Nota Ini">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+</button>
+<button type="button" class="btn-aksi-icon aksi-edit" onclick="window.closeModalRekapanLanjutanPiutang(); editPiutang(${p.id});" title="Edit Pinjaman Nota Ini">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+</button>
+` : ''}
+<button type="button" class="btn-aksi-icon aksi-delete" onclick="hapusPiutang(${p.id})" title="Hapus Pinjaman Nota Ini">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+</button>
+</div>
+</td>
+</tr>
+`;
+}).join('');
+}
+};
+window.openModalRekapanLanjutanPiutang = function(namaEncoded) {
 const namaKey = decodeURIComponent(namaEncoded || '').trim().toUpperCase();
 if (!namaKey) return;
-window._expandedPiutangGroups[namaKey] = !window._expandedPiutangGroups[namaKey];
-window.renderAll();
+window._activeRekapanPiutangNamaKey = namaKey;
+window.renderIsiModalRekapanLanjutanPiutang(namaKey);
+const ov = document.getElementById('modalRekapanLanjutanPiutangOverlay');
+if (ov) ov.classList.add('show');
 };
+window.toggleRincianGrupPiutang = window.openModalRekapanLanjutanPiutang;
 window.bukaKasirUntukGrupPiutang = function(namaEncoded) {
 const namaKey = decodeURIComponent(namaEncoded || '').trim().toUpperCase();
 if (!namaKey) return;
@@ -22601,19 +22887,18 @@ pillsSubNominal.push(`<span style="color:#64748B; font-size:10px; font-weight:60
 const subInfoUtangHtml = pillsSubNominal.length > 0 ? `<div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:2px;">${pillsSubNominal.join('')}</div>` : '';
 const historiGabungHtml = renderCombinedHistoriCicilanHtml(p.riwayatCicilan, isLunas);
 const badgeGadaiHtml = window.renderBadgeInfoGadaiPiutang ? window.renderBadgeInfoGadaiPiutang(p) : '';
-const noBadgeHtml = isChild
-? `<span style="background:#FEF3C7; color:#B45309; border:1px solid #F59E0B; font-size:9.5px; font-weight:800; padding:1px 4.5px; border-radius:4px; display:inline-block;">↳ ${rowNo}.${childIndex + 1}</span>`
-: `<b style="font-size:12px; color:var(--text-muted);">${rowNo}</b>`;
+const noBadgeHtml = `<b style="font-size:12px; color:var(--text-muted);">${rowNo}</b>`;
 const statusCellHtml = isLunas
 ? `<span style="display:inline-block; background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:2px 6px; border-radius:999px; font-size:9.5px; font-weight:800;">✅ LUNAS</span>`
-: `${isChild ? `<span style="display:inline-block; background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:800; margin-bottom:2px;">Nota ${childIndex + 1}/${totalInGroup}</span><br>` : ''}${badgeUmurHtml}`;
+: badgeUmurHtml;
+const encSingleNama = encodeURIComponent((p.nama || '').trim().toUpperCase());
 return `
                         <tr id="row-piutang-${p.id}" class="${isLunas ? 'row-piutang-lunas-today' : ''}" style="${rowStyle}">
                             <td style="text-align:center;">${noBadgeHtml}</td>
                             <td>${waktuPiutangHtml}</td>
                             <td>
                                 <b style="font-size:12.5px; line-height:1.25; display:block;">${p.nama}</b>
-                                ${isChild ? `<span style="font-size:10px; color:#92400E; font-weight:700;">Nota ke-${childIndex + 1} dari ${totalInGroup}</span>` : `<small style="color:#0284C7; font-weight:600; font-size:10.5px; line-height:1.2;">${p.noHp ? '📱 ' + p.noHp : '<span style="color:#94A3B8;">-</span>'}</small>`}
+                                <small style="color:#0284C7; font-weight:600; font-size:10.5px; line-height:1.2;">${p.noHp ? '📱 ' + p.noHp : '<span style="color:#94A3B8;">-</span>'}</small>
                             </td>
                             <td>
                                 <b class="${isLunas ? 'text-kredit' : 'text-debit'}" style="font-size:13px; line-height:1.25; display:block;">${window.formatRp(isLunas ? pokokAwalP : activeSisa)}</b>
@@ -22633,7 +22918,7 @@ return `
                             <td>
                                 <div class="aksi-icon-group">
                                     ${!isLunas ? `
-                                        <button type="button" class="btn-aksi-icon aksi-pay" onclick="bukaKasirUntukPiutang(${p.id})" title="${isChild ? 'Bayar Khusus Nota Ini Saja di Kasir' : 'Buka Kasir & Catat Pelunasan / Cicilan'}" aria-label="Lunasi Piutang">
+                                        <button type="button" class="btn-aksi-icon aksi-pay" onclick="bukaKasirUntukPiutang(${p.id})" title="Buka Kasir & Catat Pelunasan / Cicilan" aria-label="Lunasi Piutang">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                                                 <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                                                 <line x1="2" y1="10" x2="22" y2="10"></line>
@@ -22739,9 +23024,9 @@ cicilanGabungan.push(c);
 });
 });
 const encNama = encodeURIComponent(group.namaKey);
-const isExpanded = Boolean((window._expandedPiutangGroups && window._expandedPiutangGroups[group.namaKey]) || qPiutangAktif);
 const oldestItem = sortedChildren[0];
 const newestItem = sortedChildren[sortedChildren.length - 1];
+const umurOldest = window.hitungUmurHariPiutang(oldestItem.isoDate);
 const tglRangeInfo = (oldestItem.isoDate && newestItem.isoDate && oldestItem.isoDate !== newestItem.isoDate)
 ? `<div style="font-size:10.5px; font-weight:800; color:#B45309; line-height:1.2;">${window.formatTanggalDDMMYY(newestItem.isoDate)}<br><span style="color:#64748B; font-weight:700;">Awal: ${window.formatTanggalDDMMYY(oldestItem.isoDate)}</span></div>`
 : window.formatKolomWaktuSeragam(newestItem.isoDate, newestItem.waktu, newestItem.tglDisplay);
@@ -22762,12 +23047,12 @@ rowsHtmlList.push(`
                         <tr id="row-piutang-group-${group.namaKey.replace(/[^A-Z0-9]/g, '_')}" style="background:linear-gradient(90deg, rgba(254, 243, 199, 0.55) 0%, rgba(255, 251, 235, 0.35) 100%); border-left:4px solid #D97706;">
                             <td style="text-align:center;"><b style="font-size:12px; color:#92400E;">${rowNo}</b></td>
                             <td>${tglRangeInfo}</td>
-                            <td>
+                            <td onclick="window.openModalRekapanLanjutanPiutang('${encNama}')" style="cursor:pointer;" title="Klik untuk membuka Popup Tabel Rekapan Lanjutan (${sortedChildren.length} pinjaman)">
                                 <b style="font-size:12.5px; color:#92400E; line-height:1.25; display:block;">${group.namaDisplay}</b>
                                 <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:2px;">
                                     ${foundNoHp ? `<small style="color:#0284C7; font-weight:600; font-size:10.5px;">📱 ${foundNoHp}</small>` : ''}
-                                    <button type="button" onclick="toggleRincianGrupPiutang('${encNama}')" style="background:${isExpanded ? '#B45309' : '#FEF3C7'}; color:${isExpanded ? '#FFF' : '#92400E'}; border:1px solid #F59E0B; border-radius:4px; padding:2px 6px; font-size:9.5px; font-weight:800; cursor:pointer; line-height:1.15;">
-                                        📂 ${isExpanded ? `Tutup ▲` : `Rincian (${sortedChildren.length}) ▼`}
+                                    <button type="button" onclick="event.stopPropagation(); window.openModalRekapanLanjutanPiutang('${encNama}')" style="background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; border-radius:4px; padding:2px 6px; font-size:9.5px; font-weight:800; cursor:pointer; line-height:1.15;">
+                                        📋 Rincian (${sortedChildren.length}) ➔
                                     </button>
                                 </div>
                             </td>
@@ -22780,12 +23065,12 @@ rowsHtmlList.push(`
                                 <span style="font-size:11px; font-weight:800; color:var(--text); display:block;">${Array.from(sumberSet).join(', ') || '-'}</span>
                                 <span style="font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:3px; background:var(--primary-light); color:var(--primary); display:inline-block; margin-top:2px;">${Array.from(katSet).join(', ') || 'GABUNGAN'}</span>
                             </td>
-                            <td onclick="toggleRincianGrupPiutang('${encNama}')" style="cursor:pointer;" title="Klik untuk melihat/menyembunyikan rincian tiap nota utang">
+                            <td onclick="window.openModalRekapanLanjutanPiutang('${encNama}')" style="cursor:pointer;" title="Klik untuk membuka Popup Tabel Rekapan Lanjutan (${sortedChildren.length} pinjaman)">
                                 <div style="line-height:1.3;"><b style="font-size:10.5px; color:#92400E;">📌 ${sortedChildren.length} Utang:</b> ${previewItemsText}</div>
                             </td>
                             <td style="text-align:center;">
                                 <span style="display:inline-block; background:#FEF3C7; color:#B45309; border:1px solid #F59E0B; padding:1.5px 6px; border-radius:999px; font-size:9px; font-weight:800; margin-bottom:2px;">📚 ${sortedChildren.length} NOTA</span><br>
-                                ${window.renderBadgeUmurPiutang(window.hitungUmurHariPiutang(oldestItem.isoDate), false)}
+                                ${window.renderBadgeUmurPiutang(umurOldest, false)}
                             </td>
                             <td>
                                 <div class="aksi-icon-group">
@@ -22801,22 +23086,20 @@ rowsHtmlList.push(`
                                             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
                                         </svg>
                                     </button>
-                                    <button type="button" class="btn-aksi-icon" style="background:${isExpanded ? '#B45309' : '#E0F2FE'}; color:${isExpanded ? '#FFF' : '#0369A1'}; border-color:${isExpanded ? '#92400E' : '#BAE6FD'}; font-weight:800; font-size:9.5px;" onclick="toggleRincianGrupPiutang('${encNama}')" title="Tampilkan / Sembunyikan Rincian Per Nota">${isExpanded ? '▲' : '▼'}</button>
+                                    <button type="button" class="btn-aksi-icon" style="background:#E0F2FE; color:#0369A1; border-color:#BAE6FD; font-weight:800; font-size:10px;" onclick="window.openModalRekapanLanjutanPiutang('${encNama}')" title="Buka Popup Tabel Rekapan Lanjutan (${sortedChildren.length} Pinjaman)">📋</button>
                                 </div>
                             </td>
                         </tr>
                     `);
-if (isExpanded) {
-sortedChildren.forEach((childP, cIdx) => {
-rowsHtmlList.push(renderSinglePiutangRow(childP, rowNo, cIdx, sortedChildren.length));
-});
-}
 });
 lunasTodayItems.forEach(p => {
 currentRowNo++;
 rowsHtmlList.push(renderSinglePiutangRow(p, currentRowNo, null, 1));
 });
 bPiutang.innerHTML = rowsHtmlList.join('') || `<tr><td colspan="8" style="text-align:center; color:#94A3B8; padding:16px;">Belum ada piutang ${qTglPiutang ? ('pada tanggal ' + window.formatTanggalDDMMYY(qTglPiutang)) : 'aktif / lunas hari ini'}.</td></tr>`;
+if (window._activeRekapanPiutangNamaKey) {
+window.renderIsiModalRekapanLanjutanPiutang(window._activeRekapanPiutangNamaKey);
+}
 }
 const bPiutangArsip = document.getElementById('bodyPiutangLunasArsip');
 if (bPiutangArsip) {
