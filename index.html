@@ -5055,17 +5055,23 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <span style="color:#64748B; font-weight:700;">🎯 Target Modal Berputar:</span>
 <b id="lblFastTargetModal" style="color:#0F172A;">Rp0</b>
 </div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding-top:4px; border-top:1px dashed #FECACA;">
+<span style="color:#B45309; font-weight:800;">🌙 Cuan Hari Ini (<span id="lblFastTglHariIni">Closing Malam</span>):</span>
+<b id="lblFastCuanHariIni" style="color:#D97706; font-size:13px;">Rp0</b>
+</div>
+<div id="lblFastInfoSetorHariIni" style="display:none; font-size:10px; color:#047857; font-weight:700; text-align:right; margin-top:1px;"></div>
 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-<span style="color:#991B1B; font-weight:800;">💡 Jatah Profit Siap Setor:</span>
-<b id="lblFastJatahSetor" style="color:#16A34A; font-size:13px;">Rp0</b>
+<span style="color:#991B1B; font-weight:800;">💡 Jatah Profit Siap Setor (Agar Pas Modal):</span>
+<b id="lblFastJatahSetor" style="color:#16A34A; font-size:12.5px;">Rp0</b>
 </div>
 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding-top:4px; border-top:1px dashed #FECACA;">
 <span style="color:#0369A1; font-weight:800;">📅 Cuan Kemarin (<span id="lblFastTglKemarin">-</span>):</span>
 <b id="lblFastCuanKemarin" style="color:#0284C7; font-size:12px;">Rp0</b>
 </div>
 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+<button type="button" onclick="isiOtomatisProfitHariIni(false)" style="grid-column:span 2; background:#D97706; color:#FFF; border:none; border-radius:7px; padding:8px 10px; font-size:11px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(217,119,6,0.28);">🌙 Setor Cuan Hari Ini (Closing Malam Jam 10/11)</button>
+<button type="button" onclick="isiOtomatisJatahSetorProfit()" style="background:#059669; color:#FFF; border:none; border-radius:7px; padding:7px 8px; font-size:10.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(5,150,105,0.25);">⚡ Sesuai Jatah (Pas Modal)</button>
 <button type="button" onclick="isiOtomatisProfitKemarin()" style="background:#0284C7; color:#FFF; border:none; border-radius:7px; padding:7px 8px; font-size:10.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(2,132,199,0.25);">⏮️ Setor Cuan Kemarin (H-1)</button>
-<button type="button" onclick="isiOtomatisJatahSetorProfit()" style="background:#059669; color:#FFF; border:none; border-radius:7px; padding:7px 8px; font-size:10.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(5,150,105,0.25);">⚡ Sesuai Jatah Profit</button>
 </div>
 </div>
 <form id="formSetorFast" onsubmit="prosesSetoranOwner(event)">
@@ -5074,8 +5080,8 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
 <label style="margin:0;">Untuk Profit Tanggal *</label>
 <div style="display:flex; gap:4px;">
+<button type="button" onclick="setSetorTanggalPreset(0)" style="background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0; border-radius:5px; padding:2px 7px; font-size:10px; font-weight:800; cursor:pointer;">🌙 Hari Ini (Closing)</button>
 <button type="button" onclick="setSetorTanggalPreset(-1)" style="background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; border-radius:5px; padding:2px 7px; font-size:10px; font-weight:800; cursor:pointer;">⏮️ Kemarin (H-1)</button>
-<button type="button" onclick="setSetorTanggalPreset(0)" style="background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0; border-radius:5px; padding:2px 7px; font-size:10px; font-weight:800; cursor:pointer;">📅 Hari Ini</button>
 </div>
 </div>
 <input type="date" id="setorTgl" class="form-control" required style="font-weight:700;">
@@ -11080,6 +11086,45 @@ window.setSetorTanggalPreset = function(offsetDays) {
 const tglEl = document.getElementById('setorTgl');
 const targetIso = window.getOffsetDateIso(offsetDays);
 if (tglEl) tglEl.value = targetIso;
+if (offsetDays === 0 && typeof window.isiOtomatisProfitHariIni === 'function') {
+window.isiOtomatisProfitHariIni(false);
+} else if (offsetDays === -1 && typeof window.isiOtomatisProfitKemarin === 'function') {
+window.isiOtomatisProfitKemarin();
+}
+};
+window.isiOtomatisProfitHariIni = function(silent = false) {
+const todayIso = window.getTodayIso();
+const info = (typeof window.hitungRingkasanProfitDanHarta === 'function') ? window.hitungRingkasanProfitDanHarta() : null;
+const cuanHariIni = info ? Number(info.cuanHariIni || 0) : window.hitungCuanBersihByDate(todayIso);
+const sudahSetorHariIni = info ? Number(info.setoranHariIni || 0) : 0;
+const sisaCuanHariIni = Math.max(0, cuanHariIni - sudahSetorHariIni);
+const jatahPasModal = info ? Number(info.jatahProfitSiapSetor || 0) : sisaCuanHariIni;
+const nominalDefault = sisaCuanHariIni > 0 ? sisaCuanHariIni : (jatahPasModal > 0 ? jatahPasModal : Math.max(0, cuanHariIni));
+const tglEl = document.getElementById('setorTgl');
+if (tglEl) tglEl.value = todayIso;
+const sumberEl = document.getElementById('setorSumber');
+if (sumberEl && !sumberEl.value && (window.saldoList || []).includes('LACI')) {
+sumberEl.value = 'LACI';
+}
+const nomEl = document.getElementById('setorNom');
+const dispEl = document.getElementById('setorNomDisplay');
+const ketEl = document.getElementById('setorKet');
+const dayNum = Number(todayIso.split('-')[2] || 0);
+if (nominalDefault > 0) {
+if (nomEl) nomEl.value = nominalDefault;
+if (dispEl) dispEl.value = nominalDefault.toLocaleString('id-ID');
+} else {
+if (nomEl) nomEl.value = '0';
+if (dispEl) dispEl.value = '';
+}
+if (ketEl) ketEl.value = `PROFIT TGL ${dayNum}`;
+if (!silent) {
+if (nominalDefault > 0) {
+window.showToast(`🌙 Otomatis diisi Profit Hari Ini (${todayIso}): ${window.formatRp(nominalDefault)}`, "success");
+} else {
+window.showToast(`ℹ️ Profit hari ini (${todayIso}) sudah disetor atau belum ada cuan tercatat.`, "warn");
+}
+}
 };
 window.isiOtomatisProfitKemarin = function() {
 const kemarinIso = window.getOffsetDateIso(-1);
@@ -11100,21 +11145,30 @@ if (ketEl) ketEl.value = `PROFIT TGL ${dayNum}`;
 window.showToast(`⏮️ Otomatis diisi Cuan Kemarin (${kemarinIso}): ${window.formatRp(cuanKemarin)}`, "success");
 };
 window.openModalSetorFast = function(isEditMode = false) {
-if (!isEditMode) {
-if (document.getElementById('editSetoranId')) document.getElementById('editSetoranId').value = '';
-if (document.getElementById('setorTgl')) document.getElementById('setorTgl').value = window.getTodayIso();
-if (document.getElementById('setorNomDisplay')) document.getElementById('setorNomDisplay').value = '';
-if (document.getElementById('setorNom')) document.getElementById('setorNom').value = '0';
-if (document.getElementById('setorKet')) document.getElementById('setorKet').value = '';
-const btnEl = document.getElementById('btnSubmitSetorFast');
-if (btnEl) btnEl.innerText = '💸 Catat Setoran Profit';
-}
+const todayIso = window.getTodayIso();
+let info = null;
 if (typeof window.hitungRingkasanProfitDanHarta === 'function') {
-const info = window.hitungRingkasanProfitDanHarta();
+info = window.hitungRingkasanProfitDanHarta();
 const elTarget = document.getElementById('lblFastTargetModal');
 if (elTarget) elTarget.innerText = window.formatRp(info.targetModalPokok);
 const elJatah = document.getElementById('lblFastJatahSetor');
 if (elJatah) elJatah.innerText = window.formatRp(info.jatahProfitSiapSetor);
+const elTglHariIni = document.getElementById('lblFastTglHariIni');
+if (elTglHariIni) elTglHariIni.innerText = todayIso;
+const elCuanHariIni = document.getElementById('lblFastCuanHariIni');
+if (elCuanHariIni) {
+elCuanHariIni.innerText = window.formatRp(info.sisaCuanHariIniBelumSetor > 0 ? info.sisaCuanHariIniBelumSetor : info.cuanHariIni);
+}
+const elInfoSetorHariIni = document.getElementById('lblFastInfoSetorHariIni');
+if (elInfoSetorHariIni) {
+if (info.setoranHariIni > 0) {
+elInfoSetorHariIni.style.display = 'block';
+elInfoSetorHariIni.innerText = `✅ Sudah disetor hari ini: ${window.formatRp(info.setoranHariIni)} (Total Cuan Hari Ini: ${window.formatRp(info.cuanHariIni)})`;
+} else {
+elInfoSetorHariIni.style.display = 'none';
+elInfoSetorHariIni.innerText = '';
+}
+}
 }
 const kemarinIso = window.getOffsetDateIso(-1);
 const cuanKemarin = window.hitungCuanBersihByDate(kemarinIso);
@@ -11122,6 +11176,12 @@ const elTglKemarin = document.getElementById('lblFastTglKemarin');
 if (elTglKemarin) elTglKemarin.innerText = kemarinIso;
 const elCuanKemarin = document.getElementById('lblFastCuanKemarin');
 if (elCuanKemarin) elCuanKemarin.innerText = window.formatRp(cuanKemarin);
+if (!isEditMode) {
+if (document.getElementById('editSetoranId')) document.getElementById('editSetoranId').value = '';
+const btnEl = document.getElementById('btnSubmitSetorFast');
+if (btnEl) btnEl.innerText = '💸 Catat Setoran Profit';
+window.isiOtomatisProfitHariIni(true);
+}
 const ov = document.getElementById('modalSetorFastOverlay');
 if (ov) ov.classList.add('show');
 };
@@ -24374,8 +24434,12 @@ const auditBoxSidebarHtml = auditInfoSidebar ? `
                         </div>
                         ${auditInfoSidebar.modeAudit === 'HARIAN' && auditInfoSidebar.setoranHariIni > 0 ? `
                         <div style="display:flex; justify-content:space-between; margin-bottom:2px; font-size:10px; color:#DC2626;">
-                            <span>Setoran Profit ke Owner:</span>
+                            <span>Sudah Disetor Hari Ini:</span>
                             <b>-${window.formatRp(auditInfoSidebar.setoranHariIni)}</b>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:2px; font-size:10px; color:#047857;">
+                            <span>Sisa Profit Hari Ini:</span>
+                            <b>+${window.formatRp(auditInfoSidebar.sisaProfitHariIni)}</b>
                         </div>` : ''}
                         <div style="display:flex; justify-content:space-between; margin-bottom:2px; padding-top:2px; border-top:1px dashed ${auditInfoSidebar.borderBanner};">
                             <span>Seharusnya (Patokan):</span>
@@ -25717,7 +25781,7 @@ totalBungaSeaBankTercatat += nomB;
 if (b.isoDate === todayIso) bungaSeaBankHariIni += nomB;
 }
 });
-const rawDiffTanpaBunga = totalHartaAktual - (targetModalPokok + cuanHariIni);
+const rawDiffTanpaBunga = (totalHartaAktual + setoranHariIni) - (targetModalPokok + cuanHariIni);
 let bungaSeaBankAktif = 0;
 if (modeAudit !== 'AKUMULASI' && rawDiffTanpaBunga > 0 && totalBungaSeaBankTercatat > 0) {
 if (rawDiffTanpaBunga === totalBungaSeaBankTercatat) {
@@ -25730,13 +25794,15 @@ bungaSeaBankAktif = rawDiffTanpaBunga;
 bungaSeaBankAktif = totalBungaSeaBankTercatat;
 }
 }
-const sisaProfitHariIni = cuanHariIni + bungaSeaBankAktif;
+const kotorProfitHariIni = cuanHariIni + bungaSeaBankAktif;
+const sisaProfitHariIni = setoranHariIni > 0 ? Math.max(0, kotorProfitHariIni - setoranHariIni) : kotorProfitHariIni;
+const sisaCuanHariIniBelumSetor = Math.max(0, cuanHariIni - setoranHariIni);
 const sisaProfitAkumulasi = (cuanAllTime - setoranAllTime) - offsetKalibrasi;
 const penambahanProfit = modeAudit === 'AKUMULASI' ? sisaProfitAkumulasi : sisaProfitHariIni;
 const seharusnyaTotalHarta = targetModalPokok + penambahanProfit;
 const selisihAudit = totalHartaAktual - seharusnyaTotalHarta;
-const kelebihanDiluarCuanHariIni = Math.max(0, totalHartaAktual - (targetModalPokok + cuanHariIni));
-const jatahProfitSiapSetor = kelebihanDiluarCuanHariIni > 0 ? kelebihanDiluarCuanHariIni : Math.max(0, totalHartaAktual - targetModalPokok);
+const kelebihanDiluarCuanHariIni = Math.max(0, totalHartaAktual - (targetModalPokok + sisaProfitHariIni));
+const jatahProfitSiapSetor = Math.max(0, totalHartaAktual - targetModalPokok);
 return {
 todayIso,
 totalHartaAktual,
@@ -25748,6 +25814,8 @@ bungaSeaBankAktif,
 bungaSeaBankHariIni,
 totalBungaSeaBankTercatat,
 setoranHariIni,
+kotorProfitHariIni,
+sisaCuanHariIniBelumSetor,
 sisaProfitHariIni,
 cuanAllTime,
 setoranAllTime,
@@ -25769,7 +25837,9 @@ window._lastRealtimePiutang = totalPiutangVal;
 const info = window.hitungRingkasanProfitDanHarta();
 let bgBanner = '#DCFCE7', borderBanner = '#86EFAC', colorBanner = '#166534';
 let mainStatusText = '🟢 PAS / BENAR SESUAI PROFIT (SELISIH Rp 0)';
-let descStatusText = 'Total harta konter saat ini cocok 100% dengan Target Modal Pokok ditambah penambahan profit.';
+let descStatusText = info.setoranHariIni > 0 && info.sisaProfitHariIni === 0
+? `Profit hari ini (${window.formatRp(info.setoranHariIni)}) sudah disetor saat closing. Total harta konter cocok 100% kembali ke Target Modal Pokok (${window.formatRp(info.targetModalPokok)}).`
+: 'Total harta konter saat ini cocok 100% dengan Target Modal Pokok ditambah sisa penambahan profit.';
 let shortStatusText = '🟢 PAS SESUAI PROFIT (Rp0)';
 if (info.selisihAudit < 0) {
 bgBanner = '#FEE2E2';
@@ -25807,7 +25877,7 @@ if (info.modeAudit === 'AKUMULASI') {
 elSubProfit.innerText = `Total Cuan Belum Disetor Sejak Kalibrasi`;
 } else {
 const bungaInfoTxt = info.bungaSeaBankAktif > 0 ? ` • Bunga SeaBank: +${window.formatRp(info.bungaSeaBankAktif)}` : '';
-const setorInfoTxt = info.setoranHariIni > 0 ? ` • Setor Kemarin: ${window.formatRp(info.setoranHariIni)}` : '';
+const setorInfoTxt = info.setoranHariIni > 0 ? ` • Sudah Disetor Hari Ini: -${window.formatRp(info.setoranHariIni)}` : '';
 elSubProfit.innerText = `Cuan Hari Ini: ${window.formatRp(info.cuanHariIni)}${bungaInfoTxt}${setorInfoTxt}`;
 }
 }
@@ -25831,6 +25901,8 @@ const elFastTarget = document.getElementById('lblFastTargetModal');
 if (elFastTarget) elFastTarget.innerText = window.formatRp(info.targetModalPokok);
 const elFastJatah = document.getElementById('lblFastJatahSetor');
 if (elFastJatah) elFastJatah.innerText = window.formatRp(info.jatahProfitSiapSetor);
+const elFastCuanHariIni = document.getElementById('lblFastCuanHariIni');
+if (elFastCuanHariIni) elFastCuanHariIni.innerText = window.formatRp(info.sisaCuanHariIniBelumSetor > 0 ? info.sisaCuanHariIniBelumSetor : info.cuanHariIni);
 return Object.assign({}, info, { bgBanner, borderBanner, colorBanner, mainStatusText, descStatusText, shortStatusText });
 };
 window.updatePreviewModalBerputarSettings = function() {
@@ -25921,15 +25993,19 @@ if (info.jatahProfitSiapSetor <= 0) {
 window.showToast("⚠️ Belum ada kelebihan profit di atas Target Modal Pokok untuk disetor!", "warn");
 return;
 }
+const todayIso = window.getTodayIso();
+const tglEl = document.getElementById('setorTgl');
+if (tglEl) tglEl.value = todayIso;
 const nomEl = document.getElementById('setorNom');
 const dispEl = document.getElementById('setorNomDisplay');
 const ketEl = document.getElementById('setorKet');
 if (nomEl) nomEl.value = info.jatahProfitSiapSetor;
 if (dispEl) dispEl.value = info.jatahProfitSiapSetor.toLocaleString('id-ID');
-if (ketEl && !ketEl.value.trim()) {
-ketEl.value = `SETOR PROFIT (KEMBALI KE MODAL ${window.formatRp(info.targetModalPokok)})`;
+const dayNum = Number(todayIso.split('-')[2] || 0);
+if (ketEl) {
+ketEl.value = `PROFIT TGL ${dayNum}`;
 }
-window.showToast(`⚡ Nominal Setoran Profit diisi otomatis: ${window.formatRp(info.jatahProfitSiapSetor)}`, "success");
+window.showToast(`⚡ Nominal Setoran Profit diisi otomatis: ${window.formatRp(info.jatahProfitSiapSetor)} (Tanggal: ${todayIso})`, "success");
 };
 window.tarikProfitKeKasirDariAudit = function() {
 const info = window.hitungRingkasanProfitDanHarta();
@@ -26476,13 +26552,18 @@ body.innerHTML = `
                         <span>3. Bunga SeaBank Tercatat di Saldo</span>
                         <b>+${window.formatRp(info.bungaSeaBankAktif)}</b>
                     </div>` : ''}
+                    ${info.setoranHariIni > 0 ? `
+                    <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #E2E8F0; color:#DC2626;">
+                        <span>${info.bungaSeaBankAktif > 0 ? '4' : '3'}. Dikurangi Setoran Profit Hari Ini (Closing)</span>
+                        <b>-${window.formatRp(info.setoranHariIni)}</b>
+                    </div>` : ''}
                     <div style="display:flex; justify-content:space-between; padding:5px 6px; background:#FEF3C7; margin:6px -6px; border-radius:6px; font-weight:800; color:#92400E;">
-                        <span>${info.bungaSeaBankAktif > 0 ? '4' : '3'}. Seharusnya (Patokan Modal + Cuan Hari Ini)</span>
+                        <span>(=) Seharusnya (Patokan Modal + Sisa Profit Hari Ini)</span>
                         <span>${window.formatRp(info.seharusnyaTotalHarta)}</span>
                     </div>
                     ${info.setoranHariIni > 0 ? `
                     <div style="background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; border-radius:6px; padding:5px 8px; margin-top:4px; font-size:10px; font-weight:700; line-height:1.4;">
-                        ℹ️ <b>Setoran Profit Tercatat Hari Ini: ${window.formatRp(info.setoranHariIni)}</b> — Setoran profit sebelumnya sudah otomatis memotong Saldo Kas/Laci ke patokan Modal Pokok, sehingga tidak mengurangi patokan Modal + Cuan Hari Ini.
+                        ✅ <b>Setoran Profit Hari Ini: ${window.formatRp(info.setoranHariIni)}</b> — Karena profit hari ini sudah disetorkan saat closing, Sisa Profit Hari Ini menjadi <b>${window.formatRp(info.sisaProfitHariIni)}</b> sehingga patokan saldo kembali ke Target Modal Pokok (${window.formatRp(info.targetModalPokok)}) dan tidak terdeteksi minus.
                     </div>` : ''}
 
                     <div style="margin-top:10px; padding-top:6px; border-top:1px dashed #CBD5E1;">
