@@ -5796,13 +5796,14 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
 <span>🛠️ REKAPAN SERVICE HP (SEDANG PENGERJAAN & HARI INI)</span>
 <span id="badgeServiceCountInfo" style="background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800;">0 Sedang Pengerjaan</span>
+<span id="badgeServiceKurangBayarInfo" style="background:#FFFBEB; color:#B45309; border:1px solid #FCD34D; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; display:none;">0 Masih Kurang Bayar</span>
 <span id="badgeServiceLunasTodayInfo" style="background:#F0FDF4; color:#16A34A; border:1px solid #BBF7D0; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; display:none;">0 Lunas Hari Ini</span>
 <span id="badgeServiceCancelTodayInfo" style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; display:none;">0 Cancel Hari Ini</span>
 </div>
 <button class="btn" style="width:auto; padding:6px 14px; font-size:11.5px; background:#0284C7;" onclick="openModalTiketServis()">+ Buat Tiket Servis Baru</button>
 </div>
 <div style="font-size:10.5px; color:#64748B; margin-bottom:8px; padding:0 2px;">
-💡 <i>Servis yang <b>Lunas</b> atau <b>Cancel</b> <b>hari ini</b> otomatis ditaruh di <b>bagian bawah tabel ini</b> selama 1 hari agar mudah dicek &amp; cetak nota. Jika petugas sudah dipilih dari awal, penggantian petugas (<b>👑 OWNER / 👨‍🔧 ZIYAD</b>) hanya bisa dilakukan oleh <b>OWNER</b>.</i>
+💡 <i>Servis yang <b>Lunas</b> atau <b>Cancel</b> <b>hari ini</b> otomatis ditaruh di <b>bagian bawah tabel ini</b> selama 1 hari agar mudah dicek &amp; cetak nota. Jika konsumen baru bayar sebagian (<b>⚠️ Kurang Bayar</b>), tiket tetap tampil di tabel ini sampai dilunasi.</i>
 </div>
 <div class="filter-container" style="justify-content:space-between;">
 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -5824,6 +5825,7 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <option value="MENUNGGU KONFIRMASI">MENUNGGU KONFIRMASI</option>
 <option value="PROSES">PROSES (DIKERJAKAN)</option>
 <option value="SIAP DIAMBIL">SIAP DIAMBIL (BERES TEKNISI)</option>
+<option value="KURANG_BAYAR">⚠️ MASIH KURANG BAYAR (CICILAN)</option>
 <option value="SELESAI_SISTEM">✅ LUNAS HARI INI (SUDAH DIBAYAR)</option>
 <option value="CANCEL">❌ CANCEL HARI INI</option>
 </select>
@@ -8015,6 +8017,15 @@ Ikut Reset Semua Nominal Saldo Awal menjadi Rp 0
 <option value="ZIYAD">👨‍🔧 ZIYAD</option>
 </select>
 </div>
+<div id="boxStatusBayarServisKasir" class="form-group" style="display:none; background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:8px; padding:8px 10px; margin-top:-2px; margin-bottom:8px;">
+<div id="infoRingkasanTagihanServisKasir" style="font-size:10.5px; color:#92400E; margin-bottom:5px; line-height:1.4;"></div>
+<label style="color:#B45309; font-weight:800; font-size:11px; margin-bottom:4px; display:block;">💳 Status Pembayaran Tiket Service</label>
+<select id="selStatusBayarServisKasir" class="form-control" style="font-weight:800; border-color:#F59E0B; color:#92400E; background:#FFFFFF;" onchange="if(window.onChangeManualStatusBayarServisKasir) window.onChangeManualStatusBayarServisKasir(this.value)">
+<option value="LUNAS">✅ LUNAS PENUH (Tiket Selesai &amp; Lunas)</option>
+<option value="KURANG_BAYAR">⚠️ MASIH KURANG BAYAR / CICIL (Tetap di Rekap Service + Tanda Kurang Bayar)</option>
+</select>
+<div id="hintStatusBayarServisKasir" style="font-size:10px; color:#78350F; margin-top:4px; line-height:1.35;"></div>
+</div>
 <div id="boxSingleModeInputs">
 <div class="row-2">
 <div class="form-group">
@@ -8575,13 +8586,13 @@ if (ketUp.includes('TOKEN') || ketUp.includes('PPOB') || ketUp.includes('LISTRIK
 return 'TOPUP';
 };
 window.STANDARD_SALDO_ORDER_Z1 = [
-'LACI', 'BRI', 'BCA', 'MANDIRI', 'BNI', 'SEA FINA', 'SEA ECA', 'NOBU', 'PIUTANG', 'OPERASIONAL',
+'LACI', 'KAS SERVICE', 'BRI', 'BCA', 'MANDIRI', 'BNI', 'SEA FINA', 'SEA ECA', 'PIUTANG', 'OPERASIONAL',
 'GOPAY', 'QRIS', 'DANA FINA', 'DANA AA', 'OVO',
 'O KUOTA', 'PROPANA', 'DIGIPOS', 'RITA', 'SIDIVA', 'SIMPEL',
 'SPAREPART', 'VOUCHER', 'SP', 'ACC', 'KOMISI EDC'
 ];
 window.STANDARD_SALDO_ORDER_Z2 = [
-'LACI', 'SEA ELSA', 'BCA YUNI', 'BRI YUNI', 'BRI AA', 'QRIS', 'PIUTANG', 'OPERASIONAL',
+'LACI', 'KAS SERVICE', 'SEA ELSA', 'BCA YUNI', 'BRI YUNI', 'BRI AA', 'QRIS', 'PIUTANG', 'OPERASIONAL',
 'DANA PIPIT', 'OVO ZIYAD', 'GOPAY ZIYAD',
 'O KUOTA', 'PROPANA', 'DIGIPOS', 'RITA', 'SIDIVA', 'SIMPEL',
 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC'
@@ -8589,23 +8600,29 @@ window.STANDARD_SALDO_ORDER_Z2 = [
 window.STANDARD_SALDO_ORDER = window.ACTIVE_CABANG === '2'
 ? window.STANDARD_SALDO_ORDER_Z2.slice()
 : window.STANDARD_SALDO_ORDER_Z1.slice();
-window.REMOVED_SALDO_ACCOUNTS = new Set(['DANA ECA', 'DANA SRI', 'DANA NINING', 'BRANKAS', 'BRANGKAS']);
+window.REMOVED_SALDO_ACCOUNTS = new Set(['DANA ECA', 'DANA SRI', 'DANA NINING', 'BRANKAS', 'BRANGKAS', 'NOBU']);
 window.normalizeSaldoListOrder = function(rawList) {
 if (!Array.isArray(rawList) || rawList.length === 0) {
 return window.STANDARD_SALDO_ORDER.slice();
 }
 const cleaned = rawList
 .map(s => String(s || '').trim().toUpperCase())
-.map(s => s === 'AMARTHA' ? 'KOMISI EDC' : (window.ACTIVE_CABANG === '2' && s === 'DANA ELSA' ? 'DANA PIPIT' : s))
+.map(s => {
+if (s === 'AMARTHA') return 'KOMISI EDC';
+if (s === 'NOBU') return 'KAS SERVICE';
+if (window.ACTIVE_CABANG === '2' && s === 'DANA ELSA') return 'DANA PIPIT';
+return s;
+})
 .filter(Boolean);
 const standardOrder = window.STANDARD_SALDO_ORDER.slice();
 const isMatch = (cand, target) => {
 if (cand === target) return true;
 if ((cand === 'QRIS' && target === 'QRIS (PIPIT)') || (cand === 'QRIS (PIPIT)' && target === 'QRIS')) return true;
 if ((cand === 'DANA PIPIT' && target === 'DANA ELSA') || (cand === 'DANA ELSA' && target === 'DANA PIPIT')) return true;
+if ((cand === 'NOBU' && target === 'KAS SERVICE') || (cand === 'KAS SERVICE' && target === 'NOBU')) return true;
 return false;
 };
-const CORE_LOCKED_ACCOUNTS = new Set(['LACI', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC', 'MANDIRI', 'BNI']);
+const CORE_LOCKED_ACCOUNTS = new Set(['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC', 'MANDIRI', 'BNI']);
 const customAccounts = cleaned.filter(s => {
 if (window.REMOVED_SALDO_ACCOUNTS.has(s)) return false;
 if (standardOrder.some(std => isMatch(s, std))) return false;
@@ -8616,7 +8633,7 @@ const result = [];
 standardOrder.forEach(stdAcc => {
 const found = cleaned.find(c => isMatch(c, stdAcc));
 if (found) {
-result.push(found);
+result.push(found === 'NOBU' ? 'KAS SERVICE' : found);
 } else if (!CORE_LOCKED_ACCOUNTS.has(stdAcc) && customIdx < customAccounts.length) {
 result.push(customAccounts[customIdx++]);
 } else {
@@ -8629,6 +8646,11 @@ result.push(customAccounts[customIdx]);
 }
 customIdx++;
 }
+const idxKasServiceExisting = result.indexOf('KAS SERVICE');
+if (idxKasServiceExisting !== -1) result.splice(idxKasServiceExisting, 1);
+const idxLaciForKasSrv = result.indexOf('LACI');
+if (idxLaciForKasSrv !== -1) result.splice(idxLaciForKasSrv + 1, 0, 'KAS SERVICE');
+else result.unshift('KAS SERVICE');
 if (!result.includes('PIUTANG')) {
 const idxLaci = result.indexOf('LACI');
 if (idxLaci !== -1) result.splice(idxLaci + 1, 0, 'PIUTANG');
@@ -8646,7 +8668,7 @@ result.splice(idxEdc, 1);
 result.push('KOMISI EDC');
 return result;
 };
-window.CORE_LOCKED_SALDO_ACCOUNTS = ['LACI', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC'];
+window.CORE_LOCKED_SALDO_ACCOUNTS = ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC'];
 window.cleanMasterSaldoAwalAgainstActiveList = function(rawSaldoAwal, activeSaldoList, defaultSaldoMap, hasCustomList) {
 const activeSet = new Set((activeSaldoList || []).map(s => String(s || '').trim().toUpperCase()));
 const defMap = defaultSaldoMap || window.DEFAULT_SALDO_AWAL || {};
@@ -8659,8 +8681,12 @@ result[kUp] = Number(defMap[k] || 0);
 }
 });
 Object.keys(src).forEach(k => {
-const kUp = String(k || '').trim().toUpperCase();
+let kUp = String(k || '').trim().toUpperCase();
 if (!kUp) return;
+if (kUp === 'NOBU') {
+if (src['KAS SERVICE'] !== undefined) return;
+kUp = 'KAS SERVICE';
+}
 if (hasCustomList && !activeSet.has(kUp) && !(kUp === 'QRIS (PIPIT)' && activeSet.has('QRIS'))) {
 return;
 }
@@ -8674,13 +8700,13 @@ return result;
 window.saldoList = window.STANDARD_SALDO_ORDER.slice();
 window.DEFAULT_SALDO_AWAL_Z1 = {
 'LACI': 59924357,
+'KAS SERVICE': 18506000,
 'BRI': 14217909,
 'BCA': 14004602,
 'MANDIRI': 0,
 'BNI': 0,
 'SEA FINA': 72463,
 'SEA ECA': 9745056,
-'NOBU': 18506000,
 'PIUTANG': 0,
 'OPERASIONAL': 0,
 'GOPAY': 681614,
@@ -8702,6 +8728,7 @@ window.DEFAULT_SALDO_AWAL_Z1 = {
 };
 window.DEFAULT_SALDO_AWAL_Z2 = {
 'LACI': 12765700,
+'KAS SERVICE': 0,
 'SEA ELSA': 2793795,
 'BCA YUNI': 8864434,
 'BRI YUNI': 3173106,
@@ -9575,7 +9602,7 @@ modalSplit2: 0
 origKey: 'T EDC',
 isManual: true,
 kat: 'EDC',
-akunMasuk: 'NOBU',
+akunMasuk: 'BRI',
 akunMasuk2: 'KOMISI EDC',
 akunKeluar: 'LACI',
 akunKeluar2: '',
@@ -9607,6 +9634,9 @@ OPERASIONAL: 0
 if (window.masterSaldoAwal['KOMISI EDC'] === undefined) {
 window.masterSaldoAwal['KOMISI EDC'] = 0;
 }
+if (window.masterSaldoAwal['KAS SERVICE'] === undefined) {
+window.masterSaldoAwal['KAS SERVICE'] = 0;
+}
 needsResyncMap.saldoListCustom = true;
 needsResyncMap.saldoAwal = true;
 needsResyncMap.seedVersionZ2 = true;
@@ -9615,10 +9645,32 @@ localStorage.setItem('zencell_seed_version', window.Z2_SEED_VERSION);
 if (window.ACTIVE_CABANG === '2') {
 localStorage.setItem('zencell_seed_version', window.Z2_SEED_VERSION);
 }
+const rawCustomArrAll = Array.isArray(data.saldoListCustom)
+? data.saldoListCustom.map(s => String(s || '').trim().toUpperCase())
+: [];
 if (data.saldoListCustom) {
 window.saldoList = window.normalizeSaldoListOrder(data.saldoListCustom);
 } else {
 window.saldoList = window.STANDARD_SALDO_ORDER.slice();
+}
+if (window.saldoList.includes('NOBU')) {
+window.saldoList = window.saldoList.map(s => s === 'NOBU' ? 'KAS SERVICE' : s);
+needsResyncMap.saldoListCustom = true;
+}
+const idxKasSrvNow = window.saldoList.indexOf('KAS SERVICE');
+const idxLaciNow = window.saldoList.indexOf('LACI');
+const targetKasSrvIdx = idxLaciNow !== -1 ? idxLaciNow + 1 : 0;
+if (idxKasSrvNow === -1) {
+window.saldoList.splice(targetKasSrvIdx, 0, 'KAS SERVICE');
+needsResyncMap.saldoListCustom = true;
+} else if (idxKasSrvNow !== targetKasSrvIdx) {
+window.saldoList.splice(idxKasSrvNow, 1);
+const newLaciIdx = window.saldoList.indexOf('LACI');
+window.saldoList.splice(newLaciIdx !== -1 ? newLaciIdx + 1 : 0, 0, 'KAS SERVICE');
+needsResyncMap.saldoListCustom = true;
+}
+if (!rawCustomArrAll.includes('KAS SERVICE') || rawCustomArrAll.includes('NOBU') || rawCustomArrAll.indexOf('KAS SERVICE') !== 1) {
+needsResyncMap.saldoListCustom = true;
 }
 if (!window.saldoList.includes('PIUTANG')) {
 const idxLaci = window.saldoList.indexOf('LACI');
@@ -9680,10 +9732,24 @@ hasCustomSaldoList
 );
 needsResyncMap.saldoAwal = true;
 }
+if (data.saldoAwal['NOBU'] !== undefined || data.saldoAwal['KAS SERVICE'] === undefined) {
+needsResyncMap.saldoAwal = true;
+}
 }
 if (window.masterSaldoAwal) {
 window.masterSaldoAwal['OPERASIONAL'] = 0;
 window.masterSaldoAwal['PIUTANG'] = 0;
+if (window.masterSaldoAwal['NOBU'] !== undefined) {
+if (window.masterSaldoAwal['KAS SERVICE'] === undefined) {
+window.masterSaldoAwal['KAS SERVICE'] = Number(window.masterSaldoAwal['NOBU'] || 0);
+}
+delete window.masterSaldoAwal['NOBU'];
+needsResyncMap.saldoAwal = true;
+}
+if (window.masterSaldoAwal['KAS SERVICE'] === undefined) {
+window.masterSaldoAwal['KAS SERVICE'] = Number((data.saldoAwal && data.saldoAwal['NOBU'] !== undefined) ? data.saldoAwal['NOBU'] : (window.DEFAULT_SALDO_AWAL['KAS SERVICE'] || 0));
+needsResyncMap.saldoAwal = true;
+}
 if (window.masterSaldoAwal['KOMISI EDC'] === undefined) {
 window.masterSaldoAwal['KOMISI EDC'] = Number(window.DEFAULT_SALDO_AWAL['KOMISI EDC'] || 0);
 }
@@ -9699,7 +9765,15 @@ needsResyncMap.saldoAwal = true;
 }
 }
 }
-if (data.batasMinSaldo) window.masterBatasMinSaldo = data.batasMinSaldo;
+if (data.batasMinSaldo) {
+window.masterBatasMinSaldo = data.batasMinSaldo;
+if (window.masterBatasMinSaldo['NOBU'] !== undefined) {
+if (window.masterBatasMinSaldo['KAS SERVICE'] === undefined) {
+window.masterBatasMinSaldo['KAS SERVICE'] = window.masterBatasMinSaldo['NOBU'];
+}
+delete window.masterBatasMinSaldo['NOBU'];
+}
+}
 if (window.ACTIVE_CABANG === '2') {
 if (window.saldoList.includes('DANA ELSA')) {
 window.saldoList = window.saldoList.map(s => s === 'DANA ELSA' ? 'DANA PIPIT' : s);
@@ -9725,6 +9799,10 @@ window.masterSaldoAwal['QRIS'] = qrisAwal;
 window.masterSaldoAwal['QRIS (PIPIT)'] = qrisAwal;
 if (window.masterSaldoAwal['KOMISI EDC'] === undefined) {
 window.masterSaldoAwal['KOMISI EDC'] = 0;
+}
+if (window.masterSaldoAwal['KAS SERVICE'] === undefined) {
+window.masterSaldoAwal['KAS SERVICE'] = 0;
+needsResyncMap.saldoAwal = true;
 }
 }
 }
@@ -9838,6 +9916,36 @@ window.setoranOwnerList = mergeCloudCollection('setoran', data.setoran, needsRes
 window.operasionalList = mergeCloudCollection('operasional', data.operasional, needsResyncMap, lastResetTs);
 window.stokHadiahAtmList = mergeCloudCollection('stokHadiahAtm', data.stokHadiahAtm, needsResyncMap, lastResetTs);
 window.riwayatTukarHadiahList = mergeCloudCollection('riwayatTukarHadiah', data.riwayatTukarHadiah, needsResyncMap, lastResetTs);
+if (window.ACTIVE_CABANG !== '2') {
+(window.transaksiJurnal || []).forEach(t => {
+if (!t) return;
+let chg = false;
+['akunMasuk1', 'akunMasuk2', 'akunKeluar1', 'akunKeluar2'].forEach(f => {
+if (t[f] === 'NOBU') { t[f] = 'KAS SERVICE'; chg = true; }
+});
+if (chg) needsResyncMap.transaksi = true;
+});
+(window.sparepartList || []).forEach(sp => {
+if (sp && sp.sumber === 'NOBU') { sp.sumber = 'KAS SERVICE'; needsResyncMap.sparepart = true; }
+});
+(window.tiketServisList || []).forEach(tk => {
+if (tk && tk.sumberKasPart === 'NOBU') { tk.sumberKasPart = 'KAS SERVICE'; needsResyncMap.tiketServis = true; }
+});
+(window.riwayatBelanjaStok || []).forEach(r => {
+if (r && r.sumberKas === 'NOBU') { r.sumberKas = 'KAS SERVICE'; needsResyncMap.riwayatBelanjaStok = true; }
+});
+(window.setoranOwnerList || []).forEach(s => {
+if (s && s.sumber === 'NOBU') { s.sumber = 'KAS SERVICE'; needsResyncMap.setoran = true; }
+});
+(window.operasionalList || []).forEach(op => {
+if (!op) return;
+if (op.sumber === 'NOBU') { op.sumber = 'KAS SERVICE'; needsResyncMap.operasional = true; }
+if (op.sumberDiganti === 'NOBU') { op.sumberDiganti = 'KAS SERVICE'; needsResyncMap.operasional = true; }
+});
+(window.piutangList || []).forEach(p => {
+if (p && p.sumber === 'NOBU') { p.sumber = 'KAS SERVICE'; needsResyncMap.piutang = true; }
+});
+}
 if (data.logAktivitas) {
 let cloudLog = Array.isArray(data.logAktivitas) ? data.logAktivitas : Object.values(data.logAktivitas);
 window.logAktivitasList = cloudLog.filter(l => l && l.id);
@@ -11966,6 +12074,10 @@ el.style.cursor = isLocked ? 'not-allowed' : '';
 }
 });
 };
+window.getDefaultAkunKasService = function() {
+if (Array.isArray(window.saldoList) && window.saldoList.includes('KAS SERVICE')) return 'KAS SERVICE';
+return 'LACI';
+};
 window.openModalTiketServis = function() {
 const editIdEl = document.getElementById('editTiketServisId');
 if (editIdEl) editIdEl.value = '';
@@ -11994,6 +12106,8 @@ document.getElementById('boxInputPartServis').style.display = 'none';
 document.getElementById('tNamaPart').value = '';
 document.getElementById('tModalPart').value = '0';
 document.getElementById('tModalPartDisplay').value = '';
+const elTSumber = document.getElementById('tSumberKasPart');
+if (elTSumber) elTSumber.value = window.getDefaultAkunKasService();
 if (window.populateDropdownStokPartReady) window.populateDropdownStokPartReady('tPilihStokPartReady');
 if (window.onSelectStokPartReadyForTiket) window.onSelectStokPartReadyForTiket('TIKET_BARU', '');
 document.getElementById('tGaransi').value = 'Garansi servis 7 Hari.';
@@ -12034,6 +12148,85 @@ if (pTk2) return pTk2;
 }
 return '';
 };
+window.getRingkasanBayarTiketServis = function(t, excludeTrxId) {
+if (!t) return { totalTagihan: 0, totalModalPart: 0, sudahBayar: 0, modalSudahTerpotong: 0, sisaTagihan: 0, sisaModalPart: 0, matchedTrxList: [] };
+const spLinked = (window.sparepartList || []).find(s => s && s.idTiketRef == t.id);
+const totalModalPart = Number(t.modalPart || (spLinked ? spLinked.modal : 0) || 0);
+const totalTagihan = Number(t.estBiaya || 0);
+const noSrv = (t.noServis || '').trim().toUpperCase();
+const matchedTrxList = (window.transaksiJurnal || []).filter(trx => {
+if (!trx || trx.isPencatatanUtangAwal || trx.isPindahSaldo) return false;
+if (excludeTrxId && String(trx.id) === String(excludeTrxId)) return false;
+if (trx.idTiketRef && trx.idTiketRef == t.id) return true;
+if (spLinked && trx.idSparepartRef && trx.idSparepartRef == spLinked.id) return true;
+const ketTrx = (trx.ket || '').trim().toUpperCase();
+return Boolean(noSrv && ketTrx.includes(noSrv));
+});
+const sudahBayar = matchedTrxList.reduce((sum, trx) => sum + Number(trx.hargaJual || 0), 0);
+const modalSudahTerpotong = matchedTrxList.reduce((sum, trx) => {
+const m1 = (trx.akunKeluar1 === 'SPAREPART') ? Number(trx.isSplit ? (trx.modalSplit1 || 0) : (trx.hargaModal || 0)) : 0;
+const m2 = (trx.isSplit && trx.akunKeluar2 === 'SPAREPART') ? Number(trx.modalSplit2 || 0) : 0;
+return sum + m1 + m2;
+}, 0);
+const sisaTagihan = Math.max(0, totalTagihan - sudahBayar);
+const sisaModalPart = Math.max(0, totalModalPart - modalSudahTerpotong);
+return { totalTagihan, totalModalPart, sudahBayar, modalSudahTerpotong, sisaTagihan, sisaModalPart, matchedTrxList };
+};
+window._manualOverrideStatusBayarServis = false;
+window.onChangeManualStatusBayarServisKasir = function() {
+window._manualOverrideStatusBayarServis = true;
+window.syncBoxStatusBayarServisKasirUI(true);
+};
+window.syncBoxStatusBayarServisKasirUI = function(keepManualSelection) {
+const box = document.getElementById('boxStatusBayarServisKasir');
+const infoEl = document.getElementById('infoRingkasanTagihanServisKasir');
+const selEl = document.getElementById('selStatusBayarServisKasir');
+const hintEl = document.getElementById('hintStatusBayarServisKasir');
+if (!box || !selEl) return;
+const kat = (document.getElementById('kategori')?.value || '').toUpperCase().trim();
+const editId = document.getElementById('editTrxId')?.value || '';
+const existingTrx = editId ? (window.transaksiJurnal || []).find(x => x && x.id == editId) : null;
+const activeTiketId = window._pendingTiketIdToLunas || (existingTrx && existingTrx.idTiketRef ? existingTrx.idTiketRef : null);
+const tk = activeTiketId ? (window.tiketServisList || []).find(x => x && x.id == activeTiketId) : null;
+if (kat !== 'SERVICE' || !tk) {
+box.style.display = 'none';
+return;
+}
+box.style.display = 'block';
+const isSplit = Boolean(document.getElementById('chkSplit')?.checked);
+const inputJualNow = isSplit
+? (parseFloat(document.getElementById('jualSplit1')?.value) || 0) + (parseFloat(document.getElementById('jualSplit2')?.value) || 0)
+: (parseFloat(document.getElementById('hargaJual')?.value) || 0);
+const ringkasan = window.getRingkasanBayarTiketServis(tk, editId || null);
+const totalBiayaTiket = ringkasan.totalTagihan;
+const sudahBayarSebelumnya = ringkasan.sudahBayar;
+const totalSetelahBayarIni = sudahBayarSebelumnya + inputJualNow;
+const sisaSetelahBayarIni = Math.max(0, totalBiayaTiket - totalSetelahBayarIni);
+if (!keepManualSelection && !window._manualOverrideStatusBayarServis) {
+if (totalBiayaTiket > 0 && inputJualNow > 0 && totalSetelahBayarIni < totalBiayaTiket) {
+selEl.value = 'KURANG_BAYAR';
+} else {
+selEl.value = 'LUNAS';
+}
+}
+const isKurangMode = selEl.value === 'KURANG_BAYAR';
+if (infoEl) {
+infoEl.innerHTML = `
+<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; background:#FEF3C7; padding:5px 8px; border-radius:6px; border:1px solid #FDE68A;">
+<span>🎫 <b>${tk.noServis}</b> (${tk.nama})</span>
+<span>Total Biaya: <b>${window.formatRp(totalBiayaTiket)}</b></span>
+</div>
+${sudahBayarSebelumnya > 0 ? `<div style="margin-top:4px; font-weight:700; color:#0369A1;">💵 Sudah Masuk Sebelumnya: <b>${window.formatRp(sudahBayarSebelumnya)}</b> &bull; Sisa Tagihan: <b style="color:#DC2626;">${window.formatRp(ringkasan.sisaTagihan)}</b></div>` : ''}
+`;
+}
+if (hintEl) {
+if (isKurangMode) {
+hintEl.innerHTML = `⚠️ <b>Mode Kurang Bayar / Cicil:</b> Uang masuk ke kas sesuai yang dibayar sekarang (<b>${window.formatRp(inputJualNow)}</b>). Sisa kurang bayar <b style="color:#DC2626;">${window.formatRp(sisaSetelahBayarIni)}</b> akan ditandai <b>⚠️ KURANG BAYAR</b> dan tiket <b>tetap tampil di Rekap Service</b> (Audit Modal 250 Juta tetap pas / selisih Rp0).`;
+} else {
+hintEl.innerHTML = `✅ <b>Mode Lunas Penuh:</b> Tiket <b>${tk.noServis}</b> langsung ditandai <b>✅ LUNAS HARI INI</b>.`;
+}
+}
+};
 window.syncBoxTeknisiKasirUI = function(preferredPetugas, isAlreadyChosenFromStart) {
 const box = document.getElementById('boxPilihTeknisiKasir');
 const sel = document.getElementById('trxTeknisiService');
@@ -12066,6 +12259,7 @@ if (lbl) lbl.innerHTML = '🔧 Siapa yang Ngerjakan Service Ini? (Wajib Pilih)';
 box.style.display = 'none';
 sel.disabled = false;
 }
+if (window.syncBoxStatusBayarServisKasirUI) window.syncBoxStatusBayarServisKasirUI();
 };
 window.gantiCepatPetugasTiket = function(id) {
 const t = (window.tiketServisList || []).find(item => item && item.id == id);
@@ -12459,6 +12653,8 @@ document.getElementById('bpInfoUnit').value = `${t.noServis} - ${t.nama} (${t.ti
 document.getElementById('bpNamaPart').value = '';
 document.getElementById('bpNom').value = '0';
 document.getElementById('bpNomDisplay').value = '';
+const elBpSumber = document.getElementById('bpSumberKas');
+if (elBpSumber) elBpSumber.value = window.getDefaultAkunKasService ? window.getDefaultAkunKasService() : 'KAS SERVICE';
 window.populateDropdownStokPartReady('bpPilihStokPartReady');
 window.onSelectStokPartReadyForTiket('SUSULAN', '');
 document.getElementById('modalBeliPartCepatOverlay').classList.add('show');
@@ -12529,39 +12725,55 @@ window.showToast(pickedReadySp ? "✅ Stok sparepart ready berhasil dipasang ke 
 }
 window.prosesLunasiTiketKeKasir = function(t) {
 window.cancelEditTrx();
+window._pendingTiketIdToLunas = t.id;
+window._manualOverrideStatusBayarServis = false;
+const spLinked = (window.sparepartList || []).find(s => s.idTiketRef == t.id);
+window._pendingSparepartIdToLunas = spLinked ? spLinked.id : null;
+window._pendingPiutangIdToLunas = null; window._pendingPiutangGroupNama = null;
+const ringkasan = window.getRingkasanBayarTiketServis ? window.getRingkasanBayarTiketServis(t, null) : {
+totalTagihan: Number(t.estBiaya || 0),
+totalModalPart: Number(t.modalPart || (spLinked ? spLinked.modal : 0) || 0),
+sudahBayar: 0,
+modalSudahTerpotong: 0,
+sisaTagihan: Number(t.estBiaya || 0),
+sisaModalPart: Number(t.modalPart || (spLinked ? spLinked.modal : 0) || 0)
+};
+const isPelunasanSisa = ringkasan.sudahBayar > 0;
 document.getElementById('trxDateInput').value = window.getDefaultKasirDate();
 window.updateTrxDateNoticeBadge();
-document.getElementById('keterangan').value = `${t.nama} [${t.tipeHp}] ${t.noServis}`;
+document.getElementById('keterangan').value = isPelunasanSisa
+? `[PELUNASAN SISA SERVICE] ${t.nama} [${t.tipeHp}] ${t.noServis}`
+: `${t.nama} [${t.tipeHp}] ${t.noServis}`;
 document.getElementById('kategori').value = 'SERVICE';
 const initTkPetugas = window.normalizePetugasServis(t.petugas);
 window.syncBoxTeknisiKasirUI(initTkPetugas || 'OWNER', Boolean(initTkPetugas));
 document.getElementById('trxQty').value = '1';
-const hargaJual = Number(t.estBiaya || 0);
-document.getElementById('hargaJual').value = hargaJual;
-document.getElementById('hargaJualDisplay').value = Number(hargaJual).toLocaleString('id-ID');
-document.getElementById('akunMasuk1').value = 'LACI';
-const spLinked = (window.sparepartList || []).find(s => s.idTiketRef == t.id);
-if (t.perluSparepart && Number(t.modalPart || 0) > 0) {
-const modal = Number(t.modalPart || 0);
-document.getElementById('hargaModal').value = modal;
-document.getElementById('hargaModalDisplay').value = Number(modal).toLocaleString('id-ID');
+const hargaJualDefault = isPelunasanSisa ? ringkasan.sisaTagihan : Number(t.estBiaya || 0);
+document.getElementById('hargaJual').value = hargaJualDefault;
+document.getElementById('hargaJualDisplay').value = Number(hargaJualDefault).toLocaleString('id-ID');
+const defAkunSrv = window.getDefaultAkunKasService ? window.getDefaultAkunKasService() : 'KAS SERVICE';
+document.getElementById('akunMasuk1').value = defAkunSrv;
+if (document.getElementById('splitAkunMasuk1')) document.getElementById('splitAkunMasuk1').value = defAkunSrv;
+const sisaModalToDeduct = ringkasan.sisaModalPart;
+if (sisaModalToDeduct > 0) {
+document.getElementById('hargaModal').value = sisaModalToDeduct;
+document.getElementById('hargaModalDisplay').value = Number(sisaModalToDeduct).toLocaleString('id-ID');
 document.getElementById('akunKeluar1').value = 'SPAREPART';
-} else if (spLinked && Number(spLinked.modal || 0) > 0) {
-const modal = Number(spLinked.modal || 0);
-document.getElementById('hargaModal').value = modal;
-document.getElementById('hargaModalDisplay').value = Number(modal).toLocaleString('id-ID');
-document.getElementById('akunKeluar1').value = 'SPAREPART';
+if (document.getElementById('splitAkunKeluar1')) document.getElementById('splitAkunKeluar1').value = 'SPAREPART';
 } else {
 document.getElementById('hargaModal').value = '0';
 document.getElementById('hargaModalDisplay').value = '';
 document.getElementById('akunKeluar1').value = '';
 if (document.getElementById('splitAkunKeluar1')) document.getElementById('splitAkunKeluar1').value = '';
 }
+const selStatusSrv = document.getElementById('selStatusBayarServisKasir');
+if (selStatusSrv) selStatusSrv.value = 'LUNAS';
 window.hitungCuan();
 window.openModalKasir();
 window._pendingTiketIdToLunas = t.id;
 window._pendingSparepartIdToLunas = spLinked ? spLinked.id : null;
 window._pendingPiutangIdToLunas = null; window._pendingPiutangGroupNama = null;
+if (window.syncBoxStatusBayarServisKasirUI) window.syncBoxStatusBayarServisKasirUI();
 }
 window._pendingCancelTiketId = null;
 window.ubahStatusTiket = function(id, statusBaru) {
@@ -13346,6 +13558,8 @@ document.getElementById('editSparepartId').value = '';
 document.getElementById('formBelanjaSparepart').reset();
 document.getElementById('spNom').value = '0';
 document.getElementById('spEstJual').value = '0';
+const elSpSumber = document.getElementById('spSumber');
+if (elSpSumber) elSpSumber.value = window.getDefaultAkunKasService ? window.getDefaultAkunKasService() : 'KAS SERVICE';
 const elJenis = document.getElementById('spJenisPart');
 if (elJenis) elJenis.value = defaultJenis || 'STOK_READY';
 const elQty = document.getElementById('spQtyInput');
@@ -14672,6 +14886,11 @@ if (pairBadgeEl) { pairBadgeEl.style.display = 'none'; pairBadgeEl.innerHTML = '
 window._pendingTiketIdToLunas = null;
 window._pendingSparepartIdToLunas = null;
 window._pendingPiutangIdToLunas = null; window._pendingPiutangGroupNama = null;
+window._manualOverrideStatusBayarServis = false;
+const boxStatusSrv = document.getElementById('boxStatusBayarServisKasir');
+if (boxStatusSrv) boxStatusSrv.style.display = 'none';
+const selStatusSrv = document.getElementById('selStatusBayarServisKasir');
+if (selStatusSrv) selStatusSrv.value = 'LUNAS';
 document.getElementById('chkSplit').checked = false;
 const chkMutasiCab = document.getElementById('chkIsMutasiCabang');
 if (chkMutasiCab) chkMutasiCab.checked = false;
@@ -16459,6 +16678,7 @@ const isSplit = document.getElementById('chkSplit').checked;
 let j = isSplit ? (parseFloat(document.getElementById('jualSplit1').value)||0) + (parseFloat(document.getElementById('jualSplit2').value)||0) : parseFloat(document.getElementById('hargaJual').value)||0;
 let m = isSplit ? (parseFloat(document.getElementById('modalSplit1').value)||0) + (parseFloat(document.getElementById('modalSplit2').value)||0) : parseFloat(document.getElementById('hargaModal').value)||0;
 document.getElementById('cuanDisplay').value = window.formatRp(j - m);
+if (window.syncBoxStatusBayarServisKasirUI) window.syncBoxStatusBayarServisKasirUI();
 if (window.cekValidasiPasanganNominalAkunUI) window.cekValidasiPasanganNominalAkunUI();
 if (window._kasirMultiQueue && window._kasirMultiQueue.length > 0 && window.renderKasirMultiQueueUI) {
 window.renderKasirMultiQueueUI();
@@ -16609,12 +16829,18 @@ el.innerHTML += `<option value="${s}">${s}</option>`;
 ['tfSumber', 'tfTujuan', 'tfSumber_fast', 'tfTujuan_fast', 'spSumber', 'setorSumber', 'opSumber', 'opFastSumber', 'tSumberKasPart', 'bpSumberKas'].forEach(id => {
 const el = document.getElementById(id);
 if (el) {
+const prevVal = el.value;
 el.innerHTML = '<option value="">-- Pilih Akun Kas/Bank --</option>';
 window.saldoList.forEach(s => {
 if (!window.AKUN_DATA_OTOMATIS.includes(s)) {
 el.innerHTML += `<option value="${s}">${s}</option>`;
 }
 });
+if (prevVal && window.saldoList.includes(prevVal)) {
+el.value = prevVal;
+} else if (['spSumber', 'tSumberKasPart', 'bpSumberKas'].includes(id)) {
+el.value = window.saldoList.includes('KAS SERVICE') ? 'KAS SERVICE' : (window.saldoList.includes('LACI') ? 'LACI' : '');
+}
 }
 });
 const opFastSumberEl = document.getElementById('opFastSumber');
@@ -21368,12 +21594,17 @@ const petugasServisVal = kat === 'SERVICE'
    ? existingLockedPetugas
    : (window.normalizePetugasServis(document.getElementById('trxTeknisiService')?.value) || existingLockedPetugas || 'OWNER'))
 : (existingTrx && existingTrx.petugasServis ? existingTrx.petugasServis : '');
+const activeTiketRefForItem = (window._pendingTiketIdToLunas || (existingTrx ? existingTrx.idTiketRef : null)) || null;
+const statusBayarServisVal = (kat === 'SERVICE' && activeTiketRefForItem)
+? (document.getElementById('selStatusBayarServisKasir')?.value || 'LUNAS')
+: 'LUNAS';
 return {
 selectedDate,
 ket,
 qty,
 kat,
 petugasServis: petugasServisVal,
+statusBayarServis: statusBayarServisVal,
 hargaJual: hargaJualTotal,
 akunMasuk1: akunMasuk1 || '',
 jualSplit1: Number(jualSplit1 || 0),
@@ -21391,7 +21622,7 @@ isNewCustomerChoice: isNewCustomerChecked,
 idStokRef: exactStokSubmit ? exactStokSubmit.id : (existingTrx ? existingTrx.idStokRef : null),
 namaBarangStok: exactStokSubmit ? (exactStokSubmit.nama || exactStokSubmit.namaBarang || '') : (existingTrx ? existingTrx.namaBarangStok : ''),
 garansiStruk: exactStokSubmit && exactStokSubmit.garansi ? exactStokSubmit.garansi : (existingTrx && existingTrx.garansiStruk ? existingTrx.garansiStruk : (kat === 'ACC' ? 'TANPA GARANSI (Cek di Tempat)' : '')),
-idTiketRef: (window._pendingTiketIdToLunas || (existingTrx ? existingTrx.idTiketRef : null)) || null,
+idTiketRef: activeTiketRefForItem,
 idSparepartRef: (window._pendingSparepartIdToLunas || (existingTrx ? existingTrx.idSparepartRef : null)) || null,
 idPiutangRef: (window._pendingPiutangIdToLunas || (existingTrx ? existingTrx.idPiutangRef : null)) || null,
 piutangGroupNama: (window._pendingPiutangGroupNama || (existingTrx ? existingTrx.piutangGroupNama : null)) || null
@@ -21659,8 +21890,25 @@ window.catatLogAktivitas('TAMBAH TRX', `Mencatat transaksi baru [${trxData.kat}]
 if (trxData.idTiketRef) {
 const tk = window.tiketServisList.find(x => x.id == trxData.idTiketRef);
 const spFromTiket = window.sparepartList.find(s => s.idTiketRef == trxData.idTiketRef);
+const isKurangBayarMode = rawItem.statusBayarServis === 'KURANG_BAYAR';
+trxData.isCicilanServis = Boolean(isKurangBayarMode);
 if (tk) {
 const pakaiModal = Boolean((tk.perluSparepart && Number(tk.modalPart || 0) > 0) || (spFromTiket && Number(spFromTiket.modal || 0) > 0));
+if (isKurangBayarMode) {
+tk.masihKurangBayar = true;
+tk.isSettledInKasir = false;
+if (tk.status === 'LUNAS' || tk.status === 'SELESAI & LUNAS' || tk.status === 'SELESAI') {
+tk.status = 'SIAP DIAMBIL';
+}
+tk.tglLunas = '';
+tk.waktuLunas = '';
+if (trxData.petugasServis) tk.petugas = trxData.petugasServis;
+tk.updatedAt = nowMs;
+window.markLocalEntityEdited('tiketServis', tk);
+touchedTiket = true;
+window.catatLogAktivitas('CICILAN SERVIS', `Tiket ${tk.noServis} (${tk.nama}) dibayar sebagian ${window.formatRp(trxData.hargaJual)} (Masih Kurang Bayar di Rekap Service)`);
+} else {
+tk.masihKurangBayar = false;
 tk.isSettledInKasir = true;
 tk.tglLunas = trxData.isoDate || window.getTodayIso();
 tk.waktuLunas = timeStr;
@@ -21669,9 +21917,19 @@ if (trxData.petugasServis) tk.petugas = trxData.petugasServis;
 tk.updatedAt = nowMs;
 window.markLocalEntityEdited('tiketServis', tk);
 touchedTiket = true;
+(window.transaksiJurnal || []).forEach(prevTrx => {
+if (prevTrx && prevTrx.idTiketRef == tk.id && prevTrx.isCicilanServis) {
+prevTrx.isCicilanServis = false;
+prevTrx.updatedAt = nowMs;
+window.markLocalTrxEdited(prevTrx);
+}
+});
 window.catatLogAktivitas('SERVIS SELESAI', `Tiket ${tk.noServis} (${tk.nama}) otomatis ${tk.status} via kasir`);
 }
+}
 if (spFromTiket) {
+const potongPartSekarang = (trxData.akunKeluar1 === 'SPAREPART' && Number(trxData.hargaModal || 0) > 0) || (trxData.isSplit && trxData.akunKeluar2 === 'SPAREPART' && Number(trxData.modalSplit2 || 0) > 0);
+if (!isKurangBayarMode || potongPartSekarang) {
 spFromTiket.status = 'LUNAS';
 spFromTiket.trxIdRef = trxData.id;
 spFromTiket.updatedAt = nowMs;
@@ -21680,9 +21938,12 @@ window.markLocalEntityEdited('sparepart', spFromTiket);
 touchedSparepart = true;
 }
 }
+}
 if (trxData.idSparepartRef) {
 const sp = window.sparepartList.find(x => x.id == trxData.idSparepartRef);
-if (sp) {
+const isKurangBayarModeSp = rawItem.statusBayarServis === 'KURANG_BAYAR';
+const potongPartSp = (trxData.akunKeluar1 === 'SPAREPART' && Number(trxData.hargaModal || 0) > 0) || (trxData.isSplit && trxData.akunKeluar2 === 'SPAREPART' && Number(trxData.modalSplit2 || 0) > 0);
+if (sp && (!isKurangBayarModeSp || potongPartSp)) {
 sp.status = 'LUNAS';
 sp.trxIdRef = trxData.id;
 sp.updatedAt = nowMs;
@@ -21830,6 +22091,15 @@ notice.innerText = `🔒 Keterangan identik dengan Stok [${katStok}]. Akun Kelua
 }
 }
 window.hitungCuan();
+if (t.idTiketRef) {
+const tkEdit = (window.tiketServisList || []).find(x => x && x.id == t.idTiketRef);
+const selStatusSrv = document.getElementById('selStatusBayarServisKasir');
+if (selStatusSrv) {
+window._manualOverrideStatusBayarServis = true;
+selStatusSrv.value = (t.isCicilanServis || (tkEdit && tkEdit.masihKurangBayar)) ? 'KURANG_BAYAR' : 'LUNAS';
+}
+if (window.syncBoxStatusBayarServisKasirUI) window.syncBoxStatusBayarServisKasirUI(true);
+}
 if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
 window.openModalKasir();
 }
@@ -21845,8 +22115,21 @@ if (spLinked && trx.idSparepartRef && trx.idSparepartRef == spLinked.id) return 
 const ketTrx = (trx.ket || '').trim().toUpperCase();
 return noSrv && ketTrx.includes(noSrv);
 });
-const isSettled = matchedTrxList.length > 0;
-if (isSettled) {
+const totalBayarTrx = matchedTrxList.reduce((sum, trx) => sum + Number(trx.hargaJual || 0), 0);
+const totalModalTerpotongTrx = matchedTrxList.reduce((sum, trx) => {
+const m1 = (trx.akunKeluar1 === 'SPAREPART') ? Number(trx.isSplit ? (trx.modalSplit1 || 0) : (trx.hargaModal || 0)) : 0;
+const m2 = (trx.isSplit && trx.akunKeluar2 === 'SPAREPART') ? Number(trx.modalSplit2 || 0) : 0;
+return sum + m1 + m2;
+}, 0);
+const estBiayaNom = Number(t.estBiaya || 0);
+const hasCicilanFlag = Boolean(t.masihKurangBayar) || matchedTrxList.some(trx => trx && trx.isCicilanServis);
+const isPartialUnsettled = matchedTrxList.length > 0 && hasCicilanFlag && (estBiayaNom <= 0 || totalBayarTrx < estBiayaNom);
+t._totalDibayar = totalBayarTrx;
+t._sisaKurangBayar = Math.max(0, estBiayaNom - totalBayarTrx);
+t._modalSudahTerpotong = totalModalTerpotongTrx;
+t._isKurangBayarAktif = isPartialUnsettled;
+if (matchedTrxList.length > 0 && !isPartialUnsettled) {
+t.masihKurangBayar = false;
 t.isSettledInKasir = true;
 t.status = pakaiModal ? 'SELESAI & LUNAS' : 'SELESAI';
 if (pakaiModal) t.statusPart = 'SELESAI & LUNAS';
@@ -21856,7 +22139,7 @@ const latestTglLunas = matchedTrxList.reduce((maxTgl, trx) => (trx.isoDate && tr
 const latestTrx = matchedTrxList[0];
 t.tglLunas = latestTglLunas || t.tglLunas || t.isoDate || '';
 t.waktuLunas = (latestTrx && latestTrx.waktu) ? latestTrx.waktu : (t.waktuLunas || '');
-t.biayaLunasAktual = matchedTrxList.reduce((sum, trx) => sum + Number(trx.hargaJual || 0), 0);
+t.biayaLunasAktual = totalBayarTrx;
 const normTkPetugas = window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : '';
 const normTrxPetugas = (latestTrx && window.normalizePetugasServis) ? window.normalizePetugasServis(latestTrx.petugasServis) : '';
 if (normTrxPetugas && !normTkPetugas) {
@@ -21864,10 +22147,22 @@ t.petugas = normTrxPetugas;
 } else if (normTkPetugas && latestTrx && !normTrxPetugas) {
 latestTrx.petugasServis = normTkPetugas;
 }
+} else if (isPartialUnsettled) {
+if (t.status === 'LUNAS' || t.status === 'SELESAI & LUNAS' || t.status === 'SELESAI') {
+t.status = 'SIAP DIAMBIL';
+}
+t.isSettledInKasir = false;
+t.tglLunas = '';
+t.waktuLunas = '';
+t.biayaLunasAktual = totalBayarTrx;
+if (pakaiModal) {
+t.statusPart = totalModalTerpotongTrx > 0 ? 'MODAL SUDAH CAIR' : 'MODAL DI SALDO PART';
+}
 } else {
 if (t.isSettledInKasir || t.status === 'LUNAS' || t.status === 'SELESAI & LUNAS' || t.status === 'SELESAI') {
 t.status = 'SIAP DIAMBIL';
 }
+t.masihKurangBayar = false;
 t.isSettledInKasir = false;
 t.tglLunas = '';
 t.waktuLunas = '';
@@ -22050,6 +22345,7 @@ let listTiketUtama = [];
 let listTiketArsipLunas = [];
 let listTiketArsipCancel = [];
 let countServisProses = 0;
+let countServisKurangBayar = 0;
 let countServisLunasHariIni = 0;
 let countServisCancelHariIni = 0;
 (window.tiketServisList || []).forEach(t => {
@@ -22066,7 +22362,10 @@ listTiketArsipCancel.push(t);
 } else {
 if (isLunas) countServisLunasHariIni++;
 else if (isCancel) countServisCancelHariIni++;
-else countServisProses++;
+else {
+countServisProses++;
+if (t._isKurangBayarAktif) countServisKurangBayar++;
+}
 listTiketUtama.push(t);
 }
 });
@@ -22091,6 +22390,11 @@ return (b.id || 0) - (a.id || 0);
 const badgeSrvInfo = document.getElementById('badgeServiceCountInfo');
 if (badgeSrvInfo) {
 badgeSrvInfo.innerText = `${countServisProses} Sedang Pengerjaan`;
+}
+const badgeSrvKurang = document.getElementById('badgeServiceKurangBayarInfo');
+if (badgeSrvKurang) {
+badgeSrvKurang.style.display = countServisKurangBayar > 0 ? 'inline-block' : 'none';
+badgeSrvKurang.innerText = `⚠️ ${countServisKurangBayar} Masih Kurang Bayar`;
 }
 const badgeSrvToday = document.getElementById('badgeServiceLunasTodayInfo');
 if (badgeSrvToday) {
@@ -22121,10 +22425,14 @@ const sumberKasTxt = t.sumberKasPart || (spLinked ? spLinked.sumber : 'LACI');
 const rawWaktu = String(t.waktu || '');
 const jamOnly = rawWaktu.includes('|') ? rawWaktu.split('|')[0].trim() : (rawWaktu || '-');
 const tglOnly = t.isoDate || (rawWaktu.includes('|') ? rawWaktu.split('|')[1].trim() : '-');
+const isKurangBayarRow = Boolean(t._isKurangBayarAktif);
+const sudahBayarNom = Number(t._totalDibayar || 0);
+const sisaKurangNom = Number(t._sisaKurangBayar || 0);
+const modalSudahPotongRow = Number(t._modalSudahTerpotong || 0) > 0;
 const infoPart = pakaiModal
 ? `<div style="font-weight:800; font-size:11px; color:var(--text); line-height:1.25;">${namaPartTxt}</div>
                        <div style="font-size:10px; color:#EF4444; font-weight:700; margin-top:2px;">Modal: ${window.formatRp(modalNom)} <span style="color:#64748B;">(${sumberKasTxt})</span></div>
-                       ${t.isSettledInKasir
+                       ${(t.isSettledInKasir || modalSudahPotongRow)
 ? `<span style="background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; font-size:8.5px; padding:1.5px 6px; border-radius:4px; font-weight:800; display:inline-block; margin-top:3px;">✅ MODAL LUNAS</span>`
 : `<span style="background:#FEF3C7; color:#B45309; border:1px solid #FDE68A; font-size:8.5px; padding:1.5px 6px; border-radius:4px; font-weight:800; display:inline-block; margin-top:3px;">⏳ SALDO PART</span>`}`
 : `${t.catatanPartCancel
@@ -22159,19 +22467,25 @@ const cancelInfoSubHtml = t.status === 'CANCEL'
 ? `<div style="font-size:8.5px; font-weight:700; color:#B91C1C; margin-top:3px; text-align:center;">📅 Cancel: ${window.formatTanggalDDMMYY(t.tglCancel || tglOnly)}${t.waktuCancel ? ' • ' + t.waktuCancel : ''}</div>`
 : `<div style="font-size:8px; font-weight:700; color:#DC2626; margin-top:2px; text-align:center;" title="Dicancel hari ini — Besok otomatis pindah ke tabel Rekapan Service Cancel di bawah">⏳ Cancel Hari Ini${t.waktuCancel ? ' • ' + t.waktuCancel : ''}</div>`)
 : '';
+const kurangBayarStatusBadge = isKurangBayarRow
+? `<div style="margin-top:4px; background:#FEF2F2; color:#B91C1C; border:1.5px solid #F87171; border-radius:5px; padding:3px 5px; font-size:8.5px; font-weight:900; text-align:center; line-height:1.25;">
+       ⚠️ KURANG BAYAR<br>
+       <span style="color:#DC2626; font-size:9px;">Sisa: ${window.formatRp(sisaKurangNom)}</span>
+   </div>`
+: '';
 kolomStatusHtml = `
                         <select class="service-status-select" style="color:${selColor};" onchange="ubahStatusTiket(${t.id}, this.value)" title="Ubah Status Pengerjaan Teknisi">
                             <option value="MENUNGGU KONFIRMASI" ${t.status === 'MENUNGGU KONFIRMASI' ? 'selected' : ''}>⏳ KONFIRMASI</option>
                             <option value="PROSES" ${t.status === 'PROSES' ? 'selected' : ''}>🔧 PROSES</option>
                             <option value="SIAP DIAMBIL" ${t.status === 'SIAP DIAMBIL' ? 'selected' : ''}>✅ SIAP DIAMBIL</option>
                             <option value="CANCEL" ${t.status === 'CANCEL' ? 'selected' : ''}>❌ CANCEL</option>
-                        </select>${cancelInfoSubHtml}`;
+                        </select>${cancelInfoSubHtml}${kurangBayarStatusBadge}`;
 }
 const biayaFinalNom = (t.isSettledInKasir && Number(t.biayaLunasAktual || 0) > 0) ? Number(t.biayaLunasAktual) : Number(t.estBiaya || 0);
 const dpNomVal = Number(t.dpNom || 0);
 const estCuanSrv = Math.max(0, biayaFinalNom - modalNom);
 const btnPayIcon = (!t.isSettledInKasir && t.status !== 'CANCEL')
-? `<button type="button" class="btn-aksi-icon aksi-pay" onclick='prosesLunasiTiketKeKasir(${JSON.stringify(t)})' title="${pakaiModal ? 'Lunasi Service & Cairkan Modal Sparepart di Kasir' : 'Bayar Jasa Service & Selesaikan di Kasir'}" aria-label="Bayar / Lunasi di Kasir">
+? `<button type="button" class="btn-aksi-icon aksi-pay" onclick='prosesLunasiTiketKeKasir(${JSON.stringify(t)})' title="${isKurangBayarRow ? 'Lunasi Sisa Kurang Bayar Service (' + window.formatRp(sisaKurangNom) + ') di Kasir' : (pakaiModal ? 'Lunasi Service & Cairkan Modal Sparepart di Kasir' : 'Bayar Jasa Service & Selesaikan di Kasir')}" aria-label="Bayar / Lunasi di Kasir">
                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                                <line x1="2" y1="10" x2="22" y2="10"></line>
@@ -22198,6 +22512,7 @@ const btnPrintLunasIcon = t.isSettledInKasir
 const rowClass = (!isArsipMode && t.isSettledInKasir)
 ? 'row-piutang-lunas-today'
 : ((!isArsipMode && t.status === 'CANCEL') ? 'row-service-cancel-today' : '');
+const rowStyleAttr = isKurangBayarRow ? 'style="background:#FFFBEB;"' : '';
 const normPetugasRow = window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : '';
 const canChangePetugasRow = isOwnerForServiceRow || !normPetugasRow;
 const badgePetugasRowHtml = normPetugasRow === 'OWNER'
@@ -22209,12 +22524,16 @@ const badgePetugasRowHtml = normPetugasRow === 'OWNER'
 ? `<button type="button" onclick="window.gantiCepatPetugasTiket(${t.id})" title="Dikerjakan ZIYAD (Klik untuk ganti ke OWNER)" style="margin-top:3px; background:#E0F2FE; color:#0369A1; border:1px solid #7DD3FC; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px;">👨‍🔧 ZIYAD ⇄</button>`
 : `<span title="Dikerjakan ZIYAD (Terkunci — Hanya OWNER yang bisa mengganti petugas)" style="margin-top:3px; background:#E0F2FE; color:#0369A1; border:1px solid #7DD3FC; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; gap:3px; cursor:not-allowed;">👨‍🔧 ZIYAD 🔒</span>`)
 : `<button type="button" onclick="window.gantiCepatPetugasTiket(${t.id})" title="Klik untuk memilih OWNER atau ZIYAD" style="margin-top:3px; background:#FEF3C7; color:#B45309; border:1px solid #F59E0B; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px;">⚠️ Pilih Petugas</button>`);
+const badgeNoTiketKurangHtml = isKurangBayarRow
+? `<div style="margin-top:3px;"><span style="background:#FEF2F2; color:#DC2626; border:1px solid #FCA5A5; border-radius:4px; padding:1px 5px; font-size:8.5px; font-weight:900; display:inline-block;">⚠️ KURANG BAYAR</span></div>`
+: '';
 return `
-                    <tr id="row-tiket-${t.id}" class="${rowClass}">
+                    <tr id="row-tiket-${t.id}" class="${rowClass}" ${rowStyleAttr}>
                         <td style="text-align:center; font-weight:800; color:#64748B; font-size:11px;">${rowNum}</td>
                         <td>
                             <b style="color:var(--primary); font-size:11px;">${t.noServis}</b>
                             <div>${badgePetugasRowHtml}</div>
+                            ${badgeNoTiketKurangHtml}
                         </td>
                         <td>${window.formatKolomWaktuSeragam(tglOnly !== '-' ? tglOnly : t.isoDate, jamOnly, rawWaktu)}</td>
                         <td>
@@ -22228,15 +22547,19 @@ return `
                         </td>
                         <td>${infoPart}</td>
                         <td>
-                            ${dpNomVal > 0
+                            ${isKurangBayarRow
+? `<div style="background:#ECFDF5; border:1px solid #6EE7B7; border-radius:5px; padding:2px 5px; font-size:9.5px; font-weight:800; color:#047857; line-height:1.25;">Sudah Masuk:<br>${window.formatRp(sudahBayarNom)}</div>`
+: (dpNomVal > 0
 ? `<span style="color:#0284C7; font-weight:800;">${window.formatRp(dpNomVal)}</span><br><small style="font-size:8.5px; color:#64748B;">Info Nota</small>`
-: `<span style="color:#94A3B8; font-weight:600;">Rp0</span>`}
+: `<span style="color:#94A3B8; font-weight:600;">Rp0</span>`)}
                         </td>
                         <td>
                             ${biayaFinalNom > 0
 ? `<div style="color:var(--primary); font-weight:800; font-size:11.5px;">${window.formatRp(biayaFinalNom)}</div>`
 : `<span style="display:inline-block; font-size:9.5px; font-weight:800; color:#D97706; background:#FEF3C7; border:1px solid #FCD34D; padding:2px 6px; border-radius:5px;" title="Estimasi biaya belum ditentukan, perlu dicek teknisi terlebih dahulu">🔍 PERLU CEK DULU</span>`}
-                            ${(pakaiModal || t.isSettledInKasir) && biayaFinalNom > 0 && t.status !== 'CANCEL' ? `<small style="font-size:9px; color:#D97706; font-weight:700; display:block;">Cuan: ${window.formatRp(estCuanSrv)}</small>` : ''}
+                            ${isKurangBayarRow ? `<div style="margin-top:3px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:4px; padding:2px 5px; font-size:9px; font-weight:900;">Kurang: ${window.formatRp(sisaKurangNom)}</div>` : ''}
+                            ${(pakaiModal || t.isSettledInKasir) && biayaFinalNom > 0 && t.status !== 'CANCEL' ? `<small style="font-size:9px; color:#D97706; font-weight:700; display:block; margin-top:2px;">Cuan: ${window.formatRp(estCuanSrv)}</small>` : ''}
+                            ${isKurangBayarRow ? `<button type="button" onclick='prosesLunasiTiketKeKasir(${JSON.stringify(t)})' style="margin-top:4px; width:100%; background:#D97706; color:#FFFFFF; border:none; border-radius:5px; padding:3px 6px; font-size:9px; font-weight:800; cursor:pointer;">💳 Lunasi Sisa</button>` : ''}
                         </td>
                         <td>${kolomStatusHtml}</td>
                         <td>
@@ -22289,6 +22612,8 @@ if (tMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(tMonth)) && (!t.tg
 if (tStatus) {
 if (tStatus === 'SELESAI_SISTEM') {
 if (!t.isSettledInKasir) return false;
+} else if (tStatus === 'KURANG_BAYAR') {
+if (!t._isKurangBayarAktif) return false;
 } else if (t.status !== tStatus) {
 return false;
 }
@@ -23804,9 +24129,11 @@ const labelBadge = s === 'PIUTANG'
 ? ' <span style="font-size:9px; background:#EDE9FE; color:#7C3AED; padding:1px 5px; border-radius:4px; font-weight:700;">Talangan Owner</span>'
 : (s === 'SPAREPART'
 ? ' <span style="font-size:9px; background:#F5F3FF; color:#6D28D9; padding:1px 5px; border-radius:4px; font-weight:700;">Belum Cair (Part)</span>'
+: (s === 'KAS SERVICE'
+? ' <span style="font-size:9px; background:#E0F2FE; color:#0369A1; padding:1px 5px; border-radius:4px; font-weight:700;">Kas Service</span>'
 : (akunStokFisik.includes(s)
 ? ' <span style="font-size:9px; background:#FEF3C7; color:#B45309; padding:1px 5px; border-radius:4px; font-weight:700;">Data Stok</span>'
-: '')));
+: ''))));
 const isBlinkRow = window.isMutasiAkunBlinking && window.isMutasiAkunBlinking(s);
 const blinkBadgeMain = isBlinkRow ? '<span class="badge-mutasi-baru">🔄 UPDATE</span>' : '';
 const isCheckedMain = window.isSaldoAkunChecked && window.isSaldoAkunChecked(s);
@@ -24000,9 +24327,11 @@ const badgeTag = s === 'PIUTANG'
 ? ' <span style="font-size:9px; background:#EDE9FE; color:#7C3AED; padding:1px 4px; border-radius:3px; font-weight:800;">Talangan</span>'
 : (s === 'SPAREPART'
 ? ' <span style="font-size:9px; background:#F5F3FF; color:#6D28D9; padding:1px 4px; border-radius:3px; font-weight:800;">Part</span>'
+: (s === 'KAS SERVICE'
+? ' <span style="font-size:9px; background:#E0F2FE; color:#0369A1; padding:1px 4px; border-radius:3px; font-weight:800;">Service</span>'
 : (akunStokFisik.includes(s)
 ? ' <span style="font-size:9px; background:#FEF3C7; color:#B45309; padding:1px 4px; border-radius:3px; font-weight:800;">Stok</span>'
-: '')));
+: ''))));
 const isBlinkSb = window.isMutasiAkunBlinking && window.isMutasiAkunBlinking(s);
 const blinkBadgeSb = isBlinkSb ? '<span class="badge-mutasi-baru">🔄 UPDATE</span>' : '';
 const isCheckedSb = window.isSaldoAkunChecked && window.isSaldoAkunChecked(s);
