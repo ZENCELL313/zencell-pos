@@ -21590,7 +21590,7 @@ akunMasuk2: rawItem.akunMasuk2 || '',
 jualSplit2: Number(rawItem.jualSplit2 || 0),
 hargaModal: rawItem.hargaModal,
 akunKeluar1: rawItem.akunKeluar1 || '',
-modalSplit1: Number(modalSplit1 || 0),
+modalSplit1: Number(rawItem.modalSplit1 || 0),
 akunKeluar2: rawItem.akunKeluar2 || '',
 modalSplit2: Number(rawItem.modalSplit2 || 0),
 cuan: rawItem.hargaJual - rawItem.hargaModal,
@@ -25653,10 +25653,39 @@ if (!t) return false;
 return !(bogusInitIds.has(String(t.id)) || (t.isPencatatanUtangAwal && seedAtepIds.has(String(t.idPiutangRef))));
 });
 }
-if ((changedPiutang || (changedTrx && window.transaksiJurnal.length !== beforeLen)) && !window._isSyncingFromFirebase) {
+let healedSplitCount = 0;
+(window.transaksiJurnal || []).forEach(t => {
+if (!t || t.isPencatatanUtangAwal || t.isReturAcc) return;
+const hModal = Number(t.hargaModal || 0);
+const m1 = Number(t.modalSplit1 || 0);
+const m2 = Number(t.modalSplit2 || 0);
+if (hModal > 0 && (m1 + m2) === 0 && (!t.akunKeluar2 || m2 === 0)) {
+t.modalSplit1 = hModal;
+t.modalSplit2 = 0;
+t.updatedAt = nowTs;
+window.markLocalTrxEdited(t);
+healedSplitCount++;
+} else if (t.isSplit && hModal > 0 && !t.akunKeluar2 && m2 === 0 && m1 !== hModal) {
+t.modalSplit1 = hModal;
+t.updatedAt = nowTs;
+window.markLocalTrxEdited(t);
+healedSplitCount++;
+}
+const hJual = Number(t.hargaJual || 0);
+const j1 = Number(t.jualSplit1 || 0);
+const j2 = Number(t.jualSplit2 || 0);
+if (hJual > 0 && (j1 + j2) === 0 && (!t.akunMasuk2 || j2 === 0)) {
+t.jualSplit1 = hJual;
+t.jualSplit2 = 0;
+t.updatedAt = nowTs;
+window.markLocalTrxEdited(t);
+healedSplitCount++;
+}
+});
+if ((changedPiutang || healedSplitCount > 0 || (changedTrx && window.transaksiJurnal.length !== beforeLen)) && !window._isSyncingFromFirebase) {
 const payload = {};
 if (changedPiutang) payload.piutang = window.piutangList;
-if (changedTrx) payload.transaksi = window.transaksiJurnal;
+if (changedTrx || healedSplitCount > 0) payload.transaksi = window.transaksiJurnal;
 window.saveMultipleFirebaseNodes(payload, true);
 }
 };
