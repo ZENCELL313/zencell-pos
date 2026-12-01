@@ -1770,15 +1770,16 @@ table-layout: auto;
 vertical-align: middle;
 padding: 8px 8px;
 }
-.table-service th:nth-child(1), .table-service td:nth-child(1) { text-align: left; white-space: nowrap; width: 9%; min-width: 96px; }
-.table-service th:nth-child(2), .table-service td:nth-child(2) { text-align: center; white-space: nowrap; width: 8.5%; min-width: 86px; }
-.table-service th:nth-child(3), .table-service td:nth-child(3) { text-align: left; white-space: normal; word-break: break-word; width: 16%; min-width: 140px; max-width: 195px; line-height: 1.3; }
-.table-service th:nth-child(4), .table-service td:nth-child(4) { text-align: left; white-space: normal; word-break: break-word; width: 17.5%; min-width: 145px; max-width: 215px; line-height: 1.35; }
-.table-service th:nth-child(5), .table-service td:nth-child(5) { text-align: left; white-space: normal; word-break: break-word; width: 15.5%; min-width: 138px; max-width: 190px; line-height: 1.3; }
-.table-service th:nth-child(6), .table-service td:nth-child(6) { text-align: right; white-space: nowrap; width: 7.5%; min-width: 76px; }
-.table-service th:nth-child(7), .table-service td:nth-child(7) { text-align: right; white-space: nowrap; width: 9%; min-width: 90px; }
-.table-service th:nth-child(8), .table-service td:nth-child(8) { text-align: center; white-space: nowrap; width: 10%; min-width: 112px; }
-.table-service th:nth-child(9), .table-service td:nth-child(9) { text-align: center; white-space: nowrap; width: 1%; }
+.table-service th:nth-child(1), .table-service td:nth-child(1) { text-align: center; white-space: nowrap; width: 34px; }
+.table-service th:nth-child(2), .table-service td:nth-child(2) { text-align: left; white-space: nowrap; width: 9%; min-width: 96px; }
+.table-service th:nth-child(3), .table-service td:nth-child(3) { text-align: center; white-space: nowrap; width: 8.5%; min-width: 86px; }
+.table-service th:nth-child(4), .table-service td:nth-child(4) { text-align: left; white-space: normal; word-break: break-word; width: 15.5%; min-width: 135px; max-width: 195px; line-height: 1.3; }
+.table-service th:nth-child(5), .table-service td:nth-child(5) { text-align: left; white-space: normal; word-break: break-word; width: 17%; min-width: 140px; max-width: 215px; line-height: 1.35; }
+.table-service th:nth-child(6), .table-service td:nth-child(6) { text-align: left; white-space: normal; word-break: break-word; width: 15%; min-width: 135px; max-width: 190px; line-height: 1.3; }
+.table-service th:nth-child(7), .table-service td:nth-child(7) { text-align: right; white-space: nowrap; width: 7.5%; min-width: 74px; }
+.table-service th:nth-child(8), .table-service td:nth-child(8) { text-align: right; white-space: nowrap; width: 9%; min-width: 88px; }
+.table-service th:nth-child(9), .table-service td:nth-child(9) { text-align: center; white-space: nowrap; width: 10%; min-width: 110px; }
+.table-service th:nth-child(10), .table-service td:nth-child(10) { text-align: center; white-space: nowrap; width: 1%; }
 .table-sparepart-compact {
 width: 100%;
 border-collapse: collapse;
@@ -1798,14 +1799,15 @@ padding: 5px 7px !important;
 letter-spacing: 0.2px;
 text-align: center;
 }
-.table-sparepart-compact td:nth-child(1) { text-align: center; width: 68px; }
-.table-sparepart-compact td:nth-child(2) { text-align: left; }
+.table-sparepart-compact td:nth-child(1) { text-align: center; width: 34px; }
+.table-sparepart-compact td:nth-child(2) { text-align: center; width: 68px; }
 .table-sparepart-compact td:nth-child(3) { text-align: left; }
-.table-sparepart-compact td:nth-child(4) { text-align: right; }
-.table-sparepart-compact td:nth-child(5) { text-align: center; }
-.table-sparepart-compact td:nth-child(6) { text-align: right; }
-.table-sparepart-compact td:nth-child(7) { text-align: center; }
-.table-sparepart-compact td:nth-child(8) { text-align: center; width: 1%; }
+.table-sparepart-compact td:nth-child(4) { text-align: left; }
+.table-sparepart-compact td:nth-child(5) { text-align: right; }
+.table-sparepart-compact td:nth-child(6) { text-align: center; }
+.table-sparepart-compact td:nth-child(7) { text-align: right; }
+.table-sparepart-compact td:nth-child(8) { text-align: center; }
+.table-sparepart-compact td:nth-child(9) { text-align: center; width: 1%; }
 .table-jurnal {
 width: 100%;
 border-collapse: collapse;
@@ -5771,6 +5773,24 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 </div>
 </div>
 <div id="tab-service" class="tab-content" style="margin-top:6px;">
+<div class="card" id="cardRekapPerformaTeknisiService" style="margin-bottom:10px; border-top:3px solid #7C3AED;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:rgba(124, 58, 237, 0.08); color:#5B21B6; border-radius:8px; padding:9px 12px; margin-bottom:10px;">
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span style="font-weight:800; font-size:12.5px;">📊 REKAP CUAN &amp; KERJAAN SERVICE (OWNER vs ZIYAD)</span>
+<span id="badgePeriodePerformaService" style="background:#FFFFFF; color:#6D28D9; border:1px solid #C4B5FD; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800;">Bulan Ini</span>
+</div>
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+<select id="rekapServicePerfMode" class="date-picker-input" onchange="window.toggleFilterPerformaService(this.value)" style="font-size:11px; padding:4px 8px; font-weight:700;">
+<option value="MONTHLY" selected>🗓️ Per Bulan</option>
+<option value="DAILY">📆 Per Hari</option>
+<option value="ALL">📅 Semua Waktu</option>
+</select>
+<input type="month" id="rekapServicePerfMonth" class="date-picker-input" style="font-size:11px; padding:4px 8px; font-weight:700;" onchange="renderAll()">
+<input type="date" id="rekapServicePerfDate" class="date-picker-input" style="display:none; font-size:11px; padding:4px 8px; font-weight:700;" onchange="renderAll()">
+</div>
+</div>
+<div id="boxGridPerformaTeknisiService" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
+</div>
 <div class="card">
 <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -5782,11 +5802,16 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <button class="btn" style="width:auto; padding:6px 14px; font-size:11.5px; background:#0284C7;" onclick="openModalTiketServis()">+ Buat Tiket Servis Baru</button>
 </div>
 <div style="font-size:10.5px; color:#64748B; margin-bottom:8px; padding:0 2px;">
-💡 <i>Servis yang <b>Lunas</b> atau <b>Cancel</b> <b>hari ini</b> otomatis ditaruh di <b>bagian bawah tabel ini</b> selama 1 hari agar mudah dicek &amp; cetak nota. Setelah <b>lewat hari (besoknya)</b>, data otomatis pindah ke <b>Rekapan Service Lunas</b> atau <b>Rekapan Service Cancel</b> di bawah.</i>
+💡 <i>Servis yang <b>Lunas</b> atau <b>Cancel</b> <b>hari ini</b> otomatis ditaruh di <b>bagian bawah tabel ini</b> selama 1 hari agar mudah dicek &amp; cetak nota. Jika petugas sudah dipilih dari awal, penggantian petugas (<b>👑 OWNER / 👨‍🔧 ZIYAD</b>) hanya bisa dilakukan oleh <b>OWNER</b>.</i>
 </div>
 <div class="filter-container" style="justify-content:space-between;">
 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
 <span style="font-size:11px; font-weight:bold; color:var(--primary);">🔍 FILTER TIKET:</span>
+<select id="tiketFilterPetugas" class="date-picker-input" onchange="renderAll()" style="font-weight:800;">
+<option value="">👷 Semua Petugas</option>
+<option value="OWNER">👑 OWNER</option>
+<option value="ZIYAD">👨‍🔧 ZIYAD</option>
+</select>
 <select id="tiketFilterMode" class="date-picker-input" onchange="toggleFilterTiketDate(this.value)">
 <option value="ALL" selected>📅 Semua Tanggal</option>
 <option value="DAILY">📆 Per Hari (Tanggal)</option>
@@ -5811,6 +5836,7 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <table class="table-service">
 <thead>
 <tr>
+<th>NO</th>
 <th>NO. TIKET</th>
 <th>WAKTU &amp; TGL</th>
 <th>PELANGGAN &amp; HP</th>
@@ -5880,6 +5906,7 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <table class="table-sparepart-compact">
 <thead>
 <tr>
+<th>NO</th>
 <th>TGL BELI</th>
 <th>NAMA SPAREPART / UNIT</th>
 <th>JENIS &amp; ASAL PART</th>
@@ -5908,6 +5935,11 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <div class="filter-container" style="justify-content:space-between; margin-bottom:8px;">
 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
 <span style="font-size:11px; font-weight:800; color:#15803D;">🔍 FILTER ARSIP LUNAS:</span>
+<select id="tiketArsipFilterPetugas" class="date-picker-input" onchange="renderAll()" style="font-size:11px; padding:4px 8px; font-weight:800;">
+<option value="">👷 Semua Petugas</option>
+<option value="OWNER">👑 OWNER</option>
+<option value="ZIYAD">👨‍🔧 ZIYAD</option>
+</select>
 <select id="tiketArsipFilterMode" class="date-picker-input" onchange="toggleFilterTiketArsipDate(this.value)" style="font-size:11px; padding:4px 8px;">
 <option value="ALL" selected>📅 Semua Tanggal Lunas</option>
 <option value="DAILY">📆 Per Hari Lunas</option>
@@ -5924,6 +5956,7 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <table class="table-service">
 <thead>
 <tr>
+<th>NO</th>
 <th>NO. TIKET</th>
 <th>TGL MASUK</th>
 <th>PELANGGAN &amp; HP</th>
@@ -5954,6 +5987,11 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <div class="filter-container" style="justify-content:space-between; margin-bottom:8px;">
 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
 <span style="font-size:11px; font-weight:800; color:#B91C1C;">🔍 FILTER ARSIP CANCEL:</span>
+<select id="tiketCancelArsipFilterPetugas" class="date-picker-input" onchange="renderAll()" style="font-size:11px; padding:4px 8px; font-weight:800;">
+<option value="">👷 Semua Petugas</option>
+<option value="OWNER">👑 OWNER</option>
+<option value="ZIYAD">👨‍🔧 ZIYAD</option>
+</select>
 <select id="tiketCancelArsipFilterMode" class="date-picker-input" onchange="toggleFilterTiketCancelArsipDate(this.value)" style="font-size:11px; padding:4px 8px;">
 <option value="ALL" selected>📅 Semua Tanggal Cancel</option>
 <option value="DAILY">📆 Per Hari Cancel</option>
@@ -5970,6 +6008,7 @@ Ringkasan omset, laba bersih, kas laci, saldo bank, aset stok etalase, dan piuta
 <table class="table-service">
 <thead>
 <tr>
+<th>NO</th>
 <th>NO. TIKET</th>
 <th>TGL MASUK</th>
 <th>PELANGGAN &amp; HP</th>
@@ -7326,8 +7365,12 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <input type="text" id="tGaransi" class="form-control" value="Garansi servis 7 Hari." placeholder="Cth: Garansi 7 Hari / Kosongkan...">
 </div>
 <div class="form-group">
-<label>Petugas / Teknisi Penanggung Jawab</label>
-<input type="text" id="tPetugas" class="form-control" value="ADMIN" placeholder="NAMA PETUGAS...">
+<label id="lblTPetugasInfo" style="color:#6D28D9; font-weight:800;">👷 Yang Ngerjakan Service (Wajib Pilih)</label>
+<select id="tPetugas" class="form-control" required style="font-weight:800; border-color:#8B5CF6; background:#F5F3FF; color:#4C1D95;">
+<option value="">-- Pilih Petugas (OWNER / ZIYAD) --</option>
+<option value="OWNER">👑 OWNER</option>
+<option value="ZIYAD">👨‍🔧 ZIYAD</option>
+</select>
 </div>
 </div>
 <div class="row-2" style="margin-top:14px;">
@@ -7954,7 +7997,7 @@ Ikut Reset Semua Nominal Saldo Awal menjadi Rp 0
 <div class="row-2">
 <div class="form-group">
 <label>Kategori</label>
-<select id="kategori" class="form-control" required></select>
+<select id="kategori" class="form-control" required onchange="if(window.syncBoxTeknisiKasirUI) window.syncBoxTeknisiKasirUI()"></select>
 </div>
 <div id="boxInfoPelangganAuto" class="form-group" style="background-color:var(--primary-light); padding:6px 8px; border-radius:8px; border:1px solid var(--border);">
 <label style="color:var(--primary); font-weight:bold;">Hitungan Pelanggan (ORG)</label>
@@ -7964,6 +8007,13 @@ Ikut Reset Semua Nominal Saldo Awal menjadi Rp 0
 </label>
 </div>
 <div id="boxEditPelangganManual" style="display:none;"></div>
+</div>
+<div id="boxPilihTeknisiKasir" class="form-group" style="display:none; background:#F5F3FF; border:1.5px solid #C4B5FD; border-radius:8px; padding:7px 10px; margin-top:-2px; margin-bottom:8px;">
+<label id="lblTrxTeknisiInfo" style="color:#5B21B6; font-weight:800; font-size:11px; margin-bottom:4px; display:block;">🔧 Siapa yang Ngerjakan Service Ini? (Wajib Pilih)</label>
+<select id="trxTeknisiService" class="form-control" style="font-weight:800; border-color:#8B5CF6; color:#4C1D95; background:#FFFFFF;">
+<option value="OWNER">👑 OWNER</option>
+<option value="ZIYAD">👨‍🔧 ZIYAD</option>
+</select>
 </div>
 <div id="boxSingleModeInputs">
 <div class="row-2">
@@ -11947,9 +11997,120 @@ document.getElementById('tModalPartDisplay').value = '';
 if (window.populateDropdownStokPartReady) window.populateDropdownStokPartReady('tPilihStokPartReady');
 if (window.onSelectStokPartReadyForTiket) window.onSelectStokPartReadyForTiket('TIKET_BARU', '');
 document.getElementById('tGaransi').value = 'Garansi servis 7 Hari.';
-document.getElementById('tPetugas').value = sessionStorage.getItem('zencell_user')?.toUpperCase() || 'ADMIN';
+const curUser = (sessionStorage.getItem('zencell_user') || '').toUpperCase();
+const selPetugasNew = document.getElementById('tPetugas');
+if (selPetugasNew) {
+selPetugasNew.value = curUser.includes('ZIYAD') ? 'ZIYAD' : 'OWNER';
+selPetugasNew.disabled = false;
+selPetugasNew.style.opacity = '1';
+selPetugasNew.style.cursor = 'pointer';
+}
+const lblPetugasNew = document.getElementById('lblTPetugasInfo');
+if (lblPetugasNew) lblPetugasNew.innerHTML = '👷 Yang Ngerjakan Service (Wajib Pilih)';
 document.getElementById('modalTiketServisOverlay').classList.add('show');
 }
+window.normalizePetugasServis = function(rawVal) {
+const s = String(rawVal || '').trim().toUpperCase();
+if (s.includes('ZIYAD')) return 'ZIYAD';
+if (s.includes('OWNER')) return 'OWNER';
+return '';
+};
+window.resolvePetugasServisTrx = function(trx) {
+if (!trx) return '';
+const direct = window.normalizePetugasServis(trx.petugasServis || trx.petugas);
+if (direct) return direct;
+if (trx.idTiketRef) {
+const tk = (window.tiketServisList || []).find(x => x && x.id == trx.idTiketRef);
+if (tk) {
+const pTk = window.normalizePetugasServis(tk.petugas);
+if (pTk) return pTk;
+}
+}
+const ketUp = String(trx.ket || '').toUpperCase();
+const matchedTk = (window.tiketServisList || []).find(x => x && x.noServis && ketUp.includes(String(x.noServis).toUpperCase()));
+if (matchedTk) {
+const pTk2 = window.normalizePetugasServis(matchedTk.petugas);
+if (pTk2) return pTk2;
+}
+return '';
+};
+window.syncBoxTeknisiKasirUI = function(preferredPetugas, isAlreadyChosenFromStart) {
+const box = document.getElementById('boxPilihTeknisiKasir');
+const sel = document.getElementById('trxTeknisiService');
+const lbl = document.getElementById('lblTrxTeknisiInfo');
+const kat = (document.getElementById('kategori')?.value || '').toUpperCase().trim();
+if (!box || !sel) return;
+if (kat === 'SERVICE') {
+box.style.display = 'block';
+const normPref = window.normalizePetugasServis(preferredPetugas);
+if (normPref) {
+sel.value = normPref;
+} else if (!sel.value || (sel.value !== 'OWNER' && sel.value !== 'ZIYAD')) {
+const curUser = (sessionStorage.getItem('zencell_user') || '').toUpperCase();
+sel.value = curUser.includes('ZIYAD') ? 'ZIYAD' : 'OWNER';
+}
+const isOwnerNow = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
+const hasExistingLockedPetugas = Boolean(normPref && isAlreadyChosenFromStart);
+if (hasExistingLockedPetugas && !isOwnerNow) {
+sel.disabled = true;
+sel.style.opacity = '0.78';
+sel.style.cursor = 'not-allowed';
+if (lbl) lbl.innerHTML = '🔒 Petugas Service (Sudah Dipilih — Hanya OWNER yang Bisa Ganti)';
+} else {
+sel.disabled = false;
+sel.style.opacity = '1';
+sel.style.cursor = 'pointer';
+if (lbl) lbl.innerHTML = '🔧 Siapa yang Ngerjakan Service Ini? (Wajib Pilih)';
+}
+} else {
+box.style.display = 'none';
+sel.disabled = false;
+}
+};
+window.gantiCepatPetugasTiket = function(id) {
+const t = (window.tiketServisList || []).find(item => item && item.id == id);
+if (!t) return;
+const curNorm = window.normalizePetugasServis(t.petugas);
+const isOwnerNow = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
+if (curNorm && !isOwnerNow) {
+window.showToast("🔒 Petugas service sudah dipilih dari awal! Hanya akun OWNER yang bisa mengganti petugas.", "warning");
+return;
+}
+const nextPetugas = curNorm === 'OWNER' ? 'ZIYAD' : 'OWNER';
+const nowTs = window.getNextUniqueTs();
+t.petugas = nextPetugas;
+t.updatedAt = nowTs;
+window.markLocalEntityEdited('tiketServis', t);
+const nodesToSave = { tiketServis: window.tiketServisList };
+const spLinked = (window.sparepartList || []).find(s => s && s.idTiketRef == t.id);
+const noSrv = (t.noServis || '').trim().toUpperCase();
+let touchedTrx = false;
+(window.transaksiJurnal || []).forEach(trx => {
+if (!trx || trx.isPencatatanUtangAwal || trx.isPindahSaldo) return;
+const isMatch = (trx.idTiketRef && trx.idTiketRef == t.id) ||
+(spLinked && trx.idSparepartRef && trx.idSparepartRef == spLinked.id) ||
+(noSrv && String(trx.ket || '').toUpperCase().includes(noSrv));
+if (isMatch) {
+trx.petugasServis = nextPetugas;
+trx.updatedAt = nowTs;
+window.markLocalTrxEdited(trx);
+touchedTrx = true;
+}
+});
+if (touchedTrx) nodesToSave.transaksi = window.transaksiJurnal;
+window.saveMultipleFirebaseNodes(nodesToSave, false);
+window.renderAll();
+window.showToast(`👷 Petugas tiket ${t.noServis} diubah ke ${nextPetugas === 'OWNER' ? '👑 OWNER' : '👨‍🔧 ZIYAD'}`, "success");
+};
+window.toggleFilterPerformaService = function(mode) {
+const mEl = document.getElementById('rekapServicePerfMonth');
+const dEl = document.getElementById('rekapServicePerfDate');
+if (mEl && !mEl.value) mEl.value = window.getCurrentMonthIso();
+if (dEl && !dEl.value) dEl.value = window.getTodayIso();
+if (mEl) mEl.style.display = mode === 'MONTHLY' ? 'inline-block' : 'none';
+if (dEl) dEl.style.display = mode === 'DAILY' ? 'inline-block' : 'none';
+window.renderAll();
+};
 window.closeModalTiketServis = function() {
 const editIdEl = document.getElementById('editTiketServisId');
 if (editIdEl) editIdEl.value = '';
@@ -11987,7 +12148,24 @@ const dpVal = Number(t.dpNom || 0);
 document.getElementById('tDpNom').value = dpVal;
 document.getElementById('tDpNomDisplay').value = dpVal > 0 ? dpVal.toLocaleString('id-ID') : '';
 document.getElementById('tGaransi').value = t.garansi || 'Garansi servis 7 Hari.';
-document.getElementById('tPetugas').value = t.petugas || 'ADMIN';
+const existingPetugasNorm = window.normalizePetugasServis(t.petugas);
+const selPetugasEdit = document.getElementById('tPetugas');
+const lblPetugasEdit = document.getElementById('lblTPetugasInfo');
+const isOwnerNow = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
+if (selPetugasEdit) {
+selPetugasEdit.value = existingPetugasNorm || 'OWNER';
+if (existingPetugasNorm && !isOwnerNow) {
+selPetugasEdit.disabled = true;
+selPetugasEdit.style.opacity = '0.78';
+selPetugasEdit.style.cursor = 'not-allowed';
+if (lblPetugasEdit) lblPetugasEdit.innerHTML = '🔒 Petugas Service (Hanya OWNER yang Bisa Ganti)';
+} else {
+selPetugasEdit.disabled = false;
+selPetugasEdit.style.opacity = '1';
+selPetugasEdit.style.cursor = 'pointer';
+if (lblPetugasEdit) lblPetugasEdit.innerHTML = '👷 Yang Ngerjakan Service (Wajib Pilih)';
+}
+}
 const pakaiModal = Boolean((t.perluSparepart && Number(t.modalPart || 0) > 0) || (spLinked && Number(spLinked.modal || 0) > 0));
 document.getElementById('chkPerluSparepart').checked = pakaiModal;
 document.getElementById('boxInputPartServis').style.display = pakaiModal ? 'block' : 'none';
@@ -12025,7 +12203,11 @@ const keluhan = document.getElementById('tKeluhan').value.trim().toUpperCase();
 const estBiaya = parseFloat(document.getElementById('tEstBiaya').value) || 0;
 const dpNom = parseFloat(document.getElementById('tDpNom').value) || 0;
 const garansi = document.getElementById('tGaransi').value.trim();
-const petugas = document.getElementById('tPetugas').value.trim().toUpperCase() || 'ADMIN';
+let petugas = window.normalizePetugasServis(document.getElementById('tPetugas').value);
+if (!petugas) {
+window.showToast("⚠️ Wajib pilih siapa yang mengerjakan service: OWNER atau ZIYAD!", "warning");
+return;
+}
 const perluSparepart = document.getElementById('chkPerluSparepart').checked;
 const pickedReadySpId = perluSparepart ? (document.getElementById('tPilihStokPartReady')?.value || '') : '';
 const namaPart = perluSparepart ? document.getElementById('tNamaPart').value.trim().toUpperCase() : '';
@@ -12036,6 +12218,11 @@ const nowTs = window.getNextUniqueTs();
 if (editId) {
 const t = (window.tiketServisList || []).find(item => item.id == editId);
 if (!t) return;
+const prevPetugasNorm = window.normalizePetugasServis(t.petugas);
+const isOwnerNow = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
+if (prevPetugasNorm && !isOwnerNow) {
+petugas = prevPetugasNorm;
+}
 const isTiketLunas = Boolean(t.isSettledInKasir || t.status === 'LUNAS' || t.status === 'SELESAI & LUNAS' || t.status === 'SELESAI');
 if (!isTiketLunas && perluSparepart && (!namaPart || modalPart <= 0 || !sumberKasPart)) {
 alert("Harap lengkapi nama sparepart, harga modal, dan asal kas yang dipotong!");
@@ -12132,6 +12319,7 @@ spLinked = null;
 const linkedTrx = (window.transaksiJurnal || []).find(trx => !trx.isPencatatanUtangAwal && !trx.isPindahSaldo && ((trx.idTiketRef && trx.idTiketRef == t.id) || (spLinked && trx.idSparepartRef && trx.idSparepartRef == spLinked.id)));
 if (linkedTrx) {
 linkedTrx.ket = `${nama} [${tipeHp}] ${noServis}`;
+linkedTrx.petugasServis = petugas;
 linkedTrx.updatedAt = nowTs;
 window.markLocalTrxEdited(linkedTrx);
 nodesToSave.transaksi = window.transaksiJurnal;
@@ -12345,6 +12533,8 @@ document.getElementById('trxDateInput').value = window.getDefaultKasirDate();
 window.updateTrxDateNoticeBadge();
 document.getElementById('keterangan').value = `${t.nama} [${t.tipeHp}] ${t.noServis}`;
 document.getElementById('kategori').value = 'SERVICE';
+const initTkPetugas = window.normalizePetugasServis(t.petugas);
+window.syncBoxTeknisiKasirUI(initTkPetugas || 'OWNER', Boolean(initTkPetugas));
 document.getElementById('trxQty').value = '1';
 const hargaJual = Number(t.estBiaya || 0);
 document.getElementById('hargaJual').value = hargaJual;
@@ -14441,6 +14631,7 @@ if (chkBonus) chkBonus.checked = false;
 window.toggleSplitMode(false);
 if (window.renderKasirMultiQueueUI) window.renderKasirMultiQueueUI();
 }
+if (window.syncBoxTeknisiKasirUI) window.syncBoxTeknisiKasirUI();
 window.updateTrxDateNoticeBadge();
 document.getElementById('modalKasirOverlay').classList.add('show');
 }
@@ -15956,6 +16147,8 @@ return false;
 }
 if (matchTiket) {
 document.getElementById('kategori').value = 'SERVICE';
+const matchedPetugas = window.normalizePetugasServis ? window.normalizePetugasServis(matchTiket.petugas) : matchTiket.petugas;
+if (window.syncBoxTeknisiKasirUI) window.syncBoxTeknisiKasirUI(matchedPetugas, Boolean(matchedPetugas));
 window.setKasirSelectAkunSafe('akunMasuk1', 'LACI');
 window.setKasirSelectAkunSafe('splitAkunMasuk1', 'LACI');
 const hargaJual = Number(matchTiket.estBiaya || 0);
@@ -21165,11 +21358,22 @@ if (!okForce) return null;
 }
 const isMutasiCabangChecked = Boolean(document.getElementById('chkIsMutasiCabang')?.checked || (existingTrx && existingTrx.isMutasiStokCabang && document.getElementById('chkIsMutasiCabang')?.checked !== false));
 const isNewCustomerChecked = Boolean(document.getElementById('chkIsNewCustomer')?.checked);
+const existingLockedPetugas = kat === 'SERVICE'
+? ((existingTrx ? window.resolvePetugasServisTrx(existingTrx) : '') ||
+   (window._pendingTiketIdToLunas ? window.normalizePetugasServis((window.tiketServisList || []).find(tk => tk && tk.id == window._pendingTiketIdToLunas)?.petugas) : ''))
+: '';
+const isOwnerSessionNow = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
+const petugasServisVal = kat === 'SERVICE'
+? ((existingLockedPetugas && !isOwnerSessionNow)
+   ? existingLockedPetugas
+   : (window.normalizePetugasServis(document.getElementById('trxTeknisiService')?.value) || existingLockedPetugas || 'OWNER'))
+: (existingTrx && existingTrx.petugasServis ? existingTrx.petugasServis : '');
 return {
 selectedDate,
 ket,
 qty,
 kat,
+petugasServis: petugasServisVal,
 hargaJual: hargaJualTotal,
 akunMasuk1: akunMasuk1 || '',
 jualSplit1: Number(jualSplit1 || 0),
@@ -21292,6 +21496,7 @@ document.getElementById('trxDateInput').value = item.selectedDate || window.getD
 document.getElementById('keterangan').value = item.ket || '';
 document.getElementById('trxQty').value = item.qty || 1;
 document.getElementById('kategori').value = item.kat || 'VOUCHER';
+if (window.syncBoxTeknisiKasirUI) window.syncBoxTeknisiKasirUI(item.petugasServis || 'OWNER');
 const isSplit = Boolean(item.isSplit);
 document.getElementById('akunMasuk1').value = item.akunMasuk1 || '';
 document.getElementById('hargaJual').value = item.hargaJual || 0;
@@ -21373,6 +21578,7 @@ isoDate: rawItem.selectedDate,
 ket: rawItem.ket,
 qty: rawItem.qty,
 kat: rawItem.kat,
+petugasServis: rawItem.petugasServis || '',
 isNewCustomer,
 isMutasiStokCabang: isMutasiCabangItem,
 mutasiPacketId: existingTrx && existingTrx.mutasiPacketId ? existingTrx.mutasiPacketId : null,
@@ -21384,7 +21590,7 @@ akunMasuk2: rawItem.akunMasuk2 || '',
 jualSplit2: Number(rawItem.jualSplit2 || 0),
 hargaModal: rawItem.hargaModal,
 akunKeluar1: rawItem.akunKeluar1 || '',
-modalSplit1: Number(rawItem.modalSplit1 || 0),
+modalSplit1: Number(modalSplit1 || 0),
 akunKeluar2: rawItem.akunKeluar2 || '',
 modalSplit2: Number(rawItem.modalSplit2 || 0),
 cuan: rawItem.hargaJual - rawItem.hargaModal,
@@ -21459,6 +21665,7 @@ tk.isSettledInKasir = true;
 tk.tglLunas = trxData.isoDate || window.getTodayIso();
 tk.waktuLunas = timeStr;
 tk.status = pakaiModal ? 'SELESAI & LUNAS' : 'SELESAI';
+if (trxData.petugasServis) tk.petugas = trxData.petugasServis;
 tk.updatedAt = nowMs;
 window.markLocalEntityEdited('tiketServis', tk);
 touchedTiket = true;
@@ -21574,6 +21781,8 @@ const editKatVal = (window.isTransaksiPelunasanPiutang && window.isTransaksiPelu
 ? window.resolveKategoriAsliPelunasan(t)
 : ((t.kat && t.kat !== 'PIUTANG') ? t.kat : 'VOUCHER');
 document.getElementById('kategori').value = editKatVal;
+const resolvedEditPetugas = window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(t) : t.petugasServis;
+if (window.syncBoxTeknisiKasirUI) window.syncBoxTeknisiKasirUI(resolvedEditPetugas, Boolean(resolvedEditPetugas));
 document.getElementById('chkIsNewCustomer').checked = (t.isNewCustomer !== false);
 const chkMutasiCab = document.getElementById('chkIsMutasiCabang');
 const isMutasiTrx = Boolean(window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(t));
@@ -21648,6 +21857,13 @@ const latestTrx = matchedTrxList[0];
 t.tglLunas = latestTglLunas || t.tglLunas || t.isoDate || '';
 t.waktuLunas = (latestTrx && latestTrx.waktu) ? latestTrx.waktu : (t.waktuLunas || '');
 t.biayaLunasAktual = matchedTrxList.reduce((sum, trx) => sum + Number(trx.hargaJual || 0), 0);
+const normTkPetugas = window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : '';
+const normTrxPetugas = (latestTrx && window.normalizePetugasServis) ? window.normalizePetugasServis(latestTrx.petugasServis) : '';
+if (normTrxPetugas && !normTkPetugas) {
+t.petugas = normTrxPetugas;
+} else if (normTkPetugas && latestTrx && !normTrxPetugas) {
+latestTrx.petugasServis = normTkPetugas;
+}
 } else {
 if (t.isSettledInKasir || t.status === 'LUNAS' || t.status === 'SELESAI & LUNAS' || t.status === 'SELESAI') {
 t.status = 'SIAP DIAMBIL';
@@ -21659,6 +21875,176 @@ t.biayaLunasAktual = 0;
 if (pakaiModal) t.statusPart = 'MODAL DI SALDO PART';
 }
 });
+window.ubahTargetBulananService = function(val) {
+const num = Number(val) || 10000000;
+try { localStorage.setItem('zencell_service_target_bulanan', String(num)); } catch (e) {}
+window.renderAll();
+window.showToast(`🎯 Target Cuan Service Bulanan diatur ke ${window.formatRp(num)}`, "success");
+};
+window.filterTabelServiceByPetugas = function(petugasVal) {
+const el1 = document.getElementById('tiketFilterPetugas');
+const el2 = document.getElementById('tiketArsipFilterPetugas');
+const el3 = document.getElementById('tiketCancelArsipFilterPetugas');
+const curVal = el1 ? el1.value : '';
+const nextVal = (curVal === petugasVal) ? '' : petugasVal;
+if (el1) el1.value = nextVal;
+if (el2) el2.value = nextVal;
+if (el3) el3.value = nextVal;
+window.renderAll();
+if (nextVal) {
+window.showToast(`👷 Menampilkan khusus kerjaan ${nextVal === 'OWNER' ? '👑 OWNER' : '👨‍🔧 ZIYAD'} (Klik lagi untuk tampilkan semua)`, "info");
+} else {
+window.showToast(`👷 Menampilkan semua petugas (OWNER & ZIYAD)`, "info");
+}
+};
+const boxGridPerfSrv = document.getElementById('boxGridPerformaTeknisiService');
+if (boxGridPerfSrv) {
+const perfModeEl = document.getElementById('rekapServicePerfMode');
+const perfMonthEl = document.getElementById('rekapServicePerfMonth');
+const perfDateEl = document.getElementById('rekapServicePerfDate');
+if (perfMonthEl && !perfMonthEl.value) perfMonthEl.value = window.getCurrentMonthIso();
+if (perfDateEl && !perfDateEl.value) perfDateEl.value = window.getTodayIso();
+const perfMode = perfModeEl?.value || 'MONTHLY';
+const perfMonth = perfMonthEl?.value || window.getCurrentMonthIso();
+const perfDate = perfDateEl?.value || window.getTodayIso();
+const badgePerfEl = document.getElementById('badgePeriodePerformaService');
+if (badgePerfEl) {
+badgePerfEl.innerText = perfMode === 'MONTHLY'
+? `Bulan: ${perfMonth}`
+: (perfMode === 'DAILY' ? `Tanggal: ${window.formatTanggalDDMMYY(perfDate)}` : 'Semua Waktu');
+}
+const statsSrv = {
+TOTAL: { cuan: 0, omset: 0, modal: 0, selesai: 0, proses: 0, cancel: 0 },
+OWNER: { cuan: 0, omset: 0, modal: 0, selesai: 0, proses: 0, cancel: 0 },
+ZIYAD: { cuan: 0, omset: 0, modal: 0, selesai: 0, proses: 0, cancel: 0 },
+OTHER: { cuan: 0, omset: 0, modal: 0, selesai: 0 }
+};
+(window.transaksiJurnal || []).forEach(trx => {
+if (!trx || trx.isPencatatanUtangAwal || window.isTransaksiPindahSaldo(trx) || (window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(trx))) return;
+let katEf = trx.kat || '';
+if (window.isTransaksiPelunasanPiutang && window.isTransaksiPelunasanPiutang(trx) && (!katEf || katEf === 'PIUTANG')) {
+katEf = window.resolveKategoriAsliPelunasan ? window.resolveKategoriAsliPelunasan(trx) : '';
+}
+if (katEf !== 'SERVICE') return;
+const d = trx.isoDate || '';
+if (perfMode === 'MONTHLY' && (!d || !d.startsWith(perfMonth))) return;
+if (perfMode === 'DAILY' && d !== perfDate) return;
+const jual = Number(trx.hargaJual || 0);
+const mod = Number(trx.hargaModal || 0);
+const cuan = Number(trx.cuan !== undefined ? trx.cuan : (jual - mod));
+const cnt = Number(trx.archivedCount || 1);
+const ptg = window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(trx) : '';
+statsSrv.TOTAL.cuan += cuan;
+statsSrv.TOTAL.omset += jual;
+statsSrv.TOTAL.modal += mod;
+statsSrv.TOTAL.selesai += cnt;
+if (ptg === 'OWNER') {
+statsSrv.OWNER.cuan += cuan;
+statsSrv.OWNER.omset += jual;
+statsSrv.OWNER.modal += mod;
+statsSrv.OWNER.selesai += cnt;
+} else if (ptg === 'ZIYAD') {
+statsSrv.ZIYAD.cuan += cuan;
+statsSrv.ZIYAD.omset += jual;
+statsSrv.ZIYAD.modal += mod;
+statsSrv.ZIYAD.selesai += cnt;
+} else {
+statsSrv.OTHER.cuan += cuan;
+statsSrv.OTHER.omset += jual;
+statsSrv.OTHER.modal += mod;
+statsSrv.OTHER.selesai += cnt;
+}
+});
+(window.tiketServisList || []).forEach(tk => {
+if (!tk) return;
+const ptg = window.normalizePetugasServis ? window.normalizePetugasServis(tk.petugas) : '';
+if (!tk.isSettledInKasir && tk.status !== 'CANCEL') {
+statsSrv.TOTAL.proses++;
+if (ptg === 'OWNER') statsSrv.OWNER.proses++;
+else if (ptg === 'ZIYAD') statsSrv.ZIYAD.proses++;
+} else if (!tk.isSettledInKasir && tk.status === 'CANCEL') {
+const dCan = tk.tglCancel || tk.isoDate || '';
+const matchCancel = perfMode === 'ALL' || (perfMode === 'MONTHLY' && dCan.startsWith(perfMonth)) || (perfMode === 'DAILY' && dCan === perfDate);
+if (matchCancel) {
+statsSrv.TOTAL.cancel++;
+if (ptg === 'OWNER') statsSrv.OWNER.cancel++;
+else if (ptg === 'ZIYAD') statsSrv.ZIYAD.cancel++;
+}
+}
+});
+let savedTarget = 10000000;
+try {
+const st = Number(localStorage.getItem('zencell_service_target_bulanan'));
+if (st > 0) savedTarget = st;
+} catch (e) {}
+const pctTarget = savedTarget > 0 ? Math.min(100, Math.round((statsSrv.TOTAL.cuan / savedTarget) * 100)) : 0;
+const kurangTarget = Math.max(0, savedTarget - statsSrv.TOTAL.cuan);
+const pctOwner = statsSrv.TOTAL.cuan > 0 ? Math.round((statsSrv.OWNER.cuan / statsSrv.TOTAL.cuan) * 100) : 0;
+const pctZiyad = statsSrv.TOTAL.cuan > 0 ? Math.round((statsSrv.ZIYAD.cuan / statsSrv.TOTAL.cuan) * 100) : 0;
+const activeFilterPtg = document.getElementById('tiketFilterPetugas')?.value || '';
+const targetOptions = [7000000, 8000000, 9000000, 10000000, 12000000, 15000000];
+const targetSelectHtml = `<select onchange="window.ubahTargetBulananService(this.value)" style="font-size:10.5px; font-weight:800; color:#065F46; background:#FFFFFF; border:1px solid #6EE7B7; border-radius:5px; padding:1px 5px; cursor:pointer;">` +
+targetOptions.map(v => `<option value="${v}" ${v === savedTarget ? 'selected' : ''}>${window.formatRp(v)}</option>`).join('') +
+`</select>`;
+const unmatchedNoteHtml = statsSrv.OTHER.selesai > 0
+? `<div style="margin-top:6px; padding:4px 7px; border-radius:6px; background:#FEF3C7; border:1px solid #FCD34D; color:#92400E; font-size:10px; font-weight:700;">⚠️ Ada <b>${statsSrv.OTHER.selesai} servis lama</b> (Cuan ${window.formatRp(statsSrv.OTHER.cuan)}) belum dipilih OWNER/ZIYAD. Klik tombol petugas di tabel bawah untuk memilih.</div>`
+: '';
+boxGridPerfSrv.innerHTML = `
+<div style="background:#ECFDF5; border:1.5px solid #6EE7B7; border-left:5px solid #059669; border-radius:10px; padding:10px 12px;">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="font-size:11px; font-weight:900; color:#065F46;">💰 TOTAL CUAN SERVICE</span>
+<span style="font-size:10px; font-weight:800; background:#D1FAE5; color:#047857; padding:2px 7px; border-radius:999px;">Beres: ${statsSrv.TOTAL.selesai} HP</span>
+</div>
+<div style="font-size:20px; font-weight:900; color:#047857; margin:4px 0;">${window.formatRp(statsSrv.TOTAL.cuan)}</div>
+<div style="font-size:11px; color:#065F46; line-height:1.45; font-weight:700;">
+<div>✅ HP Selesai (Lunas): <b>${statsSrv.TOTAL.selesai} HP</b> &nbsp;|&nbsp; 🔧 Dikerjakan: <b>${statsSrv.TOTAL.proses} HP</b></div>
+<div>📥 Uang Masuk: <b>${window.formatRp(statsSrv.TOTAL.omset)}</b> &nbsp;|&nbsp; 🔩 Modal Part: <b style="color:#DC2626;">${window.formatRp(statsSrv.TOTAL.modal)}</b></div>
+</div>
+${perfMode === 'MONTHLY' ? `
+<div style="margin-top:7px; padding-top:6px; border-top:1px dashed #6EE7B7; font-size:10.5px; color:#065F46;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+<span>🎯 Target Bulanan:</span>
+${targetSelectHtml}
+</div>
+<div style="width:100%; height:7px; background:#A7F3D0; border-radius:999px; overflow:hidden;">
+<div style="width:${pctTarget}%; height:100%; background:#059669; border-radius:999px;"></div>
+</div>
+<div style="font-size:10px; font-weight:800; margin-top:3px; color:#047857;">
+${kurangTarget > 0 ? `Tercapai ${pctTarget}% • Kurang ${window.formatRp(kurangTarget)} lagi` : `🎉 Target Bulanan Tercapai (${pctTarget}%)!`}
+</div>
+</div>` : ''}
+${unmatchedNoteHtml}
+</div>
+
+<div onclick="window.filterTabelServiceByPetugas('OWNER')" style="cursor:pointer; background:#F5F3FF; border:1.5px solid ${activeFilterPtg === 'OWNER' ? '#6D28D9' : '#DDD6FE'}; border-left:5px solid #7C3AED; border-radius:10px; padding:10px 12px; ${activeFilterPtg === 'OWNER' ? 'box-shadow:0 0 0 2px #7C3AED;' : ''}" title="Klik untuk filter tabel khusus kerjaan OWNER">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="font-size:11.5px; font-weight:900; color:#5B21B6;">👑 KERJAAN OWNER</span>
+<span style="font-size:10px; font-weight:800; background:#EDE9FE; color:#6D28D9; border:1px solid #C4B5FD; padding:2px 7px; border-radius:999px;">${pctOwner}% Cuan</span>
+</div>
+<div style="font-size:19px; font-weight:900; color:#6D28D9; margin:4px 0;">Cuan: ${window.formatRp(statsSrv.OWNER.cuan)}</div>
+<div style="font-size:11px; color:#4C1D95; line-height:1.5; font-weight:700;">
+<div>✅ HP Selesai (Lunas): <b>${statsSrv.OWNER.selesai} HP</b></div>
+<div>🔧 Masih Dikerjakan: <b>${statsSrv.OWNER.proses} HP</b> &nbsp;|&nbsp; ❌ Cancel: <b style="color:#DC2626;">${statsSrv.OWNER.cancel} HP</b></div>
+<div>📥 Uang Masuk: <b>${window.formatRp(statsSrv.OWNER.omset)}</b></div>
+<div>🔩 Modal Part: <b style="color:#DC2626;">${window.formatRp(statsSrv.OWNER.modal)}</b></div>
+</div>
+</div>
+
+<div onclick="window.filterTabelServiceByPetugas('ZIYAD')" style="cursor:pointer; background:#F0F9FF; border:1.5px solid ${activeFilterPtg === 'ZIYAD' ? '#0284C7' : '#BAE6FD'}; border-left:5px solid #0284C7; border-radius:10px; padding:10px 12px; ${activeFilterPtg === 'ZIYAD' ? 'box-shadow:0 0 0 2px #0284C7;' : ''}" title="Klik untuk filter tabel khusus kerjaan ZIYAD">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="font-size:11.5px; font-weight:900; color:#075985;">👨‍🔧 KERJAAN ZIYAD</span>
+<span style="font-size:10px; font-weight:800; background:#E0F2FE; color:#0369A1; border:1px solid #7DD3FC; padding:2px 7px; border-radius:999px;">${pctZiyad}% Cuan</span>
+</div>
+<div style="font-size:19px; font-weight:900; color:#0369A1; margin:4px 0;">Cuan: ${window.formatRp(statsSrv.ZIYAD.cuan)}</div>
+<div style="font-size:11px; color:#0C4A6E; line-height:1.5; font-weight:700;">
+<div>✅ HP Selesai (Lunas): <b>${statsSrv.ZIYAD.selesai} HP</b></div>
+<div>🔧 Masih Dikerjakan: <b>${statsSrv.ZIYAD.proses} HP</b> &nbsp;|&nbsp; ❌ Cancel: <b style="color:#DC2626;">${statsSrv.ZIYAD.cancel} HP</b></div>
+<div>📥 Uang Masuk: <b>${window.formatRp(statsSrv.ZIYAD.omset)}</b></div>
+<div>🔩 Modal Part: <b style="color:#DC2626;">${window.formatRp(statsSrv.ZIYAD.modal)}</b></div>
+</div>
+</div>
+`;
+}
 const todayIsoServis = window.getTodayIso();
 let listTiketUtama = [];
 let listTiketArsipLunas = [];
@@ -21724,8 +22110,9 @@ const badgeSrvCancelArsip = document.getElementById('badgeServiceCancelArsipCoun
 if (badgeSrvCancelArsip) {
 badgeSrvCancelArsip.innerText = `${listTiketArsipCancel.length} Data Cancel`;
 }
-const buildRowTiketServisHtml = (t, arsipMode) => {
+const buildRowTiketServisHtml = (t, arsipMode, rowNum) => {
 const isArsipMode = Boolean(arsipMode);
+const isOwnerForServiceRow = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
 const spLinked = (window.sparepartList || []).find(s => s.idTiketRef == t.id);
 const pakaiModal = Boolean((t.perluSparepart && Number(t.modalPart || 0) > 0) || (spLinked && Number(spLinked.modal || 0) > 0));
 const modalNom = Number(t.modalPart || (spLinked ? spLinked.modal : 0) || 0);
@@ -21811,11 +22198,23 @@ const btnPrintLunasIcon = t.isSettledInKasir
 const rowClass = (!isArsipMode && t.isSettledInKasir)
 ? 'row-piutang-lunas-today'
 : ((!isArsipMode && t.status === 'CANCEL') ? 'row-service-cancel-today' : '');
+const normPetugasRow = window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : '';
+const canChangePetugasRow = isOwnerForServiceRow || !normPetugasRow;
+const badgePetugasRowHtml = normPetugasRow === 'OWNER'
+? (canChangePetugasRow
+? `<button type="button" onclick="window.gantiCepatPetugasTiket(${t.id})" title="Dikerjakan OWNER (Klik untuk ganti ke ZIYAD)" style="margin-top:3px; background:#F3E8FF; color:#6D28D9; border:1px solid #C4B5FD; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px;">👑 OWNER ⇄</button>`
+: `<span title="Dikerjakan OWNER (Terkunci — Hanya OWNER yang bisa mengganti petugas)" style="margin-top:3px; background:#F3E8FF; color:#6D28D9; border:1px solid #C4B5FD; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; gap:3px; cursor:not-allowed;">👑 OWNER 🔒</span>`)
+: (normPetugasRow === 'ZIYAD'
+? (canChangePetugasRow
+? `<button type="button" onclick="window.gantiCepatPetugasTiket(${t.id})" title="Dikerjakan ZIYAD (Klik untuk ganti ke OWNER)" style="margin-top:3px; background:#E0F2FE; color:#0369A1; border:1px solid #7DD3FC; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px;">👨‍🔧 ZIYAD ⇄</button>`
+: `<span title="Dikerjakan ZIYAD (Terkunci — Hanya OWNER yang bisa mengganti petugas)" style="margin-top:3px; background:#E0F2FE; color:#0369A1; border:1px solid #7DD3FC; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; gap:3px; cursor:not-allowed;">👨‍🔧 ZIYAD 🔒</span>`)
+: `<button type="button" onclick="window.gantiCepatPetugasTiket(${t.id})" title="Klik untuk memilih OWNER atau ZIYAD" style="margin-top:3px; background:#FEF3C7; color:#B45309; border:1px solid #F59E0B; border-radius:4px; padding:1.5px 6px; font-size:9.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px;">⚠️ Pilih Petugas</button>`);
 return `
                     <tr id="row-tiket-${t.id}" class="${rowClass}">
+                        <td style="text-align:center; font-weight:800; color:#64748B; font-size:11px;">${rowNum}</td>
                         <td>
                             <b style="color:var(--primary); font-size:11px;">${t.noServis}</b>
-                            <div style="font-size:9.5px; color:#64748B; margin-top:1px;">👷 ${t.petugas || 'ADMIN'}</div>
+                            <div>${badgePetugasRowHtml}</div>
                         </td>
                         <td>${window.formatKolomWaktuSeragam(tglOnly !== '-' ? tglOnly : t.isoDate, jamOnly, rawWaktu)}</td>
                         <td>
@@ -21876,12 +22275,14 @@ return `
 };
 const bTiket = document.getElementById('bodyTiketServis');
 if (bTiket) {
+const tPetugasFilter = document.getElementById('tiketFilterPetugas')?.value || '';
 const tMode = document.getElementById('tiketFilterMode')?.value || 'ALL';
 const tDate = document.getElementById('tiketDatePicker')?.value || '';
 const tMonth = document.getElementById('tiketMonthPicker')?.value || '';
 const tStatus = document.getElementById('tiketFilterStatus')?.value || '';
 const tSearch = (document.getElementById('tiketSearchInput')?.value || '').trim().toUpperCase();
 let filteredTiketUtama = listTiketUtama.filter(t => {
+if (tPetugasFilter && (window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : t.petugas) !== tPetugasFilter) return false;
 const itemDate = t.isoDate || '';
 if (tMode === 'DAILY' && itemDate !== tDate && t.tglLunas !== tDate && t.tglCancel !== tDate) return false;
 if (tMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(tMonth)) && (!t.tglLunas || !t.tglLunas.startsWith(tMonth)) && (!t.tglCancel || !t.tglCancel.startsWith(tMonth))) return false;
@@ -21893,48 +22294,52 @@ return false;
 }
 }
 if (tSearch) {
-const hay = `${t.noServis || ''} ${t.nama || ''} ${t.noHp || ''} ${t.tipeHp || ''} ${t.keluhan || ''} ${t.namaPart || ''}`.toUpperCase();
+const hay = `${t.noServis || ''} ${t.nama || ''} ${t.noHp || ''} ${t.tipeHp || ''} ${t.keluhan || ''} ${t.namaPart || ''} ${t.petugas || ''}`.toUpperCase();
 if (!hay.includes(tSearch)) return false;
 }
 return true;
 });
-bTiket.innerHTML = filteredTiketUtama.map(t => buildRowTiketServisHtml(t, false)).join('') || `<tr><td colspan="9" style="text-align:center; color:#94A3B8; padding:14px;">Belum ada tiket servis aktif / hari ini yang sesuai filter.</td></tr>`;
+bTiket.innerHTML = filteredTiketUtama.map((t, idx) => buildRowTiketServisHtml(t, false, idx + 1)).join('') || `<tr><td colspan="10" style="text-align:center; color:#94A3B8; padding:14px;">Belum ada tiket servis aktif / hari ini yang sesuai filter.</td></tr>`;
 }
 const bTiketArsip = document.getElementById('bodyTiketServisLunasArsip');
 if (bTiketArsip) {
+const aPetugasFilter = document.getElementById('tiketArsipFilterPetugas')?.value || '';
 const aMode = document.getElementById('tiketArsipFilterMode')?.value || 'ALL';
 const aDate = document.getElementById('tiketArsipDatePicker')?.value || '';
 const aMonth = document.getElementById('tiketArsipMonthPicker')?.value || '';
 const aSearch = (document.getElementById('tiketArsipSearchInput')?.value || '').trim().toUpperCase();
 let filteredTiketArsip = listTiketArsipLunas.filter(t => {
+if (aPetugasFilter && (window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : t.petugas) !== aPetugasFilter) return false;
 const lunasDate = t.tglLunas || t.isoDate || '';
 if (aMode === 'DAILY' && lunasDate !== aDate) return false;
 if (aMode === 'MONTHLY' && (!lunasDate || !lunasDate.startsWith(aMonth))) return false;
 if (aSearch) {
-const hay = `${t.noServis || ''} ${t.nama || ''} ${t.noHp || ''} ${t.tipeHp || ''} ${t.keluhan || ''} ${t.namaPart || ''} ${lunasDate}`.toUpperCase();
+const hay = `${t.noServis || ''} ${t.nama || ''} ${t.noHp || ''} ${t.tipeHp || ''} ${t.keluhan || ''} ${t.namaPart || ''} ${t.petugas || ''} ${lunasDate}`.toUpperCase();
 if (!hay.includes(aSearch)) return false;
 }
 return true;
 });
-bTiketArsip.innerHTML = filteredTiketArsip.map(t => buildRowTiketServisHtml(t, 'LUNAS')).join('') || `<tr><td colspan="9" style="text-align:center; color:#94A3B8; padding:14px;">Belum ada arsip servis lunas lewat hari.</td></tr>`;
+bTiketArsip.innerHTML = filteredTiketArsip.map((t, idx) => buildRowTiketServisHtml(t, 'LUNAS', idx + 1)).join('') || `<tr><td colspan="10" style="text-align:center; color:#94A3B8; padding:14px;">Belum ada arsip servis lunas lewat hari.</td></tr>`;
 }
 const bTiketCancelArsip = document.getElementById('bodyTiketServisCancelArsip');
 if (bTiketCancelArsip) {
+const cPetugasFilter = document.getElementById('tiketCancelArsipFilterPetugas')?.value || '';
 const cMode = document.getElementById('tiketCancelArsipFilterMode')?.value || 'ALL';
 const cDate = document.getElementById('tiketCancelArsipDatePicker')?.value || '';
 const cMonth = document.getElementById('tiketCancelArsipMonthPicker')?.value || '';
 const cSearch = (document.getElementById('tiketCancelArsipSearchInput')?.value || '').trim().toUpperCase();
 let filteredTiketCancelArsip = listTiketArsipCancel.filter(t => {
+if (cPetugasFilter && (window.normalizePetugasServis ? window.normalizePetugasServis(t.petugas) : t.petugas) !== cPetugasFilter) return false;
 const cancelDate = t.tglCancel || t.isoDate || '';
 if (cMode === 'DAILY' && cancelDate !== cDate && t.isoDate !== cDate) return false;
 if (cMode === 'MONTHLY' && (!cancelDate || !cancelDate.startsWith(cMonth)) && (!t.isoDate || !t.isoDate.startsWith(cMonth))) return false;
 if (cSearch) {
-const hay = `${t.noServis || ''} ${t.nama || ''} ${t.noHp || ''} ${t.tipeHp || ''} ${t.keluhan || ''} ${t.namaPart || ''} ${cancelDate}`.toUpperCase();
+const hay = `${t.noServis || ''} ${t.nama || ''} ${t.noHp || ''} ${t.tipeHp || ''} ${t.keluhan || ''} ${t.namaPart || ''} ${t.petugas || ''} ${cancelDate}`.toUpperCase();
 if (!hay.includes(cSearch)) return false;
 }
 return true;
 });
-bTiketCancelArsip.innerHTML = filteredTiketCancelArsip.map(t => buildRowTiketServisHtml(t, 'CANCEL')).join('') || `<tr><td colspan="9" style="text-align:center; color:#94A3B8; padding:14px;">Belum ada arsip servis cancel lewat hari.</td></tr>`;
+bTiketCancelArsip.innerHTML = filteredTiketCancelArsip.map((t, idx) => buildRowTiketServisHtml(t, 'CANCEL', idx + 1)).join('') || `<tr><td colspan="10" style="text-align:center; color:#94A3B8; padding:14px;">Belum ada arsip servis cancel lewat hari.</td></tr>`;
 }
 const fMode = document.getElementById('jurnalFilterMode').value;
 const fDate = document.getElementById('jurnalDatePicker').value;
@@ -22291,6 +22696,14 @@ const printTitle = isServiceTrx
 ? 'Cetak Nota Thermal Khusus ACC (Otomatis Gabung 1 Nota jika Konsumen Beli Beberapa ACC)'
 : (isTfAtmTrx ? 'Cetak Struk Bukti Transfer / Mini-ATM' : 'Cetak Struk Transaksi'));
 let extraKatBadges = '';
+if (isServiceTrx) {
+const ptgJurnal = window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(t) : '';
+if (ptgJurnal === 'OWNER') {
+extraKatBadges += `<div><span style="display:inline-block; background:#F3E8FF; color:#6D28D9; border:1px solid #C4B5FD; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-top:2px;">👑 OWNER</span></div>`;
+} else if (ptgJurnal === 'ZIYAD') {
+extraKatBadges += `<div><span style="display:inline-block; background:#E0F2FE; color:#0369A1; border:1px solid #7DD3FC; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-top:2px;">👨‍🔧 ZIYAD</span></div>`;
+}
+}
 if (t.isReturAcc) {
 const solTag = t.modeSolusiRetur === 'REFUND_UANG' ? 'REFUND TUNAI' : 'TUKAR BARANG';
 extraKatBadges += `<div><span style="display:inline-block; background:#FFF7ED; color:#C2410C; border:1px solid #FDBA74; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-top:2px;">🔄 RETUR • ${solTag}</span></div>`;
@@ -22450,7 +22863,8 @@ if (!hay.includes(sQuery)) return false;
 }
 return true;
 });
-bSparepart.innerHTML = filteredService.map(s => {
+filteredService.sort((a, b) => (b.id || 0) - (a.id || 0));
+bSparepart.innerHTML = filteredService.map((s, idx) => {
 const linkedTk = s.idTiketRef ? (window.tiketServisList || []).find(tk => tk.id == s.idTiketRef) : null;
 const isTalanganAktif = Boolean(linkedTk && linkedTk.status !== 'CANCEL');
 let badgeJenisHtml = '';
@@ -22474,6 +22888,7 @@ statusModalHtml = `<span style="background:#CCFBF1; color:#0F766E; border:1px so
 const subAsalTxt = (s.namaAsliStok && s.namaAsliStok !== s.namaUnit) ? ` <span style="font-size:9.5px; color:#64748B; font-weight:600;">(${s.namaAsliStok})</span>` : '';
 return `
                         <tr>
+                            <td style="text-align:center; font-weight:800; color:#64748B;">${idx + 1}</td>
                             <td>${window.formatTanggalDDMMYY(s.isoDate || s.tgl)}</td>
                             <td><b style="font-size:11px; color:var(--text);">${s.namaUnit}</b>${subAsalTxt}</td>
                             <td>${badgeJenisHtml}</td>
@@ -22498,7 +22913,7 @@ return `
                             </td>
                         </tr>
                     `;
-}).join('') || `<tr><td colspan="8" style="text-align:center; color:#94A3B8; padding:10px;">Belum ada data sparepart pada filter ini. Klik <b>+ Input / Belanja Stok Sparepart</b> untuk memasukkan stok sparepart ready.</td></tr>`;
+}).join('') || `<tr><td colspan="9" style="text-align:center; color:#94A3B8; padding:10px;">Belum ada data sparepart pada filter ini. Klik <b>+ Input / Belanja Stok Sparepart</b> untuk memasukkan stok sparepart ready.</td></tr>`;
 }
 const bOperasional = document.getElementById('bodyOperasional');
 if (bOperasional) {
@@ -24290,7 +24705,32 @@ if (elSubRekapKonter) elSubRekapKonter.innerText = `${pctKonter}% dari total cua
 const elValRekapService = document.getElementById('valRekapCuanService');
 if (elValRekapService) elValRekapService.innerText = window.formatRp(rCuanService);
 const elSubRekapService = document.getElementById('subRekapCuanService');
-if (elSubRekapService) elSubRekapService.innerText = `${pctService}% dari total cuan`;
+if (elSubRekapService) {
+let srvOwnerCuan = 0, srvZiyadCuan = 0;
+(window.transaksiJurnal || []).forEach(trx => {
+if (!trx || trx.isPencatatanUtangAwal || window.isTransaksiPindahSaldo(trx) || (window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(trx))) return;
+let katEf = trx.kat || '';
+if (window.isTransaksiPelunasanPiutang && window.isTransaksiPelunasanPiutang(trx) && (!katEf || katEf === 'PIUTANG')) {
+katEf = window.resolveKategoriAsliPelunasan ? window.resolveKategoriAsliPelunasan(trx) : '';
+}
+if (katEf !== 'SERVICE') return;
+const d = trx.isoDate || '';
+let inRange = false;
+if (meta.mode === 'DAILY') inRange = (d === meta.targetDate);
+else if (meta.mode === 'MONTHLY') inRange = Boolean(d && d.startsWith(meta.targetMonth));
+else if (meta.mode === 'WEEKLY') inRange = Boolean(d && d >= meta.startDate && d <= meta.endDate);
+if (!inRange) return;
+const cVal = Number(trx.cuan || 0);
+const ptg = window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(trx) : '';
+if (ptg === 'OWNER') srvOwnerCuan += cVal;
+else if (ptg === 'ZIYAD') srvZiyadCuan += cVal;
+});
+if (srvOwnerCuan > 0 || srvZiyadCuan > 0) {
+elSubRekapService.innerText = `${pctService}% • OWNER: ${window.formatRp(srvOwnerCuan)} | ZIYAD: ${window.formatRp(srvZiyadCuan)}`;
+} else {
+elSubRekapService.innerText = `${pctService}% dari total cuan`;
+}
+}
 const elJudulClosing = document.getElementById('lblJudulPanelClosing');
 if (elJudulClosing) {
 elJudulClosing.innerHTML = meta.mode === 'MONTHLY'
