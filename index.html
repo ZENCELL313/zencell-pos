@@ -2618,9 +2618,25 @@ color: #1E293B;
 .nota-sign-box {
 text-align: center;
 min-width: 105px;
+position: relative;
 }
 .nota-sign-space {
 height: 19px;
+}
+.nota-cap-img {
+position: absolute;
+left: 50%;
+top: 52%;
+transform: translate(-50%, -48%) rotate(-6deg);
+width: 50px;
+height: 50px;
+object-fit: contain;
+opacity: 0.9;
+pointer-events: none;
+z-index: 2;
+mix-blend-mode: multiply;
+-webkit-print-color-adjust: exact;
+print-color-adjust: exact;
 }
 .nota-bottom-banner {
 text-align: center;
@@ -3456,7 +3472,7 @@ border-radius: 12px !important;
 }
 }
 </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -3946,6 +3962,24 @@ Setiap jenis nota memiliki pengaturan tersendiri. Pilih jenis nota di bawah untu
 <input type="text" id="nc_sm_bannerBawahArsip" class="form-control" placeholder="ARSIP INTERNAL KONTER — TEMPEL / SIMPAN BERSAMA UNIT">
 </div>
 </div>
+<div class="row-2" style="margin-top:6px;">
+<div class="form-group" style="margin-bottom:4px;">
+<label>💮 Mode Cap Stempel &amp; TTD (Nota Servis Masuk)</label>
+<select id="nc_sm_modeCapStempel" class="form-control">
+<option value="CAP_DAN_TTD">⭐ Cap Stempel + Garis TTD (Rekomendasi Resmi)</option>
+<option value="CAP_NAMA_PETUGAS">💮 Cap Stempel + Nama Petugas Otomatis</option>
+<option value="CAP_SAJA">🔵 Hanya Cap Stempel Resmi (Tanpa Garis TTD)</option>
+<option value="TTD_SAJA">✍️ Hanya Garis TTD Manual (Tanpa Cap)</option>
+</select>
+</div>
+<div class="form-group" style="margin-bottom:4px; display:flex; align-items:center; gap:10px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:6px 10px;">
+<img src="/assets/aistudio/image_f543eed2.png" alt="Cap Zen Celluler" style="width:42px; height:42px; object-fit:contain; flex-shrink:0;">
+<div style="font-size:10px; color:#334155; line-height:1.35;">
+<b style="color:#0F172A;">Cap Resmi ZEN CELLULER Aktif</b><br>
+Otomatis menimpa area TTD tanpa menambah tinggi kertas (aman 1 lembar HP 415).
+</div>
+</div>
+</div>
 <div style="margin-top:8px;">
 <label style="font-size:11px; font-weight:800; color:#0F172A;">☑️ Pilih Informasi yang Ditampilkan di Nota Servis Masuk:</label>
 <div class="nota-toggle-grid">
@@ -3953,6 +3987,7 @@ Setiap jenis nota memiliki pengaturan tersendiri. Pilih jenis nota di bawah untu
 <label class="nota-toggle-item"><input type="checkbox" id="nc_sm_showKelengkapanSn" checked> <span>Tampilkan SN/IMEI &amp; Kelengkapan Unit</span></label>
 <label class="nota-toggle-item"><input type="checkbox" id="nc_sm_showPolaPin" checked> <span>Tampilkan Kotak Pola Kunci 9-Titik &amp; PIN</span></label>
 <label class="nota-toggle-item"><input type="checkbox" id="nc_sm_showLembarArsip" checked> <span>Cetak Sekaligus Lembar Arsip Konter (Kanan)</span></label>
+<label class="nota-toggle-item"><input type="checkbox" id="nc_sm_showCapArsip" checked> <span>Tampilkan Cap Stempel Juga di Lembar Arsip</span></label>
 </div>
 </div>
 </div>
@@ -4008,12 +4043,31 @@ Setiap jenis nota memiliki pengaturan tersendiri. Pilih jenis nota di bawah untu
 <input type="text" id="nc_sl_bannerBawahArsip" class="form-control" placeholder="ARSIP LUNAS KONTER — SIMPAN SEBAGAI BUKTI">
 </div>
 </div>
+<div class="row-2" style="margin-top:6px;">
+<div class="form-group" style="margin-bottom:4px;">
+<label>💮 Mode Cap Stempel &amp; TTD (Nota Lunas Servis)</label>
+<select id="nc_sl_modeCapStempel" class="form-control">
+<option value="CAP_DAN_TTD">⭐ Cap Stempel + Garis TTD (Rekomendasi Resmi)</option>
+<option value="CAP_NAMA_PETUGAS">💮 Cap Stempel + Nama Petugas Otomatis</option>
+<option value="CAP_SAJA">🔵 Hanya Cap Stempel Resmi (Tanpa Garis TTD)</option>
+<option value="TTD_SAJA">✍️ Hanya Garis TTD Manual (Tanpa Cap)</option>
+</select>
+</div>
+<div class="form-group" style="margin-bottom:4px; display:flex; align-items:center; gap:10px; background:#F0FDF4; border:1px dashed #86EFAC; border-radius:8px; padding:6px 10px;">
+<img src="/assets/aistudio/image_f543eed2.png" alt="Cap Zen Celluler" style="width:42px; height:42px; object-fit:contain; flex-shrink:0;">
+<div style="font-size:10px; color:#065F46; line-height:1.35;">
+<b style="color:#047857;">Cap Resmi ZEN CELLULER Aktif</b><br>
+Bukti pelunasan &amp; klaim garansi resmi berstempel konter.
+</div>
+</div>
+</div>
 <div style="margin-top:8px;">
 <label style="font-size:11px; font-weight:800; color:#0F172A;">☑️ Pilih Informasi yang Ditampilkan di Nota Lunas Servis:</label>
 <div class="nota-toggle-grid">
 <label class="nota-toggle-item"><input type="checkbox" id="nc_sl_showPotonganDp" checked> <span>Tampilkan Baris Info Potongan DP Sebelumnya</span></label>
 <label class="nota-toggle-item"><input type="checkbox" id="nc_sl_showPolaPin" checked> <span>Tampilkan Kotak Pola/PIN di Lembar Arsip</span></label>
 <label class="nota-toggle-item"><input type="checkbox" id="nc_sl_showLembarArsip" checked> <span>Cetak Sekaligus Lembar Arsip Lunas (Kanan)</span></label>
+<label class="nota-toggle-item"><input type="checkbox" id="nc_sl_showCapArsip" checked> <span>Tampilkan Cap Stempel Juga di Lembar Arsip</span></label>
 </div>
 </div>
 </div>
@@ -9954,7 +10008,9 @@ if (p && p.sumber === 'NOBU') { p.sumber = 'KAS SERVICE'; needsResyncMap.piutang
 }
 if (data.logAktivitas) {
 let cloudLog = Array.isArray(data.logAktivitas) ? data.logAktivitas : Object.values(data.logAktivitas);
-window.logAktivitasList = cloudLog.filter(l => l && l.id);
+window.logAktivitasList = cloudLog
+.filter(l => l && l.id)
+.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
 } else {
 window.logAktivitasList = [];
 }
@@ -9983,7 +10039,7 @@ if (pl && pl.id && !existingLogIds.has(String(pl.id))) {
 window.logAktivitasList.unshift(pl);
 }
 });
-if (window.logAktivitasList.length > 200) window.logAktivitasList.length = 200;
+if (window.logAktivitasList.length > 100) window.logAktivitasList.length = 100;
 window._pendingLogsBeforeInit = [];
 window._logDirty = true;
 }
@@ -10003,6 +10059,7 @@ try { if (window.updateUserAvatarUI) window.updateUserAvatarUI(); } catch (_) {}
 try { if (window.renderLoginUserOptions) window.renderLoginUserOptions(); } catch (_) {}
 try { window.renderAll(); } catch (e) { console.error('renderAll err:', e); }
 isFirebaseSyncing = false;
+if (!window._hasPerformedCloudMigrationResync) {
 const resyncPayload = {};
 const colToVarMap = {
 transaksi: window.transaksiJurnal,
@@ -10024,11 +10081,13 @@ if (needsResyncMap[col] && colToVarMap[col] !== undefined) {
 resyncPayload[col] = colToVarMap[col];
 }
 });
+window._hasPerformedCloudMigrationResync = true;
 if (Object.keys(resyncPayload).length > 0 && window.pendingFirebaseWrites === 0) {
 window.saveMultipleFirebaseNodes(resyncPayload, true);
 } else if (window._logDirty && window.pendingFirebaseWrites === 0) {
 window._logDirty = false;
 window.saveToFirebaseNode('logAktivitas', window.logAktivitasList, true);
+}
 }
 }
 window.kirimPaketAntreanStokKeCabang = function(packetObj, targetRootOpt) {
@@ -10274,62 +10333,7 @@ window.showToast("⛔ Akses ditolak: Pastikan Anonymous Auth sudah di-Enable di 
 };
 window._rtdbPermRetryCount = 0;
 window.ensureZencell2BackgroundCloudSeed = async function() {
-if (window._z2BgSeedChecked || window.ACTIVE_CABANG === '2') return;
-window._z2BgSeedChecked = true;
-try {
-const snapZ2 = await get(ref(db, 'zencell2Nodes'));
-if (!snapZ2 || !snapZ2.exists()) return;
-const existingZ2 = snapZ2.val() || {};
-const updatePayloadZ2 = {};
-let z2SaldoList = Array.isArray(existingZ2.saldoListCustom) && existingZ2.saldoListCustom.length > 0
-? existingZ2.saldoListCustom.map(s => String(s || '').trim().toUpperCase()).filter(Boolean)
-: window.STANDARD_SALDO_ORDER_Z2.slice();
-const origListStr = JSON.stringify(z2SaldoList);
-z2SaldoList = z2SaldoList.map(s => s === 'DANA ELSA' ? 'DANA PIPIT' : s);
-if (!z2SaldoList.includes('PIUTANG')) {
-const idxLaci = z2SaldoList.indexOf('LACI');
-if (idxLaci !== -1) z2SaldoList.splice(idxLaci + 1, 0, 'PIUTANG');
-else z2SaldoList.unshift('PIUTANG');
-}
-if (!z2SaldoList.includes('OPERASIONAL')) {
-const idxPiu = z2SaldoList.indexOf('PIUTANG');
-if (idxPiu !== -1) z2SaldoList.splice(idxPiu + 1, 0, 'OPERASIONAL');
-else z2SaldoList.push('OPERASIONAL');
-}
-z2SaldoList = z2SaldoList.filter(s => s !== 'KOMISI EDC');
-z2SaldoList.push('KOMISI EDC');
-if (JSON.stringify(z2SaldoList) !== origListStr) {
-updatePayloadZ2.saldoListCustom = z2SaldoList;
-}
-if (existingZ2.saldoAwal && existingZ2.saldoAwal['KOMISI EDC'] === undefined) {
-updatePayloadZ2['saldoAwal/KOMISI EDC'] = 0;
-}
-const existingVlookupZ2 = Object.assign({}, existingZ2.vlookup || {});
-if (!existingVlookupZ2['T_EDC'] && !existingVlookupZ2['T EDC']) {
-existingVlookupZ2['T_EDC'] = {
-origKey: 'T EDC',
-isManual: true,
-kat: 'EDC',
-akunMasuk: 'BRI AA',
-akunMasuk2: 'KOMISI EDC',
-akunKeluar: 'LACI',
-akunKeluar2: '',
-defJual: 1500,
-defModal: 0,
-isSplit: true,
-jualSplit1: 0,
-jualSplit2: 1500,
-modalSplit1: 0,
-modalSplit2: 0
-};
-updatePayloadZ2.vlookup = existingVlookupZ2;
-}
-if (Object.keys(updatePayloadZ2).length > 0) {
-await update(ref(db, 'zencell2Nodes'), updatePayloadZ2);
-}
-} catch (e) {
-window._z2BgSeedChecked = false;
-}
+return;
 };
 window.startRealtimeDatabaseListener = function(forceRestart = false) {
 if (forceRestart && window._rtdbListenerAttached) {
@@ -10349,7 +10353,7 @@ applyCloudSnapshotData(snap.val());
 }
 } catch (_) {}
 }
-}, 12000);
+}, 20000);
 window._rtdbUnsubscribe = onValue(zencellRef, (snapshot) => {
 if (window._cloudSyncWatchdogTimer) {
 clearTimeout(window._cloudSyncWatchdogTimer);
@@ -10360,7 +10364,6 @@ if (window._firebaseAuthState === 'PERMISSION_DENIED') {
 window._firebaseAuthState = auth.currentUser ? 'AUTHENTICATED' : 'CONSOLE_NOT_ENABLED';
 }
 window.updateFirebaseSecurityStatusUI();
-if (window.ensureZencell2BackgroundCloudSeed) window.ensureZencell2BackgroundCloudSeed();
 if (window.pendingFirebaseWrites > 0 || window.isSavingToFirebase) {
 window._deferredSnapshot = snapshot;
 return;
@@ -10681,7 +10684,7 @@ deskripsi: deskripsi
 };
 if (!window.logAktivitasList) window.logAktivitasList = [];
 window.logAktivitasList.unshift(newLogItem);
-if (window.logAktivitasList.length > 200) window.logAktivitasList.pop();
+if (window.logAktivitasList.length > 100) window.logAktivitasList.length = 100;
 if (!window.hasInitialCloudLoaded) {
 window._pendingLogsBeforeInit.push(newLogItem);
 return;
@@ -10689,11 +10692,11 @@ return;
 window._logDirty = true;
 if (window._logSaveTimer) clearTimeout(window._logSaveTimer);
 window._logSaveTimer = setTimeout(() => {
-if (window._logDirty && window.hasInitialCloudLoaded && !isFirebaseSyncing) {
+if (window._logDirty && window.hasInitialCloudLoaded && !isFirebaseSyncing && window.pendingFirebaseWrites === 0) {
 window._logDirty = false;
 window.saveToFirebaseNode('logAktivitas', window.logAktivitasList, true);
 }
-}, 150);
+}, 5000);
 };
 window.bukaModalLogAktivitas = function() {
 document.getElementById('logFilterDate').value = window.getTodayIso();
@@ -10765,6 +10768,14 @@ window._debounceRenderTimer = null;
 if (typeof window.renderAll === 'function') window.renderAll();
 }, delayMs);
 };
+const ASCENDING_CLOUD_ARRAY_NODES = new Set(['transaksi', 'logAktivitas']);
+function serializeNodeForFirebase(nodeName, val) {
+const cleaned = cleanForFirebase(val);
+if (ASCENDING_CLOUD_ARRAY_NODES.has(nodeName) && Array.isArray(cleaned)) {
+return cleaned.slice().sort((a, b) => String(a?.id || '').localeCompare(String(b?.id || '')));
+}
+return cleaned;
+}
 function onFirebaseWriteComplete() {
 window.pendingFirebaseWrites = Math.max(0, (window.pendingFirebaseWrites || 1) - 1);
 if (window.pendingFirebaseWrites === 0) {
@@ -10790,10 +10801,10 @@ window.isSavingToFirebase = true;
 try {
 const payload = {};
 Object.keys(nodesObj).forEach(k => {
-payload[k] = cleanForFirebase(nodesObj[k]);
+payload[k] = serializeNodeForFirebase(k, nodesObj[k]);
 });
 if (window._logDirty && !payload.logAktivitas && window.hasInitialCloudLoaded) {
-payload.logAktivitas = cleanForFirebase(window.logAktivitasList);
+payload.logAktivitas = serializeNodeForFirebase('logAktivitas', (window.logAktivitasList || []).slice(0, 100));
 window._logDirty = false;
 }
 update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), payload).then(() => {
@@ -10827,7 +10838,7 @@ cleanVlookup[sanitizeKey(key)] = Object.assign({ origKey: key, isManual: true },
 }
 try {
 const fullPayloadObj = {
-transaksi: window.transaksiJurnal,
+transaksi: serializeNodeForFirebase('transaksi', window.transaksiJurnal),
 stok: window.stokOpnameItems,
 piutang: window.piutangList,
 setoran: window.setoranOwnerList,
@@ -10837,7 +10848,7 @@ riwayatBelanjaStok: window.riwayatBelanjaStok,
 operasional: window.operasionalList,
 stokHadiahAtm: window.stokHadiahAtmList || [],
 riwayatTukarHadiah: window.riwayatTukarHadiahList || [],
-logAktivitas: window.logAktivitasList,
+logAktivitas: serializeNodeForFirebase('logAktivitas', (window.logAktivitasList || []).slice(0, 100)),
 riwayatCekLaci: window.riwayatCekLaciList || [],
 saldoAwal: window.masterSaldoAwal,
 saldoListCustom: window.saldoList,
@@ -12983,7 +12994,9 @@ bannerBawahArsip: 'ARSIP INTERNAL KONTER — TEMPEL / SIMPAN BERSAMA UNIT',
 showEstimasiDp: true,
 showKelengkapanSn: true,
 showPolaPin: true,
-showLembarArsip: true
+showLembarArsip: true,
+modeCapStempel: 'CAP_DAN_TTD',
+showCapArsip: true
 },
 servisLunas: {
 judulNota: 'BUKTI LUNAS & GARANSI',
@@ -12996,7 +13009,9 @@ bannerBawahKonsumen: 'TERIMA KASIH ATAS KEPERCAYAAN ANDA',
 bannerBawahArsip: 'ARSIP LUNAS KONTER — SIMPAN SEBAGAI BUKTI',
 showPotonganDp: true,
 showPolaPin: true,
-showLembarArsip: true
+showLembarArsip: true,
+modeCapStempel: 'CAP_DAN_TTD',
+showCapArsip: true
 },
 transfer: {
 judulStruk: 'STRUK BUKTI TRANSFER',
@@ -13074,6 +13089,20 @@ const clean = l.trim().replace(/^\d+[\.\)]\s*/, '');
 if (clean) lines.push(clean);
 });
 return lines.map((txt, idx) => `${idx + 1}. ${txt}`).join('<br>');
+};
+window.DEFAULT_CAP_STEMPEL_URL = '/assets/aistudio/image_f543eed2.png';
+window.buildNotaSignBoxHtml = function(labelTtd, modeCap, petugasName) {
+const mode = modeCap || 'CAP_DAN_TTD';
+const capUrl = (window.pengaturanToko && window.pengaturanToko.capStempelUrl) ? window.pengaturanToko.capStempelUrl : window.DEFAULT_CAP_STEMPEL_URL;
+const showCap = mode !== 'TTD_SAJA';
+const capImgHtml = showCap ? `<img src="${capUrl}" class="nota-cap-img" alt="Cap Stempel">` : '';
+let bottomLineHtml = '<b>( ....................... )</b>';
+if (mode === 'CAP_NAMA_PETUGAS') {
+bottomLineHtml = `<b>( ${petugasName || 'ADMIN'} )</b>`;
+} else if (mode === 'CAP_SAJA') {
+bottomLineHtml = '<b style="visibility:hidden;">( ....................... )</b>';
+}
+return `<div class="nota-sign-box">${labelTtd || 'TANDA TANGAN'}${capImgHtml}<div class="nota-sign-space"></div>${bottomLineHtml}</div>`;
 };
 window.cetakNotaTiketServis = function(t) {
 const p = window.pengaturanToko || {};
@@ -13173,11 +13202,7 @@ printArea.innerHTML = `
                                         Diterima: <b>${t.waktu || t.isoDate || '-'}</b><br>
                                         Karyawan: <b>${t.petugas || 'ADMIN'}</b>
                                     </div>
-                                    <div class="nota-sign-box">
-                                        ${nc.labelTtdKonsumen || 'TANDA TANGAN'}
-                                        <div class="nota-sign-space"></div>
-                                        <b>( ....................... )</b>
-                                    </div>
+                                    ${window.buildNotaSignBoxHtml(nc.labelTtdKonsumen || 'TANDA TANGAN', nc.modeCapStempel || 'CAP_DAN_TTD', t.petugas || 'ADMIN')}
                                 </div>
                                 <div class="nota-bottom-banner">${nc.bannerBawahKonsumen || 'TERIMA KASIH ATAS KEPERCAYAAN ANDA'}</div>
                             </div>
@@ -13274,11 +13299,7 @@ printArea.innerHTML = `
                                         Masuk: <b>${t.waktu || t.isoDate || '-'}</b><br>
                                         Karyawan: <b>${t.petugas || 'ADMIN'}</b>
                                     </div>
-                                    <div class="nota-sign-box">
-                                        ${nc.labelTtdArsip || 'TIM KONTER'}
-                                        <div class="nota-sign-space"></div>
-                                        <b>( ....................... )</b>
-                                    </div>
+                                    ${window.buildNotaSignBoxHtml(nc.labelTtdArsip || 'TIM KONTER', nc.showCapArsip !== false ? (nc.modeCapStempel || 'CAP_DAN_TTD') : 'TTD_SAJA', t.petugas || 'ADMIN')}
                                 </div>
                                 <div class="nota-bottom-banner">${nc.bannerBawahArsip || 'ARSIP INTERNAL KONTER — TEMPEL / SIMPAN BERSAMA UNIT'}</div>
                             </div>
@@ -13387,11 +13408,7 @@ return `
                                         Tanggal: <b>${waktuCetak}</b><br>
                                         Karyawan: <b>${petugasName}</b>
                                     </div>
-                                    <div class="nota-sign-box">
-                                        TANDA TANGAN
-                                        <div class="nota-sign-space"></div>
-                                        <b>( ....................... )</b>
-                                    </div>
+                                    ${window.buildNotaSignBoxHtml('TANDA TANGAN', nc.modeCapStempel || 'CAP_DAN_TTD', petugasName)}
                                 </div>
                                 <div class="nota-bottom-banner">${nc.bannerBawahKonsumen || 'TERIMA KASIH ATAS KEPERCAYAAN ANDA'}</div>
                             </div>
@@ -13484,11 +13501,7 @@ return `
                                         Tanggal: <b>${waktuCetak}</b><br>
                                         Karyawan: <b>${petugasName}</b>
                                     </div>
-                                    <div class="nota-sign-box">
-                                        TIM KONTER
-                                        <div class="nota-sign-space"></div>
-                                        <b>( ....................... )</b>
-                                    </div>
+                                    ${window.buildNotaSignBoxHtml('TIM KONTER', nc.showCapArsip !== false ? (nc.modeCapStempel || 'CAP_DAN_TTD') : 'TTD_SAJA', petugasName)}
                                 </div>
                                 <div class="nota-bottom-banner">${nc.bannerBawahArsip || 'ARSIP LUNAS KONTER — SIMPAN SEBAGAI BUKTI'}</div>
                             </div>
@@ -14607,8 +14620,11 @@ sessionStorage.removeItem('zencell_login_ts');
 sessionStorage.removeItem('zencell_last_active_ts');
 window.clearLoginPinInputSafe();
 window.checkSessionLogin();
+if (typeof window.stopRealtimeDatabaseListener === 'function') {
+window.stopRealtimeDatabaseListener();
+}
 if (window.showToast) {
-window.showToast('🔒 Sesi dikunci otomatis demi keamanan. Silakan masukkan PIN kembali.', 'warn');
+window.showToast('🔒 Sesi dikunci otomatis demi keamanan & penghematan kuota Cloud. Silakan masukkan PIN kembali.', 'warn');
 }
 }
 }, 30000);
@@ -25424,6 +25440,8 @@ setChk('nc_sm_showEstimasiDp', nc.servisMasuk.showEstimasiDp);
 setChk('nc_sm_showKelengkapanSn', nc.servisMasuk.showKelengkapanSn);
 setChk('nc_sm_showPolaPin', nc.servisMasuk.showPolaPin);
 setChk('nc_sm_showLembarArsip', nc.servisMasuk.showLembarArsip);
+setVal('nc_sm_modeCapStempel', nc.servisMasuk.modeCapStempel || 'CAP_DAN_TTD');
+setChk('nc_sm_showCapArsip', nc.servisMasuk.showCapArsip !== false);
 setVal('nc_sl_judulNota', nc.servisLunas.judulNota);
 setVal('nc_sl_badgeKonsumen', nc.servisLunas.badgeKonsumen);
 setVal('nc_sl_judulArsip', nc.servisLunas.judulArsip);
@@ -25435,6 +25453,8 @@ setVal('nc_sl_bannerBawahArsip', nc.servisLunas.bannerBawahArsip);
 setChk('nc_sl_showPotonganDp', nc.servisLunas.showPotonganDp);
 setChk('nc_sl_showPolaPin', nc.servisLunas.showPolaPin);
 setChk('nc_sl_showLembarArsip', nc.servisLunas.showLembarArsip);
+setVal('nc_sl_modeCapStempel', nc.servisLunas.modeCapStempel || 'CAP_DAN_TTD');
+setChk('nc_sl_showCapArsip', nc.servisLunas.showCapArsip !== false);
 setVal('nc_tf_judulStruk', nc.transfer.judulStruk);
 setVal('nc_tf_subJudul', nc.transfer.subJudul);
 setVal('nc_tf_prefixRef', nc.transfer.prefixRef);
@@ -26017,6 +26037,8 @@ window.showToast("💡 Membuka form Setoran Profit", "success");
 }
 };
 window.autoHealCorruptedSeedPiutangStok = function() {
+if (!window.hasInitialCloudLoaded || isFirebaseSyncing || window._autoHealSeedDoneOnce) return;
+window._autoHealSeedDoneOnce = true;
 let changedPiutang = false;
 let changedTrx = false;
 const nowTs = Date.now();
@@ -26087,7 +26109,7 @@ window.markLocalTrxEdited(t);
 healedSplitCount++;
 }
 });
-if ((changedPiutang || healedSplitCount > 0 || (changedTrx && window.transaksiJurnal.length !== beforeLen)) && !window._isSyncingFromFirebase) {
+if ((changedPiutang || healedSplitCount > 0 || (changedTrx && window.transaksiJurnal.length !== beforeLen)) && !isFirebaseSyncing) {
 const payload = {};
 if (changedPiutang) payload.piutang = window.piutangList;
 if (changedTrx || healedSplitCount > 0) payload.transaksi = window.transaksiJurnal;
@@ -28022,7 +28044,9 @@ bannerBawahArsip: getVal('nc_sm_bannerBawahArsip', def.servisMasuk.bannerBawahAr
 showEstimasiDp: getChk('nc_sm_showEstimasiDp', true),
 showKelengkapanSn: getChk('nc_sm_showKelengkapanSn', true),
 showPolaPin: getChk('nc_sm_showPolaPin', true),
-showLembarArsip: getChk('nc_sm_showLembarArsip', true)
+showLembarArsip: getChk('nc_sm_showLembarArsip', true),
+modeCapStempel: getVal('nc_sm_modeCapStempel', 'CAP_DAN_TTD'),
+showCapArsip: getChk('nc_sm_showCapArsip', true)
 },
 servisLunas: {
 judulNota: getVal('nc_sl_judulNota', def.servisLunas.judulNota),
@@ -28035,7 +28059,9 @@ bannerBawahKonsumen: getVal('nc_sl_bannerBawahKonsumen', def.servisLunas.bannerB
 bannerBawahArsip: getVal('nc_sl_bannerBawahArsip', def.servisLunas.bannerBawahArsip),
 showPotonganDp: getChk('nc_sl_showPotonganDp', true),
 showPolaPin: getChk('nc_sl_showPolaPin', true),
-showLembarArsip: getChk('nc_sl_showLembarArsip', true)
+showLembarArsip: getChk('nc_sl_showLembarArsip', true),
+modeCapStempel: getVal('nc_sl_modeCapStempel', 'CAP_DAN_TTD'),
+showCapArsip: getChk('nc_sl_showCapArsip', true)
 },
 transfer: {
 judulStruk: getVal('nc_tf_judulStruk', def.transfer.judulStruk),
@@ -32530,30 +32556,29 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             }
 
             try {
-                if (forceRefresh || !window._cachedGabunganSnapshots.z1 || !window._cachedGabunganSnapshots.z2) {
-                    const [snap1, snap2] = await Promise.all([
-                        get(ref(db, 'zencellNodes')).catch(() => null),
-                        get(ref(db, 'zencell2Nodes')).catch(() => null)
-                    ]);
-                    window._cachedGabunganSnapshots.z1 = (snap1 && snap1.exists()) ? snap1.val() : {};
-                    window._cachedGabunganSnapshots.z2 = (snap2 && snap2.exists()) ? snap2.val() : {};
-                }
-
-                // Pastikan cabang yang sedang aktif memakai memori lokal terbaru jika ada
                 const activeMemorySnap = {
                     transaksi: window.transaksiJurnal,
                     stok: window.stokOpnameItems,
                     operasional: window.operasionalList,
                     piutang: window.piutangList,
                     saldoAwal: window.masterSaldoAwal,
+                    saldoListCustom: window.saldoList,
                     setoran: window.setoranOwnerList,
                     riwayatBelanjaStok: window.riwayatBelanjaStok,
                     sparepart: window.sparepartList
                 };
                 if (window.ACTIVE_CABANG === '2') {
                     window._cachedGabunganSnapshots.z2 = Object.assign({}, window._cachedGabunganSnapshots.z2 || {}, activeMemorySnap);
+                    if (forceRefresh || !window._cachedGabunganSnapshots.z1) {
+                        const snap1 = await get(ref(db, 'zencellNodes')).catch(() => null);
+                        window._cachedGabunganSnapshots.z1 = (snap1 && snap1.exists()) ? snap1.val() : {};
+                    }
                 } else {
                     window._cachedGabunganSnapshots.z1 = Object.assign({}, window._cachedGabunganSnapshots.z1 || {}, activeMemorySnap);
+                    if (forceRefresh || !window._cachedGabunganSnapshots.z2) {
+                        const snap2 = await get(ref(db, 'zencell2Nodes')).catch(() => null);
+                        window._cachedGabunganSnapshots.z2 = (snap2 && snap2.exists()) ? snap2.val() : {};
+                    }
                 }
 
                 if (lblSync) {
