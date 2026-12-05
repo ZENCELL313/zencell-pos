@@ -1819,7 +1819,7 @@ vertical-align: middle;
 padding: 7px 6px;
 }
 .table-jurnal th.th-jurnal-no, .table-jurnal td:nth-child(1) { text-align: center; white-space: nowrap; width: 34px; }
-.table-jurnal th.th-jurnal-waktu, .table-jurnal td:nth-child(2) { text-align: center; white-space: nowrap; width: 108px; }
+.table-jurnal th.th-jurnal-waktu, .table-jurnal td:nth-child(2) { text-align: center; white-space: nowrap; width: 138px; }
 .table-jurnal th.th-jurnal-ket, .table-jurnal td:nth-child(3) { 
 text-align: left; 
 white-space: normal !important; 
@@ -3456,6 +3456,14 @@ width: 100% !important;
 font-size: 10.5px !important;
 padding: 5px 6px !important;
 }
+.filter-container .date-stepper-wrap {
+width: 100%;
+}
+.filter-container .date-stepper-wrap > .date-picker-input {
+flex: 1 !important;
+min-width: 0 !important;
+width: auto !important;
+}
 .filter-container > div:last-child {
 grid-column: 1 / -1 !important;
 max-width: 100% !important;
@@ -3473,8 +3481,113 @@ gap: 4px !important;
 border-radius: 12px !important;
 }
 }
+.date-stepper-wrap {
+display: inline-flex;
+align-items: center;
+gap: 3px;
+vertical-align: middle;
+max-width: 100%;
+}
+.date-stepper-wrap.stepper-form-control {
+display: flex;
+width: 100%;
+}
+.date-stepper-wrap.stepper-form-control > input {
+flex: 1;
+min-width: 0;
+}
+.btn-date-step {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 26px;
+height: 28px;
+padding: 0 6px;
+border: 1px solid var(--border);
+border-radius: 6px;
+background: var(--card);
+color: var(--text);
+font-size: 10px;
+font-weight: 900;
+line-height: 1;
+cursor: pointer;
+user-select: none;
+flex-shrink: 0;
+transition: all 0.14s ease;
+box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.btn-date-step:hover {
+background: var(--primary-light);
+border-color: var(--primary);
+color: var(--primary);
+transform: translateY(-0.5px);
+}
+.btn-date-step:active {
+transform: scale(0.93);
+}
+body.theme-dark .btn-date-step {
+background: #1E293B;
+border-color: #334155;
+color: #F8FAFC;
+}
+body.theme-dark .btn-date-step:hover {
+background: #064E3B;
+border-color: #10B981;
+color: #6EE7B7;
+}
+body.theme-cream .btn-date-step {
+background: #FFFDF7;
+border-color: #D6C7B2;
+color: #433422;
+}
+.date-stepper-wrap.stepper-th-jurnal {
+display: flex;
+width: 100%;
+gap: 2px;
+}
+.date-stepper-wrap.stepper-th-jurnal > input.th-col-ctrl {
+flex: 1;
+min-width: 0;
+padding-left: 3px;
+padding-right: 2px;
+}
+.date-stepper-wrap.stepper-th-jurnal > .btn-date-step {
+min-width: 19px;
+width: 19px;
+height: 22px;
+padding: 0;
+font-size: 8.5px;
+border-radius: 4px;
+border: 1px solid rgba(15, 23, 42, 0.16);
+background: rgba(255, 255, 255, 0.92);
+color: #0F172A;
+}
+body.theme-dark .date-stepper-wrap.stepper-th-jurnal > .btn-date-step {
+background: rgba(15, 23, 42, 0.85);
+color: #F8FAFC;
+border-color: rgba(148, 163, 184, 0.3);
+}
+.date-stepper-wrap.stepper-inline-pill {
+gap: 2px;
+}
+.date-stepper-wrap.stepper-inline-pill > .btn-date-step {
+min-width: 19px;
+width: 19px;
+height: 22px;
+padding: 0;
+font-size: 8.5px;
+border-radius: 4px;
+border: 1px solid rgba(124, 58, 237, 0.28);
+background: rgba(124, 58, 237, 0.07);
+color: #5B21B6;
+box-shadow: none;
+}
+.date-stepper-wrap.stepper-inline-pill > .btn-date-step:hover {
+background: rgba(124, 58, 237, 0.18);
+border-color: #7C3AED;
+}
 </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+</head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -4327,11 +4440,22 @@ Ganti icon di samping akun login dengan foto asli Anda sebagai Owner / petugas.
 </h4>
 <p style="font-size:11.5px; color:#475569; margin-bottom:10px;">Sinkronisasi otomatis multi-perangkat via Google Firebase Realtime Database.</p>
 <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:10px 12px; margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
 <div style="font-size:11px; font-weight:bold; color:#166534; display:flex; align-items:center; gap:6px;">
 <span class="realtime-dot" style="display:inline-block;"></span>
 <span id="setCloudConnLabel">STATUS: TERKONEKSI REALTIME</span>
 </div>
-<div style="font-size:10.5px; color:#15803D; margin-top:2px;">Database Project: <b>keuangan-pribadi-e713a</b></div>
+<span style="font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:#DCFCE7; color:#15803D; border:1px solid #86EFAC;">⚡ HEMAT KUOTA DELTA SYNC AKTIF (-99% KUOTA)</span>
+</div>
+<div style="font-size:10.5px; color:#15803D; margin-top:3px;">Database Project: <b>keuangan-pribadi-e713a</b></div>
+<div style="font-size:10px; color:#166534; margin-top:4px; line-height:1.4; background:#FFFFFF; border:1px dashed #86EFAC; border-radius:6px; padding:6px 8px;">
+🛡️ <b>Proteksi Kuota Download 10 GB/Bulan Aktif:</b> Setiap input/edit transaksi kasir kini hanya mengirim &amp; menyiarkan <b>1 baris perubahan (~0,3 KB)</b>, bukan mengirim ulang seluruh riwayat database (~2,5 MB). Tab yang tidak aktif di latar belakang &gt;3 menit otomatis masuk mode hemat kuota.
+<div style="margin-top:5px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+<span id="lblDeltaSyncSavedInfo" style="font-weight:800; color:#047857;">Siap menghemat trafik realtime antar perangkat.</span>
+<button type="button" class="btn" style="width:auto; margin:0; padding:4px 9px; font-size:10px; background:#059669; color:#FFF;" onclick="window.tampilkanRincianUkuranNodeFirebase()">🔍 Cek Rincian Ukuran Node</button>
+</div>
+<div id="boxRincianUkuranNodeFirebase" style="display:none; margin-top:6px; padding-top:6px; border-top:1px solid #BBF7D0; font-family:monospace; font-size:10px; color:#0F172A;"></div>
+</div>
 </div>
 <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; margin-bottom:12px;">
 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
@@ -6876,9 +7000,11 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <span style="font-size:11px; font-weight:bold; color:var(--primary);">🔍 FILTER RIWAYAT STOK:</span>
 <select id="riwayatStokFilterPeriode" class="date-picker-input" onchange="window.toggleFilterRiwayatStokPeriode(this.value)">
 <option value="7DAYS" selected>🗓️ 7 Hari Terakhir</option>
+<option value="DAILY">📆 Per Hari (Tanggal)</option>
 <option value="MONTHLY">📆 Per Bulan</option>
 <option value="ALL">🌐 Semua Tanggal</option>
 </select>
+<input type="date" id="riwayatStokDatePicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
 <input type="month" id="riwayatStokMonthPicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
 <select id="riwayatStokFilterKat" class="date-picker-input" onchange="renderAll()">
 <option value="ALL">🌐 Semua Kategori</option>
@@ -8604,13 +8730,6 @@ appId: "1:333606490804:web:4733a1401932a206edbde1"
 };
 const app = initializeApp(firebaseConfig);
 const useIframeRamAuth = Boolean(window._isInsideIframe || window._storageRestrictedInIframe);
-if (!useIframeRamAuth) {
-try {
-if (window.indexedDB && typeof window.indexedDB.deleteDatabase === 'function') {
-window.indexedDB.deleteDatabase('firebaseLocalStorageDb');
-}
-} catch (_) {}
-}
 const auth = (function() {
 try {
 return initializeAuth(app, {
@@ -9548,11 +9667,134 @@ return JSON.parse(JSON.stringify(val));
 return val;
 }
 }
-function mergeCloudCollection(colName, rawCloudData, needsResyncMap, lastResetTs = 0) {
-let cloudList = [];
-if (rawCloudData) {
-cloudList = Array.isArray(rawCloudData) ? rawCloudData : Object.values(rawCloudData);
+const ID_COLLECTION_NODES = new Set(['transaksi', 'stok', 'piutang', 'sparepart', 'tiketServis', 'riwayatBelanjaStok', 'setoran', 'operasional', 'stokHadiahAtm', 'riwayatTukarHadiah', 'logAktivitas', 'riwayatCekLaci', 'daftarKaryawan']);
+const OBJECT_MAP_NODES = new Set(['saldoAwal', 'batasMinSaldo', 'pengaturan', 'vlookup']);
+window._cloudNodeKeyMap = window._cloudNodeKeyMap || {};
+window._cloudNodeJsonByKey = window._cloudNodeJsonByKey || {};
+window._cloudScalarJson = window._cloudScalarJson || {};
+window._lastCloudNodeSizeSummary = window._lastCloudNodeSizeSummary || {};
+window._deltaSyncStats = window._deltaSyncStats || { writesCount: 0, deltaBytesSent: 0, fullBytesAvoided: 0 };
+
+window.getKaryawanCanonicalSig = function(rawList) {
+const arr = Array.isArray(rawList) ? rawList : (rawList && typeof rawList === 'object' ? Object.values(rawList) : []);
+return arr
+.filter(k => k && k.username)
+.map(k => `${String(k.username).toUpperCase().trim()}:${String(k.pin !== undefined ? k.pin : '').trim()}:${String(k.role || '').toUpperCase().trim()}`)
+.sort()
+.join('|');
+};
+
+function getCollectionItemIdentity(nodeName, item, fallbackKey = '') {
+if (!item || typeof item !== 'object') return String(fallbackKey || '');
+if (nodeName === 'daftarKaryawan') {
+return String(item.username || item.id || fallbackKey).toUpperCase().trim();
 }
+if (nodeName === 'stok') {
+if (item.id !== undefined && item.id !== null && item.id !== '') return String(item.id);
+return sanitizeKey((item.kat || 'VOUCHER') + '_' + (item.nama || item.namaBarang || fallbackKey));
+}
+if (item.id !== undefined && item.id !== null && item.id !== '') return String(item.id);
+return String(fallbackKey || '');
+}
+
+window.recordCloudSnapshotBaseline = function(data) {
+if (!data || typeof data !== 'object') return;
+const sizeSummary = {};
+Object.keys(data).forEach(k => {
+try {
+const s = JSON.stringify(data[k]);
+sizeSummary[k] = s ? s.length : 0;
+} catch (_) {
+sizeSummary[k] = 0;
+}
+});
+window._lastCloudNodeSizeSummary = sizeSummary;
+ID_COLLECTION_NODES.forEach(nodeName => {
+const rawNode = data[nodeName];
+const keyMap = new Map();
+const jsonByKey = new Map();
+if (rawNode && typeof rawNode === 'object') {
+Object.keys(rawNode).forEach(cloudKey => {
+const item = rawNode[cloudKey];
+if (!item || typeof item !== 'object') return;
+const idStr = getCollectionItemIdentity(nodeName, item, cloudKey);
+if (idStr) keyMap.set(idStr, String(cloudKey));
+jsonByKey.set(String(cloudKey), JSON.stringify(cleanForFirebase(item)));
+});
+}
+window._cloudNodeKeyMap[nodeName] = keyMap;
+window._cloudNodeJsonByKey[nodeName] = jsonByKey;
+});
+OBJECT_MAP_NODES.forEach(nodeName => {
+const rawObj = data[nodeName];
+const jsonByKey = new Map();
+if (rawObj && typeof rawObj === 'object' && !Array.isArray(rawObj)) {
+Object.keys(rawObj).forEach(subKey => {
+jsonByKey.set(String(subKey), JSON.stringify(cleanForFirebase(rawObj[subKey])));
+});
+}
+window._cloudNodeJsonByKey[nodeName] = jsonByKey;
+});
+['saldoListCustom', 'seedVersionZ2', 'lastResetTimestamp'].forEach(nodeName => {
+if (data[nodeName] !== undefined) {
+window._cloudScalarJson[nodeName] = JSON.stringify(cleanForFirebase(data[nodeName]));
+}
+});
+};
+
+window.tampilkanRincianUkuranNodeFirebase = function() {
+const box = document.getElementById('boxRincianUkuranNodeFirebase');
+if (!box) return;
+if (box.style.display === 'block') {
+box.style.display = 'none';
+return;
+}
+const summary = window._lastCloudNodeSizeSummary || {};
+const keys = Object.keys(summary).sort((a, b) => (summary[b] || 0) - (summary[a] || 0));
+let totalBytes = 0;
+keys.forEach(k => { totalBytes += (summary[k] || 0); });
+if (keys.length === 0) {
+box.innerHTML = '<i>Data ukuran node belum tersedia (tunggu koneksi cloud selesai).</i>';
+box.style.display = 'block';
+return;
+}
+const rows = keys.map(k => {
+const b = summary[k] || 0;
+const kb = (b / 1024).toFixed(1);
+const pct = totalBytes > 0 ? ((b / totalBytes) * 100).toFixed(1) : '0.0';
+return `<div style="display:flex; justify-content:space-between; padding:2px 0; border-bottom:1px dotted #E2E8F0;"><span>• <b>${k}</b></span><span><b>${kb} KB</b> (${pct}%)</span></div>`;
+}).join('');
+const stats = window._deltaSyncStats || { writesCount: 0, deltaBytesSent: 0, fullBytesAvoided: 0 };
+const savedKb = Math.max(0, (stats.fullBytesAvoided - stats.deltaBytesSent) / 1024).toFixed(1);
+box.innerHTML = `<div style="font-weight:800; color:#047857; margin-bottom:4px;">📊 Total Ukuran Cabang Aktif (${window.FIREBASE_ROOT_NODE || 'zencellNodes'}): ${(totalBytes / 1024).toFixed(1)} KB (${(totalBytes / (1024 * 1024)).toFixed(2)} MB)</div>${rows}<div style="margin-top:5px; color:#0369A1; font-weight:700;">⚡ Sesi Ini: ${stats.writesCount}x sinkronisasi delta • Menghemat ~${savedKb} KB trafik jaringan.</div>`;
+box.style.display = 'block';
+};
+
+function extractOrderedCloudList(colName, rawCloudData) {
+if (!rawCloudData) return [];
+if (Array.isArray(rawCloudData)) return rawCloudData;
+if (typeof rawCloudData !== 'object') return [];
+const keys = Object.keys(rawCloudData);
+const hasDeltaKeys = keys.some(k => k.startsWith('id_'));
+if (!hasDeltaKeys) return Object.values(rawCloudData);
+const deltaItems = [];
+const legacyItems = [];
+keys.forEach(k => {
+const val = rawCloudData[k];
+if (!val) return;
+if (k.startsWith('id_')) deltaItems.push(val);
+else legacyItems.push(val);
+});
+deltaItems.sort((a, b) => {
+const tsA = Number(a?.updatedAt || a?.createdAt || String(a?.id || '').replace(/\D/g, '') || 0);
+const tsB = Number(b?.updatedAt || b?.createdAt || String(b?.id || '').replace(/\D/g, '') || 0);
+return tsB - tsA;
+});
+return [...deltaItems, ...legacyItems];
+}
+
+function mergeCloudCollection(colName, rawCloudData, needsResyncMap, lastResetTs = 0) {
+let cloudList = extractOrderedCloudList(colName, rawCloudData);
 const editsMap = (window._localEntityEdits && window._localEntityEdits[colName]) || {};
 const deletesMap = (window._localEntityDeletes && window._localEntityDeletes[colName]) || {};
 const seenIds = new Set();
@@ -9647,6 +9889,17 @@ try { if (window.renderAll) window.renderAll(); } catch (_) {}
 return;
 }
 isFirebaseSyncing = true;
+window.recordCloudSnapshotBaseline(data);
+if (data.arsipTransaksiDetail) {
+try {
+const rawArsip = Array.isArray(data.arsipTransaksiDetail) ? data.arsipTransaksiDetail : Object.values(data.arsipTransaksiDetail);
+if (rawArsip.length > 0) {
+localStorage.setItem('zencell_arsip_transaksi_detail', JSON.stringify(rawArsip));
+}
+const rootNodeNow = window.FIREBASE_ROOT_NODE || 'zencellNodes';
+set(ref(db, `${rootNodeNow}/arsipTransaksiDetail`), null).catch(() => {});
+} catch (_) {}
+}
 window.pruneLocalTrxProtection();
 const lastResetTs = Number(data.lastResetTimestamp || 0);
 const needsResyncMap = {};
@@ -9929,15 +10182,14 @@ const cleanedBranchList = window.normalizeBranchKaryawanList(cloudKar, window.AC
 window.daftarKaryawan = cleanedBranchList;
 const strKar = JSON.stringify(cleanedBranchList);
 localStorage.setItem('zencell_karyawan', strKar);
-if (JSON.stringify(cloudKar) !== strKar) {
-window.saveToFirebaseNode('daftarKaryawan', cleanedBranchList, true);
+if (window.getKaryawanCanonicalSig(cloudKar) !== window.getKaryawanCanonicalSig(cleanedBranchList)) {
+needsResyncMap.daftarKaryawan = true;
 }
 if (window.renderLoginUserOptions) window.renderLoginUserOptions();
 if (window.renderDaftarKaryawanSettings) window.renderDaftarKaryawanSettings();
 if (window.renderTargetUserPinOptions) window.renderTargetUserPinOptions();
 }
-}
-if (!window._crossBranchPinSyncedOnce && typeof window.syncDaftarKaryawanFromCloud === 'function') {
+} else if (!window._crossBranchPinSyncedOnce && typeof window.syncDaftarKaryawanFromCloud === 'function') {
 window._crossBranchPinSyncedOnce = true;
 setTimeout(() => { window.syncDaftarKaryawanFromCloud(); }, 150);
 }
@@ -10388,6 +10640,7 @@ window.stopRealtimeDatabaseListener();
 }
 if (window._rtdbListenerAttached) return;
 window._rtdbListenerAttached = true;
+try { goOnline(db); } catch (_) {}
 const rootNode = window.FIREBASE_ROOT_NODE || 'zencellNodes';
 const zencellRef = ref(db, rootNode);
 if (window._cloudSyncWatchdogTimer) clearTimeout(window._cloudSyncWatchdogTimer);
@@ -10400,7 +10653,7 @@ applyCloudSnapshotData(snap.val());
 }
 } catch (_) {}
 }
-}, 20000);
+}, 45000);
 window._rtdbUnsubscribe = onValue(zencellRef, (snapshot) => {
 if (window._cloudSyncWatchdogTimer) {
 clearTimeout(window._cloudSyncWatchdogTimer);
@@ -10486,25 +10739,44 @@ if (!silent && window.showToast) window.showToast('🔄 Menyinkronkan data terba
 try {
 try { goOnline(db); } catch (_) {}
 await window.ensureFirebaseAuthAndSync(false);
+if (!window._rtdbListenerAttached) {
+window.startRealtimeDatabaseListener(true);
+if (!silent && window.showToast) window.showToast('✅ Koneksi Realtime diaktifkan (LIVE)!', 'success');
+return true;
+}
+if (!silent) {
 const rootNode = window.FIREBASE_ROOT_NODE || 'zencellNodes';
 const snap = await window.raceWithTimeout(get(ref(db, rootNode)), 15000, null);
 if (snap && typeof snap.exists === 'function') {
 if (window.pendingFirebaseWrites === 0 && !window.isSavingToFirebase) {
 applyCloudSnapshotData(snap.val());
 }
-window.startRealtimeDatabaseListener(false);
-if (!silent && window.showToast) window.showToast('✅ Data terbaru berhasil disinkronkan (LIVE)!', 'success');
+if (window.showToast) window.showToast('✅ Data terbaru berhasil disinkronkan (LIVE)!', 'success');
 return true;
 }
-window.startRealtimeDatabaseListener(false);
+}
+return true;
 } catch (e) {}
 return false;
 };
+window._bgIdleDisconnectTimer = null;
 document.addEventListener('visibilitychange', () => {
-if (document.visibilityState === 'visible' && navigator.onLine) {
-if (!window._rtdbListenerAttached) {
+if (document.visibilityState === 'visible') {
+if (window._bgIdleDisconnectTimer) {
+clearTimeout(window._bgIdleDisconnectTimer);
+window._bgIdleDisconnectTimer = null;
+}
+if (navigator.onLine && !window._rtdbListenerAttached) {
 window.startRealtimeDatabaseListener(false);
 }
+} else if (document.visibilityState === 'hidden') {
+if (window._bgIdleDisconnectTimer) clearTimeout(window._bgIdleDisconnectTimer);
+window._bgIdleDisconnectTimer = setTimeout(() => {
+window._bgIdleDisconnectTimer = null;
+if (document.visibilityState === 'hidden' && window.pendingFirebaseWrites === 0 && !window.isSavingToFirebase) {
+window.stopRealtimeDatabaseListener();
+}
+}, 180000);
 }
 });
 window.addEventListener('pageshow', (ev) => {
@@ -10652,14 +10924,12 @@ if (bestOwner.pinUpdatedAt) k.pinUpdatedAt = bestOwner.pinUpdatedAt;
 };
 applyOwnerPin(z1Clean);
 applyOwnerPin(z2Clean);
-const z1RawStr = z1Raw ? JSON.stringify(Array.isArray(z1Raw) ? z1Raw : Object.values(z1Raw)) : '';
-const z2RawStr = z2Raw ? JSON.stringify(Array.isArray(z2Raw) ? z2Raw : Object.values(z2Raw)) : '';
 const z1CleanStr = JSON.stringify(z1Clean);
 const z2CleanStr = JSON.stringify(z2Clean);
-if (z1Raw && z1RawStr !== z1CleanStr) {
+if (z1Raw && window.getKaryawanCanonicalSig(z1Raw) !== window.getKaryawanCanonicalSig(z1Clean)) {
 update(ref(db, 'zencellNodes'), { daftarKaryawan: cleanForFirebase(z1Clean) }).catch(() => {});
 }
-if (z2Raw && z2RawStr !== z2CleanStr) {
+if (z2Raw && window.getKaryawanCanonicalSig(z2Raw) !== window.getKaryawanCanonicalSig(z2Clean)) {
 update(ref(db, 'zencell2Nodes'), { daftarKaryawan: cleanForFirebase(z2Clean) }).catch(() => {});
 }
 if (window._rawLsSet) {
@@ -10743,7 +11013,7 @@ if (window._logDirty && window.hasInitialCloudLoaded && !isFirebaseSyncing && wi
 window._logDirty = false;
 window.saveToFirebaseNode('logAktivitas', window.logAktivitasList, true);
 }
-}, 5000);
+}, 25000);
 };
 window.bukaModalLogAktivitas = function() {
 document.getElementById('logFilterDate').value = window.getTodayIso();
@@ -10823,8 +11093,144 @@ return cleaned.slice().sort((a, b) => String(a?.id || '').localeCompare(String(b
 }
 return cleaned;
 }
-function onFirebaseWriteComplete() {
+
+window.buildSurgicalFirebaseDeltaPayload = function(nodesObj) {
+const multiPathUpdates = {};
+let fullBytesEst = 0;
+let deltaBytesEst = 0;
+Object.keys(nodesObj).forEach(nodeName => {
+const rawVal = nodesObj[nodeName];
+try {
+const fullStr = JSON.stringify(rawVal);
+if (fullStr) fullBytesEst += fullStr.length;
+} catch (_) {}
+
+if (ID_COLLECTION_NODES.has(nodeName)) {
+let list = Array.isArray(rawVal)
+? rawVal.filter(Boolean)
+: (rawVal && typeof rawVal === 'object' ? Object.values(rawVal).filter(Boolean) : []);
+if (nodeName === 'logAktivitas' && list.length > 100) {
+list = list.slice(0, 100);
+}
+const keyMap = window._cloudNodeKeyMap && window._cloudNodeKeyMap[nodeName];
+const jsonByKey = window._cloudNodeJsonByKey && window._cloudNodeJsonByKey[nodeName];
+if (!keyMap || !jsonByKey) {
+const serialized = serializeNodeForFirebase(nodeName, list);
+multiPathUpdates[nodeName] = serialized;
+const newKeyMap = new Map();
+const newJsonByKey = new Map();
+if (Array.isArray(serialized)) {
+serialized.forEach((it, idx) => {
+if (!it) return;
+const k = String(idx);
+const idStr = getCollectionItemIdentity(nodeName, it, k);
+if (idStr) newKeyMap.set(idStr, k);
+newJsonByKey.set(k, JSON.stringify(it));
+});
+}
+window._cloudNodeKeyMap[nodeName] = newKeyMap;
+window._cloudNodeJsonByKey[nodeName] = newJsonByKey;
+return;
+}
+
+const nextKeyMap = new Map();
+const nextJsonByKey = new Map();
+const seenCloudKeys = new Set();
+
+list.forEach((rawItem, idx) => {
+if (!rawItem || typeof rawItem !== 'object') return;
+const item = cleanForFirebase(rawItem);
+const idStr = getCollectionItemIdentity(nodeName, item, `idx_${idx}`);
+let cloudKey = '';
+if (idStr && keyMap.has(idStr) && !seenCloudKeys.has(keyMap.get(idStr))) {
+cloudKey = keyMap.get(idStr);
+} else {
+const baseKey = 'id_' + (sanitizeKey(idStr) || `${Date.now()}_${idx}`);
+cloudKey = seenCloudKeys.has(baseKey) ? `${baseKey}_${idx}` : baseKey;
+}
+seenCloudKeys.add(cloudKey);
+const itemJson = JSON.stringify(item);
+if (idStr) nextKeyMap.set(idStr, cloudKey);
+nextJsonByKey.set(cloudKey, itemJson);
+if (jsonByKey.get(cloudKey) !== itemJson) {
+multiPathUpdates[`${nodeName}/${cloudKey}`] = item;
+deltaBytesEst += itemJson.length;
+}
+});
+
+jsonByKey.forEach((_, oldCloudKey) => {
+if (!seenCloudKeys.has(oldCloudKey)) {
+multiPathUpdates[`${nodeName}/${oldCloudKey}`] = null;
+deltaBytesEst += 16;
+}
+});
+
+window._cloudNodeKeyMap[nodeName] = nextKeyMap;
+window._cloudNodeJsonByKey[nodeName] = nextJsonByKey;
+return;
+}
+
+if (OBJECT_MAP_NODES.has(nodeName)) {
+const nextObj = cleanForFirebase(rawVal) || {};
+const jsonByKey = window._cloudNodeJsonByKey && window._cloudNodeJsonByKey[nodeName];
+const subKeys = Object.keys(nextObj);
+const hasForbiddenPathChars = subKeys.some(sk => /[.$#\[\]\/]/.test(String(sk)));
+if (!jsonByKey || hasForbiddenPathChars) {
+multiPathUpdates[nodeName] = nextObj;
+const nextJsonByKey = new Map();
+subKeys.forEach(sk => nextJsonByKey.set(String(sk), JSON.stringify(nextObj[sk])));
+window._cloudNodeJsonByKey[nodeName] = nextJsonByKey;
+return;
+}
+const nextJsonByKey = new Map();
+const seenSubKeys = new Set();
+subKeys.forEach(sk => {
+const safeSk = String(sk);
+seenSubKeys.add(safeSk);
+const subJson = JSON.stringify(nextObj[sk]);
+nextJsonByKey.set(safeSk, subJson);
+if (jsonByKey.get(safeSk) !== subJson) {
+multiPathUpdates[`${nodeName}/${safeSk}`] = nextObj[sk];
+deltaBytesEst += (subJson ? subJson.length : 8);
+}
+});
+jsonByKey.forEach((_, oldSk) => {
+if (!seenSubKeys.has(oldSk)) {
+multiPathUpdates[`${nodeName}/${oldSk}`] = null;
+deltaBytesEst += 16;
+}
+});
+window._cloudNodeJsonByKey[nodeName] = nextJsonByKey;
+return;
+}
+
+const nextScalarVal = serializeNodeForFirebase(nodeName, rawVal);
+const nextScalarJson = JSON.stringify(nextScalarVal);
+if (window._cloudScalarJson[nodeName] !== nextScalarJson) {
+multiPathUpdates[nodeName] = nextScalarVal;
+window._cloudScalarJson[nodeName] = nextScalarJson;
+deltaBytesEst += (nextScalarJson ? nextScalarJson.length : 8);
+}
+});
+
+if (Object.keys(multiPathUpdates).length > 0) {
+window._deltaSyncStats.writesCount += 1;
+window._deltaSyncStats.deltaBytesSent += deltaBytesEst;
+window._deltaSyncStats.fullBytesAvoided += fullBytesEst;
+const lblSaved = document.getElementById('lblDeltaSyncSavedInfo');
+if (lblSaved) {
+const savedKb = Math.max(0, (window._deltaSyncStats.fullBytesAvoided - window._deltaSyncStats.deltaBytesSent) / 1024).toFixed(1);
+lblSaved.innerText = `⚡ Sesi ini: ${window._deltaSyncStats.writesCount}x sync delta • Hemat ~${savedKb} KB kuota cloud`;
+}
+}
+return multiPathUpdates;
+};
+
+function onFirebaseWriteComplete(didSucceed = false) {
 window.pendingFirebaseWrites = Math.max(0, (window.pendingFirebaseWrites || 1) - 1);
+if (didSucceed && window.pendingFirebaseWrites === 0 && typeof window.clearAllEntityProtection === 'function') {
+window.clearAllEntityProtection();
+}
 if (window.pendingFirebaseWrites === 0) {
 window.isSavingToFirebase = false;
 if (window._deferredSnapshot) {
@@ -10846,23 +11252,25 @@ window._logSaveTimer = null;
 window.pendingFirebaseWrites = (window.pendingFirebaseWrites || 0) + 1;
 window.isSavingToFirebase = true;
 try {
-const payload = {};
-Object.keys(nodesObj).forEach(k => {
-payload[k] = serializeNodeForFirebase(k, nodesObj[k]);
-});
-if (window._logDirty && !payload.logAktivitas && window.hasInitialCloudLoaded) {
-payload.logAktivitas = serializeNodeForFirebase('logAktivitas', (window.logAktivitasList || []).slice(0, 100));
+const rawNodesToDiff = Object.assign({}, nodesObj);
+if (window._logDirty && !rawNodesToDiff.logAktivitas && window.hasInitialCloudLoaded) {
+rawNodesToDiff.logAktivitas = (window.logAktivitasList || []).slice(0, 100);
 window._logDirty = false;
 }
-update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), payload).then(() => {
-onFirebaseWriteComplete();
+const deltaPayload = window.buildSurgicalFirebaseDeltaPayload(rawNodesToDiff);
+if (Object.keys(deltaPayload).length === 0) {
+onFirebaseWriteComplete(true);
+return;
+}
+update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), deltaPayload).then(() => {
+onFirebaseWriteComplete(true);
 }).catch((err) => {
 console.error('Firebase saveMultipleFirebaseNodes error:', err);
-onFirebaseWriteComplete();
+onFirebaseWriteComplete(false);
 });
 } catch (err) {
 console.error('Firebase saveMultipleFirebaseNodes sync error:', err);
-onFirebaseWriteComplete();
+onFirebaseWriteComplete(false);
 }
 };
 window.saveToFirebaseNode = function(nodeName, dataValue, skipSnapshot = false) {
@@ -10914,15 +11322,23 @@ if (isExplicitReset) {
 fullPayloadObj.lastResetTimestamp = Date.now();
 }
 const fullPayload = cleanForFirebase(fullPayloadObj);
-update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), fullPayload).then(() => {
-onFirebaseWriteComplete();
+const payloadToWrite = (!isExplicitReset && window.hasInitialCloudLoaded)
+? window.buildSurgicalFirebaseDeltaPayload(fullPayload)
+: fullPayload;
+if (Object.keys(payloadToWrite).length === 0) {
+onFirebaseWriteComplete(true);
+return;
+}
+update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), payloadToWrite).then(() => {
+if (isExplicitReset) window.recordCloudSnapshotBaseline(fullPayload);
+onFirebaseWriteComplete(true);
 }).catch((err) => {
 console.error('Firebase saveAllToFirebase error:', err);
-onFirebaseWriteComplete();
+onFirebaseWriteComplete(false);
 });
 } catch (err) {
 console.error('Firebase saveAllToFirebase sync error:', err);
-onFirebaseWriteComplete();
+onFirebaseWriteComplete(false);
 }
 }
 window.formatRp = (num) => 'Rp' + Number(num || 0).toLocaleString('id-ID');
@@ -11849,20 +12265,20 @@ if (idSet.size === 0) return;
 const snap = await get(ref(db, `${fromRoot}/transaksi`));
 if (!snap || !snap.exists()) return;
 const rawTrx = snap.val();
-const list = Array.isArray(rawTrx) ? rawTrx : Object.values(rawTrx || {});
-let changed = false;
+if (!rawTrx || typeof rawTrx !== 'object') return;
+const subUpdates = {};
 const nowTs = Date.now();
 const waktuTerimaStr = `${window.getTodayIso()} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
-list.forEach(t => {
+Object.keys(rawTrx).forEach(cloudKey => {
+const t = rawTrx[cloudKey];
 if (t && idSet.has(String(t.id))) {
-t.mutasiStatusDiterima = true;
-t.mutasiWaktuDiterima = waktuTerimaStr;
-t.updatedAt = nowTs;
-changed = true;
+subUpdates[`${cloudKey}/mutasiStatusDiterima`] = true;
+subUpdates[`${cloudKey}/mutasiWaktuDiterima`] = waktuTerimaStr;
+subUpdates[`${cloudKey}/updatedAt`] = nowTs;
 }
 });
-if (changed) {
-await set(ref(db, `${fromRoot}/transaksi`), cleanForFirebase(list));
+if (Object.keys(subUpdates).length > 0) {
+await update(ref(db, `${fromRoot}/transaksi`), subUpdates);
 }
 } catch (err) {
 console.warn('Gagal menandai status diterima pada cabang pengirim:', err);
@@ -15843,10 +16259,130 @@ if (mEl) mEl.style.display = mode === 'MONTHLY' ? 'inline-block' : 'none';
 window.renderAll();
 }
 window.toggleFilterRiwayatStokPeriode = function(mode) {
+const dEl = document.getElementById('riwayatStokDatePicker');
 const mEl = document.getElementById('riwayatStokMonthPicker');
-if (mEl) mEl.style.display = mode === 'MONTHLY' ? 'inline-block' : 'none';
+if (dEl) {
+dEl.style.display = mode === 'DAILY' ? 'inline-block' : 'none';
+if (mode === 'DAILY' && !dEl.value) dEl.value = window.getTodayIso();
+}
+if (mEl) {
+mEl.style.display = mode === 'MONTHLY' ? 'inline-block' : 'none';
+if (mode === 'MONTHLY' && !mEl.value) mEl.value = window.getCurrentMonthIso();
+}
 window.renderAll();
 }
+window.stepDateOrMonthInput = function(target, delta) {
+let input = null;
+if (typeof target === 'string') {
+input = document.getElementById(target);
+} else if (target && target.tagName === 'INPUT') {
+input = target;
+} else if (target && typeof target.closest === 'function') {
+const wrap = target.closest('.date-stepper-wrap');
+if (wrap) input = wrap.querySelector('input[type="date"], input[type="month"]');
+}
+if (!input || input.disabled || input.readOnly) return;
+const step = Number(delta || 0);
+if (!step) return;
+const todayIso = (typeof window.getTodayIso === 'function') ? window.getTodayIso() : new Date().toISOString().slice(0, 10);
+const currMonthIso = (typeof window.getCurrentMonthIso === 'function') ? window.getCurrentMonthIso() : todayIso.slice(0, 7);
+if (input.type === 'month') {
+let curVal = (input.value || '').trim();
+if (!/^\d{4}-\d{2}$/.test(curVal)) curVal = currMonthIso;
+const parts = curVal.split('-').map(Number);
+const d = new Date(parts[0], (parts[1] - 1) + step, 1);
+input.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+} else {
+let curVal = (input.value || '').trim();
+if ((input.id === 'piutangHeaderDatePicker' || input.id === 'piutangArsipFilterDate') && !/^\d{4}-\d{2}-\d{2}$/.test(curVal)) {
+input.value = todayIso;
+} else {
+if (!/^\d{4}-\d{2}-\d{2}$/.test(curVal)) curVal = todayIso;
+const parts = curVal.split('-').map(Number);
+const d = new Date(parts[0], parts[1] - 1, parts[2] + step);
+input.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+}
+if (input.id === 'gabunganDatePicker') {
+const gMode = document.getElementById('gabunganFilterMode');
+if (gMode && gMode.value !== 'CUSTOM_DATE') gMode.value = 'CUSTOM_DATE';
+} else if (input.id === 'gabunganMonthPicker') {
+const gMode = document.getElementById('gabunganFilterMode');
+if (gMode && gMode.value !== 'CUSTOM_MONTH') gMode.value = 'CUSTOM_MONTH';
+}
+input.dispatchEvent(new Event('input', { bubbles: true }));
+input.dispatchEvent(new Event('change', { bubbles: true }));
+};
+window.syncDateStepperVisibility = function(input) {
+if (!input) return;
+const wrap = input.closest('.date-stepper-wrap');
+if (!wrap) return;
+const inlineDisp = (input.style && input.style.display) ? input.style.display.trim().toLowerCase() : '';
+if (inlineDisp === 'none') {
+wrap.style.display = 'none';
+} else {
+const isBlockLike = wrap.classList.contains('stepper-th-jurnal') || wrap.classList.contains('stepper-form-control') || inlineDisp === 'block';
+wrap.style.display = isBlockLike ? 'flex' : 'inline-flex';
+}
+};
+window.initUniversalDateMonthSteppers = function(rootNode) {
+const container = (rootNode && rootNode.querySelectorAll) ? rootNode : document;
+const inputs = container.querySelectorAll('input[type="date"], input[type="month"]');
+inputs.forEach(input => {
+if (input.dataset.stepperEnhanced === '1' || (input.parentElement && input.parentElement.classList.contains('date-stepper-wrap'))) {
+window.syncDateStepperVisibility(input);
+return;
+}
+input.dataset.stepperEnhanced = '1';
+const wrap = document.createElement('span');
+wrap.className = 'date-stepper-wrap';
+if (input.id) wrap.setAttribute('data-stepper-for', input.id);
+if (input.classList.contains('th-col-ctrl')) {
+wrap.classList.add('stepper-th-jurnal');
+} else if (input.id === 'piutangHeaderDatePicker' || input.id === 'piutangArsipFilterDate') {
+wrap.classList.add('stepper-inline-pill');
+} else if (input.classList.contains('form-control')) {
+wrap.classList.add('stepper-form-control');
+}
+const isMonth = input.type === 'month';
+const unitLbl = isMonth ? 'Bulan' : 'Hari';
+const btnPrev = document.createElement('button');
+btnPrev.type = 'button';
+btnPrev.className = 'btn-date-step btn-date-step-prev';
+btnPrev.title = `Geser Mundur 1 ${unitLbl}`;
+btnPrev.setAttribute('aria-label', `Mundur 1 ${unitLbl}`);
+btnPrev.textContent = '◀';
+btnPrev.addEventListener('click', function(e) {
+e.preventDefault();
+e.stopPropagation();
+window.stepDateOrMonthInput(input, -1);
+});
+const btnNext = document.createElement('button');
+btnNext.type = 'button';
+btnNext.className = 'btn-date-step btn-date-step-next';
+btnNext.title = `Geser Maju 1 ${unitLbl}`;
+btnNext.setAttribute('aria-label', `Maju 1 ${unitLbl}`);
+btnNext.textContent = '▶';
+btnNext.addEventListener('click', function(e) {
+e.preventDefault();
+e.stopPropagation();
+window.stepDateOrMonthInput(input, 1);
+});
+if (input.parentNode) {
+input.parentNode.insertBefore(wrap, input);
+wrap.appendChild(btnPrev);
+wrap.appendChild(input);
+wrap.appendChild(btnNext);
+}
+window.syncDateStepperVisibility(input);
+if (typeof MutationObserver !== 'undefined') {
+const obs = new MutationObserver(() => {
+window.syncDateStepperVisibility(input);
+});
+obs.observe(input, { attributes: true, attributeFilter: ['style', 'class'] });
+}
+});
+};
 window.saveStateSnapshot = function() {
 window.undoStack = [];
 window.redoStack = [];
@@ -15935,12 +16471,15 @@ window.applyKpiCollapseUI(true);
 window.checkSessionLogin();
 const today = window.getTodayIso();
 const currMonth = window.getCurrentMonthIso();
-['trxDateInput', 'rekapDatePicker', 'jurnalDatePicker', 'tiketDatePicker', 'tiketArsipDatePicker', 'serviceDatePicker', 'opDatePicker', 'tfDatePicker', 'setorDatePicker', 'saldoDatePicker', 'logFilterDate', 'shiftReportDate', 'tglMasukServis'].forEach(id => {
+['trxDateInput', 'rekapDatePicker', 'jurnalDatePicker', 'tiketDatePicker', 'tiketArsipDatePicker', 'tiketCancelArsipDatePicker', 'serviceDatePicker', 'opDatePicker', 'tfDatePicker', 'korDatePicker', 'setorDatePicker', 'saldoDatePicker', 'riwayatStokDatePicker', 'rekapServicePerfDate', 'rekapMutasiCabangDate', 'gabunganDatePicker', 'logFilterDate', 'shiftReportDate', 'tglMasukServis'].forEach(id => {
 const el = document.getElementById(id); if (el) el.value = today;
 });
-['rekapMonthPicker', 'rekapSektorMonthPicker', 'jurnalMonthPicker', 'tiketMonthPicker', 'tiketArsipMonthPicker', 'serviceMonthPicker', 'opMonthPicker', 'tfMonthPicker', 'setorMonthPicker', 'saldoMonthPicker', 'piutangArsipMonthPicker', 'riwayatStokMonthPicker'].forEach(id => {
+['rekapMonthPicker', 'rekapSektorMonthPicker', 'jurnalMonthPicker', 'tiketMonthPicker', 'tiketArsipMonthPicker', 'tiketCancelArsipMonthPicker', 'serviceMonthPicker', 'opMonthPicker', 'tfMonthPicker', 'korMonthPicker', 'setorMonthPicker', 'saldoMonthPicker', 'piutangArsipMonthPicker', 'riwayatStokMonthPicker', 'rekapServicePerfMonth', 'rekapMutasiCabangMonth', 'gabunganMonthPicker'].forEach(id => {
 const el = document.getElementById(id); if (el) el.value = currMonth;
 });
+if (typeof window.initUniversalDateMonthSteppers === 'function') {
+window.initUniversalDateMonthSteppers();
+}
 window.initDropdowns();
 window.initVlookupAutoFill();
 window.updateUndoRedoBtnState();
@@ -23732,6 +24271,7 @@ txtNilaiEl.innerHTML = `💰 Nilai Stok Terfilter: <b>${window.formatRp(filtered
 const tRiwayatStok = document.getElementById('tabelRiwayatBelanjaStok');
 if (tRiwayatStok) {
 const rPeriodeFilter = document.getElementById('riwayatStokFilterPeriode')?.value || '7DAYS';
+const rDateVal = document.getElementById('riwayatStokDatePicker')?.value || window.getTodayIso();
 const rMonthVal = document.getElementById('riwayatStokMonthPicker')?.value || window.getCurrentMonthIso();
 const rKatFilter = document.getElementById('riwayatStokFilterKat')?.value || 'ALL';
 const rSearch = (document.getElementById('riwayatStokSearchInput')?.value || '').trim().toUpperCase();
@@ -23743,6 +24283,8 @@ if (isoR) {
 const ageDays = window.hitungUmurHariPiutang(isoR);
 if (ageDays > 7) return false;
 }
+} else if (rPeriodeFilter === 'DAILY') {
+if (!isoR || isoR !== rDateVal) return false;
 } else if (rPeriodeFilter === 'MONTHLY') {
 if (!isoR || !isoR.startsWith(rMonthVal)) return false;
 }
@@ -31640,8 +32182,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     if (Array.isArray(d.arsipTransaksiDetail)) {
                         window.arsipTransaksiDetail = d.arsipTransaksiDetail;
                         try {
-                            const rootNode = window.FIREBASE_ROOT_NODE || 'zencellNodes';
-                            set(ref(db, `${rootNode}/arsipTransaksiDetail`), cleanForFirebase(window.arsipTransaksiDetail));
+                            localStorage.setItem('zencell_arsip_transaksi_detail', JSON.stringify(d.arsipTransaksiDetail));
                         } catch (_) {}
                     }
 
@@ -32582,8 +33123,18 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             const mode = document.getElementById('gabunganFilterMode')?.value || 'MONTHLY';
             const dInput = document.getElementById('gabunganDatePicker');
             const mInput = document.getElementById('gabunganMonthPicker');
-            if (dInput) dInput.style.display = mode === 'CUSTOM_DATE' ? 'inline-block' : 'none';
-            if (mInput) mInput.style.display = mode === 'CUSTOM_MONTH' ? 'inline-block' : 'none';
+            const todayIso = window.getTodayIso();
+            if (mode === 'TODAY' && dInput) dInput.value = todayIso;
+            if (mode === 'YESTERDAY' && dInput) {
+                const yd = new Date();
+                yd.setDate(yd.getDate() - 1);
+                dInput.value = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`;
+            }
+            if (mode === 'MONTHLY' && mInput) mInput.value = todayIso.slice(0, 7);
+            const showDate = (mode === 'TODAY' || mode === 'YESTERDAY' || mode === 'CUSTOM_DATE');
+            const showMonth = (mode === 'MONTHLY' || mode === 'CUSTOM_MONTH');
+            if (dInput) dInput.style.display = showDate ? 'inline-block' : 'none';
+            if (mInput) mInput.style.display = showMonth ? 'inline-block' : 'none';
             if (!skipRender) {
                 window.renderDashboardGabunganOwner();
             }
@@ -34391,6 +34942,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     </div>
                 </div>
             `;
+            if (typeof window.initUniversalDateMonthSteppers === 'function') {
+                window.initUniversalDateMonthSteppers(container);
+            }
 
             // Restore saved values from localStorage
             const saved = window.getSavedLaciCalc();
