@@ -15474,10 +15474,16 @@ window.closeModalResetData();
 window.showToast(ikutResetSaldoAwal ? "✅ Seluruh data & Saldo Awal cabang ini berhasil di-reset bersih ke Rp 0!" : "✅ Seluruh data transaksi cabang ini berhasil di-reset bersih (Saldo Awal tetap dipertahankan)!", "warn");
 };
 window.getDefaultKasirDate = function() {
+const today = window.getTodayIso();
 const fMode = document.getElementById('jurnalFilterMode')?.value || 'DAILY';
 const fDate = document.getElementById('jurnalDatePicker')?.value || '';
-if (fMode === 'DAILY' && fDate) return fDate;
-return window.getTodayIso();
+if (fMode === 'DAILY' && fDate) {
+if (fDate < today && typeof window.isOwnerAuthorized === 'function' && !window.isOwnerAuthorized()) {
+return today;
+}
+return fDate;
+}
+return today;
 };
 window.updateTrxDateNoticeBadge = function() {
 const dateInput = document.getElementById('trxDateInput');
@@ -15486,8 +15492,15 @@ if (!dateInput || !badgeEl) return;
 const today = window.getTodayIso();
 const val = dateInput.value || today;
 if (val !== today) {
+const isPast = val < today;
+const isOwnerOk = typeof window.isOwnerAuthorized === 'function' ? window.isOwnerAuthorized() : false;
+const lockTag = isPast
+? (isOwnerOk
+? `<span style="background:#059669; color:#FFF; padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:800; margin-left:4px;">🔓 Otoritas Owner Aktif</span>`
+: `<span style="background:#DC2626; color:#FFF; padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:800; margin-left:4px;">🔒 Wajib PIN Owner</span>`)
+: '';
 badgeEl.style.display = 'block';
-badgeEl.innerHTML = `⚠️ <b>Mode Tanggal Mundur / Beda Hari:</b> Transaksi ini akan tercatat di tanggal <b>${val}</b> (Bukan Hari Ini). <button type="button" onclick="document.getElementById('trxDateInput').value = window.getTodayIso(); window.updateTrxDateNoticeBadge();" style="margin-left:4px; background:#D97706; color:#FFF; border:none; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:800; cursor:pointer;">Ubah ke Hari Ini</button>`;
+badgeEl.innerHTML = `⚠️ <b>Mode Tanggal Mundur / Beda Hari:</b> Transaksi ini akan tercatat di tanggal <b>${val}</b> (Bukan Hari Ini). ${lockTag} <button type="button" onclick="document.getElementById('trxDateInput').value = window.getTodayIso(); window.updateTrxDateNoticeBadge();" style="margin-left:4px; background:#D97706; color:#FFF; border:none; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:800; cursor:pointer;">Ubah ke Hari Ini</button>`;
 dateInput.style.borderColor = '#F59E0B';
 dateInput.style.backgroundColor = '#FEF3C7';
 dateInput.style.color = '#92400E';
@@ -19624,6 +19637,23 @@ if (errEl) { errEl.style.display = 'none'; errEl.innerText = ''; }
 document.getElementById('modalOwnerAuthOverlay')?.classList.add('show');
 setTimeout(() => pinInp?.focus(), 100);
 };
+window.requireOwnerPastDateAccess = function(actionDesc, callback) {
+if (window.isOwnerAuthorized()) {
+if (typeof callback === 'function') callback();
+return;
+}
+window._pendingOwnerAuthCallback = callback;
+const descEl = document.getElementById('txtOwnerAuthDesc');
+if (descEl) {
+descEl.innerHTML = `🔒 <b>Transaksi Lewat Hari / Sudah Tutup Buku:</b><br>Aksi (<b>${actionDesc}</b>) pada tanggal kemarin/lewat hari memerlukan otorisasi <b>OWNER</b> agar perhitungan Cuan, Laci, &amp; Setoran Profit tetap akurat.<br><span style="color:#0284C7; font-weight:700;">Masukkan PIN Owner untuk melanjutkan:</span>`;
+}
+const pinInp = document.getElementById('inputOwnerAuthPin');
+if (pinInp) pinInp.value = '';
+const errEl = document.getElementById('msgOwnerAuthError');
+if (errEl) { errEl.style.display = 'none'; errEl.innerText = ''; }
+document.getElementById('modalOwnerAuthOverlay')?.classList.add('show');
+setTimeout(() => pinInp?.focus(), 100);
+};
 window.closeModalOwnerAuth = function() {
 window._pendingOwnerAuthCallback = null;
 document.getElementById('modalOwnerAuthOverlay')?.classList.remove('show');
@@ -21762,6 +21792,13 @@ return `
 window.hapusJurnalTrx = function(idTrx) {
 const t = window.transaksiJurnal.find(item => item.id == idTrx);
 if (!t) return;
+const todayIso = window.getTodayIso();
+if (t.isoDate && t.isoDate < todayIso && !window.isOwnerAuthorized()) {
+window.requireOwnerPastDateAccess(`Hapus Transaksi Tgl ${window.formatTanggalDDMMYY(t.isoDate)}: "${t.ket}"`, () => {
+window.hapusJurnalTrx(idTrx);
+});
+return;
+}
 if (t.mutasiStatusDiterima) {
 const isOwner = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
 if (!isOwner) {
@@ -22589,6 +22626,14 @@ btnSubmitEl.innerText = `💾 Simpan Semua (${totalSaveCount} Trx • 1 Pelangga
 }
 };
 window.tambahKeAntreanKasir = function() {
+const curDateVal = document.getElementById('trxDateInput')?.value || window.getTodayIso();
+if (curDateVal < window.getTodayIso() && !window.isOwnerAuthorized()) {
+window.requireOwnerPastDateAccess(`Input Transaksi Tanggal Kemarin/Mundur (${window.formatTanggalDDMMYY(curDateVal)})`, () => {
+window.updateTrxDateNoticeBadge();
+window.tambahKeAntreanKasir();
+});
+return;
+}
 const item = window.extractAndValidateCurrentKasirFormItem(null);
 if (!item) return;
 window._kasirMultiQueue.push(item);
@@ -22668,6 +22713,20 @@ itemsToProcess = [...queueItems, currentItem];
 }
 }
 if (itemsToProcess.length === 0) return;
+const todayIsoCheck = window.getTodayIso();
+const pastItem = itemsToProcess.find(it => it && it.selectedDate && it.selectedDate < todayIsoCheck);
+const isEditingPastOrig = Boolean(existingTrx && existingTrx.isoDate && existingTrx.isoDate < todayIsoCheck);
+if ((pastItem || isEditingPastOrig) && !window.isOwnerAuthorized()) {
+const targetPastDate = pastItem ? pastItem.selectedDate : existingTrx.isoDate;
+const descAction = editId
+? `Simpan Edit Transaksi Tgl ${window.formatTanggalDDMMYY(targetPastDate)}`
+: `Simpan Transaksi Tanggal Mundur (${window.formatTanggalDDMMYY(targetPastDate)})`;
+window.requireOwnerPastDateAccess(descAction, () => {
+window.updateTrxDateNoticeBadge();
+document.getElementById('formTrx').dispatchEvent(new Event('submit', { cancelable: true }));
+});
+return;
+}
 const timeStr = new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
 const isMultiVisitBatch = !editId && itemsToProcess.length > 1;
 const batchGroupId = isMultiVisitBatch ? ('grp_' + window.getNextUniqueTs()) : (existingTrx && existingTrx.visitGroupId ? existingTrx.visitGroupId : null);
@@ -22901,6 +22960,13 @@ window.showToast(`✅ Transaksi "${itemsToProcess[0].ket}" berhasil disimpan!`, 
 window.editTrx = function(idTrx) {
 const t = window.transaksiJurnal.find(item => item.id == idTrx);
 if (!t) return;
+const todayIso = window.getTodayIso();
+if (t.isoDate && t.isoDate < todayIso && !window.isOwnerAuthorized()) {
+window.requireOwnerPastDateAccess(`Edit Transaksi Tgl ${window.formatTanggalDDMMYY(t.isoDate)}: "${t.ket}"`, () => {
+window.editTrx(idTrx);
+});
+return;
+}
 if (t.mutasiStatusDiterima) {
 const isOwner = window.isCurrentSessionOwner ? window.isCurrentSessionOwner() : ((sessionStorage.getItem('zencell_user') || '').toUpperCase() === 'OWNER');
 if (!isOwner) {
