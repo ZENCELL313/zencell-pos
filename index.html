@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>POS ZENCELL 1</title>
-<link id="dynamicManifest" href="">
-<link id="dynamicFavicon" rel="icon" type="image/png" sizes="192x192" href="https://placehold.co/192x192/059669/FFFFFF.png?text=POS%0AZENCELL+1&font=montserrat">
-<link id="dynamicIcon512" rel="icon" type="image/png" sizes="512x512" href="https://placehold.co/512x512/059669/FFFFFF.png?text=POS%0AZENCELL+1&font=montserrat">
-<link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="192x192" href="https://placehold.co/192x192/059669/FFFFFF.png?text=POS%0AZENCELL+1&font=montserrat">
+<link id="dynamicManifest" rel="manifest" href="">
+<link id="dynamicFavicon" rel="icon" type="image/png" sizes="192x192" href="https://cdn-icons-png.flaticon.com/512/1041/1041883.png">
+<link id="dynamicIcon512" rel="icon" type="image/png" sizes="512x512" href="https://cdn-icons-png.flaticon.com/512/1041/1041883.png">
+<link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="192x192" href="https://cdn-icons-png.flaticon.com/512/1041/1041883.png">
 <meta name="application-name" content="POS ZENCELL 1">
 <meta name="apple-mobile-web-app-title" content="POS ZENCELL 1">
 <meta name="theme-color" content="#059669">
@@ -8585,16 +8585,11 @@ window._deferredPwaPrompt = window.parent._deferredPwaPrompt;
 }
 }
 } catch (_) {}
-window.getPresetHttpsAppIconUrl = function(themeKey = 'EMERALD', size = 512) {
-const p = window.pengaturanToko || {};
-const rawName = (p.namaToko || 'POS ZENCELL 1').toUpperCase().trim();
-const cabangMatch = rawName.match(/\b(1|2|3)\b/);
-const badgeNum = cabangMatch ? cabangMatch[1] : '1';
-const labelText = encodeURIComponent(`POS\nZENCELL ${badgeNum}`);
+window.getPresetHttpsAppIconUrl = function(themeKey = 'EMERALD') {
 if (themeKey === 'CLASSIC') return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
-if (themeKey === 'GOLD') return `https://placehold.co/${size}x${size}/0F172A/FBBF24.png?text=${labelText}&font=montserrat`;
-if (themeKey === 'BLUE') return `https://placehold.co/${size}x${size}/1D4ED8/FFFFFF.png?text=${labelText}&font=montserrat`;
-return `https://placehold.co/${size}x${size}/059669/FFFFFF.png?text=${labelText}&font=montserrat`;
+if (themeKey === 'GOLD') return "https://cdn-icons-png.flaticon.com/512/869/869636.png";
+if (themeKey === 'BLUE') return "https://cdn-icons-png.flaticon.com/512/2331/2331970.png";
+return "https://cdn-icons-png.flaticon.com/512/1041/1041883.png";
 };
 window.generatePresetAppIconDataUrl = function(themeKey = 'EMERALD', size = 512) {
 try {
@@ -8602,7 +8597,7 @@ const canvas = document.createElement('canvas');
 canvas.width = size;
 canvas.height = size;
 const ctx = canvas.getContext('2d');
-if (!ctx) return window.getPresetHttpsAppIconUrl(themeKey, size);
+if (!ctx) return window.getPresetHttpsAppIconUrl(themeKey);
 const p = window.pengaturanToko || {};
 const rawName = (p.namaToko || 'POS ZENCELL 1').toUpperCase();
 const cabangMatch = rawName.match(/\b(1|2|3)\b/);
@@ -8654,24 +8649,23 @@ ctx.font = `800 ${Math.round(size * 0.105)}px "Plus Jakarta Sans", sans-serif`;
 ctx.fillText(`ZENCELL ${badgeNum}`, size / 2, size * 0.82);
 return canvas.toDataURL('image/png');
 } catch (err) {
-return window.getPresetHttpsAppIconUrl(themeKey, size);
+return window.getPresetHttpsAppIconUrl(themeKey);
 }
 };
-window.getResolvedAppIconUrl = function(size = 512, forBrowserLink = false) {
+window.getResolvedAppIconUrl = function(size = 512, forManifest = false) {
 const p = window.pengaturanToko || {};
-const isAndroid = /Android/i.test(navigator.userAgent || '');
-if (p.appIconUrl === 'PRESET_EMERALD') return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('EMERALD', size) : window.generatePresetAppIconDataUrl('EMERALD', size);
-if (p.appIconUrl === 'PRESET_GOLD') return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('GOLD', size) : window.generatePresetAppIconDataUrl('GOLD', size);
-if (p.appIconUrl === 'PRESET_BLUE') return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('BLUE', size) : window.generatePresetAppIconDataUrl('BLUE', size);
+if (p.appIconUrl === 'PRESET_EMERALD') return forManifest ? window.getPresetHttpsAppIconUrl('EMERALD') : window.generatePresetAppIconDataUrl('EMERALD', size);
+if (p.appIconUrl === 'PRESET_GOLD') return forManifest ? window.getPresetHttpsAppIconUrl('GOLD') : window.generatePresetAppIconDataUrl('GOLD', size);
+if (p.appIconUrl === 'PRESET_BLUE') return forManifest ? window.getPresetHttpsAppIconUrl('BLUE') : window.generatePresetAppIconDataUrl('BLUE', size);
 if (p.appIconUrl === 'PRESET_CLASSIC') return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
 if (p.appIconUrl && String(p.appIconUrl).trim()) {
 const rawIcon = String(p.appIconUrl).trim();
-if (forBrowserLink && isAndroid && rawIcon.startsWith('data:')) {
-return window.getPresetHttpsAppIconUrl('EMERALD', size);
+if (forManifest && !rawIcon.startsWith('http')) {
+return window.getPresetHttpsAppIconUrl('EMERALD');
 }
 return rawIcon;
 }
-return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('EMERALD', size) : window.generatePresetAppIconDataUrl('EMERALD', size);
+return forManifest ? window.getPresetHttpsAppIconUrl('EMERALD') : window.generatePresetAppIconDataUrl('EMERALD', size);
 };
 window.updateDynamicManifest = function() {
 try {
@@ -8679,27 +8673,21 @@ const p = window.pengaturanToko || {};
 const sName = p.namaToko || "POS ZENCELL 1";
 const short = sName.length <= 12 ? sName : (sName.replace(/^POS\s+/i, '').slice(0, 12) || "ZENCELL 1");
 const previewIconSrc = window.getResolvedAppIconUrl(512, false);
-const iconSrc512 = window.getResolvedAppIconUrl(512, true);
-const iconSrc192 = window.getResolvedAppIconUrl(192, true);
+const manifestIconSrc = window.getResolvedAppIconUrl(512, true);
 const previewAppIcon = document.getElementById('imgAppIconPreview');
 if (previewAppIcon) {
 previewAppIcon.src = previewIconSrc;
 }
 const favEl = document.getElementById('dynamicFavicon');
-if (favEl) favEl.setAttribute('href', iconSrc192);
+if (favEl) favEl.setAttribute('href', manifestIconSrc);
 const icon512El = document.getElementById('dynamicIcon512');
-if (icon512El) icon512El.setAttribute('href', iconSrc512);
+if (icon512El) icon512El.setAttribute('href', manifestIconSrc);
 const appleEl = document.getElementById('dynamicAppleTouchIcon');
-if (appleEl) appleEl.setAttribute('href', iconSrc192);
+if (appleEl) appleEl.setAttribute('href', manifestIconSrc);
 const appNameMeta = document.querySelector('meta[name="application-name"]');
 if (appNameMeta) appNameMeta.setAttribute('content', sName);
 const appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
 if (appleTitleMeta) appleTitleMeta.setAttribute('content', short);
-const manifestEl = document.getElementById('dynamicManifest');
-if (manifestEl) {
-manifestEl.removeAttribute('rel');
-manifestEl.removeAttribute('href');
-}
 try {
 if (window.parent && window.parent !== window && window.parent.document) {
 const pDoc = window.parent.document;
@@ -8711,7 +8699,7 @@ pFav.setAttribute('type', 'image/png');
 pFav.setAttribute('sizes', '192x192');
 pDoc.head.appendChild(pFav);
 }
-pFav.setAttribute('href', iconSrc192);
+pFav.setAttribute('href', manifestIconSrc);
 let pApple = pDoc.querySelector('link[rel="apple-touch-icon"]');
 if (!pApple) {
 pApple = pDoc.createElement('link');
@@ -8719,19 +8707,54 @@ pApple.setAttribute('rel', 'apple-touch-icon');
 pApple.setAttribute('sizes', '192x192');
 pDoc.head.appendChild(pApple);
 }
-pApple.setAttribute('href', iconSrc192);
-let pManifest = pDoc.querySelector('link[rel="manifest"]');
-if (pManifest) {
-const q = new URLSearchParams({
-name: sName,
-short_name: short,
-icon192: iconSrc192,
-icon512: iconSrc512
-});
-pManifest.setAttribute('href', '/api/manifest.json?' + q.toString());
-}
+pApple.setAttribute('href', manifestIconSrc);
 }
 } catch (_) {}
+const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+const cleanStartUrl = isHttp
+? window.location.href.split('#')[0].split('?')[0]
+: (window.parent && (window.parent.location.protocol === 'http:' || window.parent.location.protocol === 'https:')
+? window.parent.location.href.split('#')[0].split('?')[0]
+: '.');
+const cleanScopeUrl = (cleanStartUrl !== '.' && cleanStartUrl.lastIndexOf('/') > 7)
+? cleanStartUrl.substring(0, cleanStartUrl.lastIndexOf('/') + 1)
+: '.';
+const manifestData = {
+"id": cleanStartUrl,
+"name": sName,
+"short_name": short,
+"description": `Aplikasi Kasir, Pembukuan & Servis ${sName}`,
+"start_url": cleanStartUrl,
+"scope": cleanScopeUrl,
+"display": "standalone",
+"background_color": "#059669",
+"theme_color": "#059669",
+"icons": [
+{
+"src": manifestIconSrc,
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": manifestIconSrc,
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+}
+]
+};
+const stringManifest = JSON.stringify(manifestData);
+const manifestEl = document.getElementById('dynamicManifest');
+if (manifestEl) {
+manifestEl.setAttribute('rel', 'manifest');
+if (window._lastManifestJsonString !== stringManifest || !window._lastManifestBlobUrl) {
+window._lastManifestJsonString = stringManifest;
+const blob = new Blob([stringManifest], {type: 'application/json'});
+window._lastManifestBlobUrl = URL.createObjectURL(blob);
+manifestEl.setAttribute('href', window._lastManifestBlobUrl);
+}
+}
 } catch(e) { console.error('Manifest error', e); }
 };
 window.updateDynamicManifest();
