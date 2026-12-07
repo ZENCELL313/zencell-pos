@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>POS ZENCELL 1</title>
-<link id="dynamicManifest" rel="manifest" href="">
-<link id="dynamicFavicon" rel="icon" type="image/png" href="">
-<link id="dynamicAppleTouchIcon" rel="apple-touch-icon" href="">
+<link id="dynamicManifest" href="">
+<link id="dynamicFavicon" rel="icon" type="image/png" sizes="192x192" href="https://placehold.co/192x192/059669/FFFFFF.png?text=POS%0AZENCELL+1&font=montserrat">
+<link id="dynamicIcon512" rel="icon" type="image/png" sizes="512x512" href="https://placehold.co/512x512/059669/FFFFFF.png?text=POS%0AZENCELL+1&font=montserrat">
+<link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="192x192" href="https://placehold.co/192x192/059669/FFFFFF.png?text=POS%0AZENCELL+1&font=montserrat">
+<meta name="application-name" content="POS ZENCELL 1">
+<meta name="apple-mobile-web-app-title" content="POS ZENCELL 1">
 <meta name="theme-color" content="#059669">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-Title" content="POS ZENCELL">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -8570,13 +8573,36 @@ window.addEventListener('beforeinstallprompt', function(e) {
 e.preventDefault();
 window._deferredPwaPrompt = e;
 });
+try {
+if (window.parent && window.parent !== window) {
+window.parent.addEventListener('beforeinstallprompt', function(e) {
+e.preventDefault();
+window._deferredPwaPrompt = e;
+window.parent._deferredPwaPrompt = e;
+});
+if (window.parent._deferredPwaPrompt && !window._deferredPwaPrompt) {
+window._deferredPwaPrompt = window.parent._deferredPwaPrompt;
+}
+}
+} catch (_) {}
+window.getPresetHttpsAppIconUrl = function(themeKey = 'EMERALD', size = 512) {
+const p = window.pengaturanToko || {};
+const rawName = (p.namaToko || 'POS ZENCELL 1').toUpperCase().trim();
+const cabangMatch = rawName.match(/\b(1|2|3)\b/);
+const badgeNum = cabangMatch ? cabangMatch[1] : '1';
+const labelText = encodeURIComponent(`POS\nZENCELL ${badgeNum}`);
+if (themeKey === 'CLASSIC') return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
+if (themeKey === 'GOLD') return `https://placehold.co/${size}x${size}/0F172A/FBBF24.png?text=${labelText}&font=montserrat`;
+if (themeKey === 'BLUE') return `https://placehold.co/${size}x${size}/1D4ED8/FFFFFF.png?text=${labelText}&font=montserrat`;
+return `https://placehold.co/${size}x${size}/059669/FFFFFF.png?text=${labelText}&font=montserrat`;
+};
 window.generatePresetAppIconDataUrl = function(themeKey = 'EMERALD', size = 512) {
 try {
 const canvas = document.createElement('canvas');
 canvas.width = size;
 canvas.height = size;
 const ctx = canvas.getContext('2d');
-if (!ctx) return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
+if (!ctx) return window.getPresetHttpsAppIconUrl(themeKey, size);
 const p = window.pengaturanToko || {};
 const rawName = (p.namaToko || 'POS ZENCELL 1').toUpperCase();
 const cabangMatch = rawName.match(/\b(1|2|3)\b/);
@@ -8628,36 +8654,52 @@ ctx.font = `800 ${Math.round(size * 0.105)}px "Plus Jakarta Sans", sans-serif`;
 ctx.fillText(`ZENCELL ${badgeNum}`, size / 2, size * 0.82);
 return canvas.toDataURL('image/png');
 } catch (err) {
-return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
+return window.getPresetHttpsAppIconUrl(themeKey, size);
 }
 };
-window.getResolvedAppIconUrl = function() {
+window.getResolvedAppIconUrl = function(size = 512, forBrowserLink = false) {
 const p = window.pengaturanToko || {};
-if (p.appIconUrl === 'PRESET_EMERALD') return window.generatePresetAppIconDataUrl('EMERALD', 512);
-if (p.appIconUrl === 'PRESET_GOLD') return window.generatePresetAppIconDataUrl('GOLD', 512);
-if (p.appIconUrl === 'PRESET_BLUE') return window.generatePresetAppIconDataUrl('BLUE', 512);
+const isAndroid = /Android/i.test(navigator.userAgent || '');
+if (p.appIconUrl === 'PRESET_EMERALD') return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('EMERALD', size) : window.generatePresetAppIconDataUrl('EMERALD', size);
+if (p.appIconUrl === 'PRESET_GOLD') return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('GOLD', size) : window.generatePresetAppIconDataUrl('GOLD', size);
+if (p.appIconUrl === 'PRESET_BLUE') return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('BLUE', size) : window.generatePresetAppIconDataUrl('BLUE', size);
 if (p.appIconUrl === 'PRESET_CLASSIC') return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
-if (p.appIconUrl && String(p.appIconUrl).trim()) return p.appIconUrl;
-if (p.logoUrl && String(p.logoUrl).trim()) return p.logoUrl;
-return "https://cdn-icons-png.flaticon.com/512/2845/2845701.png";
+if (p.appIconUrl && String(p.appIconUrl).trim()) {
+const rawIcon = String(p.appIconUrl).trim();
+if (forBrowserLink && isAndroid && rawIcon.startsWith('data:')) {
+return window.getPresetHttpsAppIconUrl('EMERALD', size);
+}
+return rawIcon;
+}
+return (forBrowserLink || isAndroid) ? window.getPresetHttpsAppIconUrl('EMERALD', size) : window.generatePresetAppIconDataUrl('EMERALD', size);
 };
 window.updateDynamicManifest = function() {
 try {
 const p = window.pengaturanToko || {};
 const sName = p.namaToko || "POS ZENCELL 1";
 const short = sName.length <= 12 ? sName : (sName.replace(/^POS\s+/i, '').slice(0, 12) || "ZENCELL 1");
-const iconSrc512 = window.getResolvedAppIconUrl();
-const iconSrc192 = (p.appIconUrl && String(p.appIconUrl).startsWith('PRESET_') && p.appIconUrl !== 'PRESET_CLASSIC')
-? window.generatePresetAppIconDataUrl(p.appIconUrl.replace('PRESET_', ''), 192)
-: iconSrc512;
+const previewIconSrc = window.getResolvedAppIconUrl(512, false);
+const iconSrc512 = window.getResolvedAppIconUrl(512, true);
+const iconSrc192 = window.getResolvedAppIconUrl(192, true);
 const previewAppIcon = document.getElementById('imgAppIconPreview');
 if (previewAppIcon) {
-previewAppIcon.src = iconSrc512;
+previewAppIcon.src = previewIconSrc;
 }
 const favEl = document.getElementById('dynamicFavicon');
 if (favEl) favEl.setAttribute('href', iconSrc192);
+const icon512El = document.getElementById('dynamicIcon512');
+if (icon512El) icon512El.setAttribute('href', iconSrc512);
 const appleEl = document.getElementById('dynamicAppleTouchIcon');
 if (appleEl) appleEl.setAttribute('href', iconSrc192);
+const appNameMeta = document.querySelector('meta[name="application-name"]');
+if (appNameMeta) appNameMeta.setAttribute('content', sName);
+const appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+if (appleTitleMeta) appleTitleMeta.setAttribute('content', short);
+const manifestEl = document.getElementById('dynamicManifest');
+if (manifestEl) {
+manifestEl.removeAttribute('rel');
+manifestEl.removeAttribute('href');
+}
 try {
 if (window.parent && window.parent !== window && window.parent.document) {
 const pDoc = window.parent.document;
@@ -8665,6 +8707,8 @@ let pFav = pDoc.querySelector('link[rel="icon"]');
 if (!pFav) {
 pFav = pDoc.createElement('link');
 pFav.setAttribute('rel', 'icon');
+pFav.setAttribute('type', 'image/png');
+pFav.setAttribute('sizes', '192x192');
 pDoc.head.appendChild(pFav);
 }
 pFav.setAttribute('href', iconSrc192);
@@ -8672,50 +8716,22 @@ let pApple = pDoc.querySelector('link[rel="apple-touch-icon"]');
 if (!pApple) {
 pApple = pDoc.createElement('link');
 pApple.setAttribute('rel', 'apple-touch-icon');
+pApple.setAttribute('sizes', '192x192');
 pDoc.head.appendChild(pApple);
 }
 pApple.setAttribute('href', iconSrc192);
+let pManifest = pDoc.querySelector('link[rel="manifest"]');
+if (pManifest) {
+const q = new URLSearchParams({
+name: sName,
+short_name: short,
+icon192: iconSrc192,
+icon512: iconSrc512
+});
+pManifest.setAttribute('href', '/api/manifest.json?' + q.toString());
+}
 }
 } catch (_) {}
-const manifestData = {
-"id": window.location.pathname || "/",
-"name": sName,
-"short_name": short,
-"description": `Aplikasi Kasir, Pembukuan & Servis ${sName}`,
-"start_url": window.location.href.split('?')[0] || ".",
-"scope": ".",
-"display": "standalone",
-"background_color": "#059669",
-"theme_color": "#059669",
-"icons": [
-{
-"src": iconSrc192,
-"sizes": "192x192",
-"type": "image/png",
-"purpose": "any"
-},
-{
-"src": iconSrc512,
-"sizes": "512x512",
-"type": "image/png",
-"purpose": "any"
-},
-{
-"src": iconSrc512,
-"sizes": "512x512",
-"type": "image/png",
-"purpose": "maskable"
-}
-]
-};
-const stringManifest = JSON.stringify(manifestData);
-const blob = new Blob([stringManifest], {type: 'application/manifest+json'});
-const manifestURL = URL.createObjectURL(blob);
-const manifestEl = document.getElementById('dynamicManifest');
-if (manifestEl) {
-manifestEl.setAttribute('rel', 'manifest');
-manifestEl.setAttribute('href', manifestURL);
-}
 } catch(e) { console.error('Manifest error', e); }
 };
 window.updateDynamicManifest();
@@ -28817,24 +28833,24 @@ reader.onload = function(evt) {
 const img = new Image();
 img.onload = function() {
 const canvas = document.createElement('canvas');
-canvas.width = 512;
-canvas.height = 512;
+canvas.width = 192;
+canvas.height = 192;
 const ctx = canvas.getContext('2d');
 ctx.fillStyle = '#FFFFFF';
-ctx.fillRect(0, 0, 512, 512);
-const scale = Math.max(512 / img.width, 512 / img.height);
+ctx.fillRect(0, 0, 192, 192);
+const scale = Math.max(192 / img.width, 192 / img.height);
 const w = img.width * scale;
 const h = img.height * scale;
-const x = (512 - w) / 2;
-const y = (512 - h) / 2;
+const x = (192 - w) / 2;
+const y = (192 - h) / 2;
 ctx.drawImage(img, x, y, w, h);
-const png512 = canvas.toDataURL('image/png');
+const png192 = canvas.toDataURL('image/png');
 if (!window.pengaturanToko) window.pengaturanToko = {};
-window.pengaturanToko.appIconUrl = png512;
+window.pengaturanToko.appIconUrl = png192;
 localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko));
 window.saveToFirebaseNode('pengaturan', window.pengaturanToko);
 window.applyPengaturanTokoKeUI();
-window.catatLogAktivitas('ICON APLIKASI', 'Mengunggah gambar baru untuk Icon Install Aplikasi (512x512 PNG)');
+window.catatLogAktivitas('ICON APLIKASI', 'Mengunggah gambar baru untuk Icon Install Aplikasi (192x192 PNG)');
 window.showSettingBanner("✅ Icon Aplikasi baru berhasil disimpan! Jika aplikasi sudah terinstall di HP/PC, hapus shortcut lama lalu Install ulang agar icon baru tampil.");
 window.showToast("✅ Icon Aplikasi berhasil diperbarui!", "success");
 };
@@ -28849,12 +28865,41 @@ window.showSettingBanner("⚠️ Pilih / unggah Foto Logo Konter di kotak sebela
 window.showToast("⚠️ Belum ada Foto Logo Konter di sebelah kiri!", "warn");
 return;
 }
+const img = new Image();
+img.crossOrigin = 'anonymous';
+img.onload = function() {
+try {
+const canvas = document.createElement('canvas');
+canvas.width = 192;
+canvas.height = 192;
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = '#FFFFFF';
+ctx.fillRect(0, 0, 192, 192);
+const scale = Math.min(192 / (img.width || 192), 192 / (img.height || 192));
+const w = (img.width || 192) * scale;
+const h = (img.height || 192) * scale;
+const x = (192 - w) / 2;
+const y = (192 - h) / 2;
+ctx.drawImage(img, x, y, w, h);
+window.pengaturanToko.appIconUrl = canvas.toDataURL('image/png');
+} catch (_) {
+window.pengaturanToko.appIconUrl = p.logoUrl;
+}
+localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko));
+window.saveToFirebaseNode('pengaturan', window.pengaturanToko);
+window.applyPengaturanTokoKeUI();
+window.showSettingBanner("✅ Icon Aplikasi disamakan dengan Logo Konter (192x192 Square)!");
+window.showToast("✅ Icon Aplikasi kini menggunakan Logo Konter!", "success");
+};
+img.onerror = function() {
 window.pengaturanToko.appIconUrl = p.logoUrl;
 localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko));
 window.saveToFirebaseNode('pengaturan', window.pengaturanToko);
 window.applyPengaturanTokoKeUI();
 window.showSettingBanner("✅ Icon Aplikasi disamakan dengan Logo Konter!");
 window.showToast("✅ Icon Aplikasi kini menggunakan Logo Konter!", "success");
+};
+img.src = p.logoUrl;
 };
 window.pilihPresetAppIcon = function(themeKey) {
 if (!window.pengaturanToko) window.pengaturanToko = {};
@@ -28867,21 +28912,24 @@ window.showSettingBanner(`✅ Desain Icon Aplikasi (${themeKey}) berhasil ditera
 window.showToast(`✅ Icon Aplikasi diubah ke desain ${themeKey}!`, "success");
 };
 window.triggerInstallPwaApp = async function() {
-if (window._deferredPwaPrompt) {
-window._deferredPwaPrompt.prompt();
-const choice = await window._deferredPwaPrompt.userChoice;
+const promptEvt = window._deferredPwaPrompt || (window.parent && window.parent !== window ? window.parent._deferredPwaPrompt : null);
+if (promptEvt) {
+try {
+promptEvt.prompt();
+const choice = await promptEvt.userChoice;
 if (choice && choice.outcome === 'accepted') {
 window._deferredPwaPrompt = null;
+try { if (window.parent && window.parent !== window) window.parent._deferredPwaPrompt = null; } catch (_) {}
 window.showToast("✅ Aplikasi sedang dipasang ke layar utama!", "success");
 }
 return;
+} catch (_) {}
 }
 alert(
-"📲 PANDUAN PASANG / UPDATE ICON APLIKASI DI HP & PC:\n\n" +
-"1. Jika aplikasi SUDAH pernah di-install sebelumnya dengan gambar lama, HAPUS / UNINSTALL dulu shortcut aplikasi lama dari layar utama HP atau Desktop PC.\n" +
-"2. Buka aplikasi web ini di Chrome / Edge / Safari lalu tekan REFRESH (Muat Ulang) 1 kali.\n" +
-"3. Klik titik tiga (⋮) di pojok kanan atas browser lalu pilih 'Tambahkan ke Layar Utama' / 'Install Aplikasi'.\n" +
-"4. Aplikasi akan terpasang dengan gambar Icon baru yang sudah Anda pilih!"
+"📲 PANDUAN PASANG APLIKASI DI HP (CHROME ANDROID) & PC:\n\n" +
+"1. Jika sebelumnya proses install di HP sempat menggantung, tutup tab Chrome lalu buka ulang link web ini dan tekan REFRESH 1 kali.\n" +
+"2. Klik titik tiga (⋮) di pojok kanan atas Chrome lalu pilih 'Tambahkan ke Layar Utama' (Add to Home screen) / 'Instal Aplikasi'.\n" +
+"3. Pilih 'Instal' atau 'Tambahkan' — aplikasi langsung terpasang ke layar utama HP dalam 2 detik!"
 );
 };
 window.simpanIdentitasToko = function(e) {
