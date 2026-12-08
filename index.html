@@ -9678,18 +9678,29 @@ localStorage.setItem('zencell_entity_edits_v2', JSON.stringify(window._localEnti
 localStorage.setItem('zencell_entity_deletes_v2', JSON.stringify(window._localEntityDeletes));
 } catch (e) {}
 }
-window.clearAllEntityProtection = function() {
-PROTECTED_COLLECTIONS.forEach(col => {
+window.clearAllEntityProtection = function(targetCollections = null) {
+const colsToClear = Array.isArray(targetCollections) && targetCollections.length > 0
+? targetCollections.filter(c => PROTECTED_COLLECTIONS.includes(c))
+: PROTECTED_COLLECTIONS;
+colsToClear.forEach(col => {
 window._localEntityEdits[col] = {};
 window._localEntityDeletes[col] = {};
 });
 window._localTrxEdits = window._localEntityEdits.transaksi;
 window._localDeletedTrxIds = window._localEntityDeletes.transaksi;
 try {
+if (!targetCollections) {
 localStorage.removeItem('zencell_entity_edits_v2');
 localStorage.removeItem('zencell_entity_deletes_v2');
 localStorage.removeItem('zencell_recent_trx_edits');
 localStorage.removeItem('zencell_recent_trx_deletes');
+} else {
+persistEntityProtection();
+if (colsToClear.includes('transaksi')) {
+localStorage.removeItem('zencell_recent_trx_edits');
+localStorage.removeItem('zencell_recent_trx_deletes');
+}
+}
 } catch (e) {}
 };
 window.pruneLocalTrxProtection = function() {
@@ -10319,6 +10330,7 @@ awal: Number(s.awal || 0),
 terjual: Number(s.terjual || 0),
 modal: Number(s.modal || 0),
 jual: Number(s.jual || 0),
+garansi: (s.kat === 'ACC' && s.garansi) ? s.garansi : '',
 updatedAt: Number(s.updatedAt || 0)
 }));
 if (isZ2InitialSeedNeeded) {
@@ -11182,12 +11194,32 @@ return cleaned.slice().sort((a, b) => String(a?.id || '').localeCompare(String(b
 return cleaned;
 }
 
-window.buildSurgicalFirebaseDeltaPayload = function(nodesObj) {
+window.buildSanitizedVlookupForCloud = function(rawVlookupObj) {
+const cleanVlookup = {};
+if (!rawVlookupObj || typeof rawVlookupObj !== 'object') return cleanVlookup;
+Object.keys(rawVlookupObj).forEach(key => {
+const rule = rawVlookupObj[key];
+if (!rule || typeof rule !== 'object') return;
+const origKey = String(rule.origKey || key).toUpperCase().trim();
+const safeKey = sanitizeKey(origKey || key);
+if (!safeKey) return;
+cleanVlookup[safeKey] = Object.assign({ origKey: origKey || key, isManual: true }, rule);
+});
+return cleanVlookup;
+};
+
+window.buildSurgicalFirebaseDeltaPayload = function(nodesObj, deferBaselineCommit = false) {
 const multiPathUpdates = {};
+const stagedKeyMaps = {};
+const stagedJsonByKeys = {};
+const stagedScalars = {};
 let fullBytesEst = 0;
 let deltaBytesEst = 0;
 Object.keys(nodesObj).forEach(nodeName => {
-const rawVal = nodesObj[nodeName];
+let rawVal = nodesObj[nodeName];
+if (nodeName === 'vlookup' && rawVal && typeof rawVal === 'object') {
+rawVal = window.buildSanitizedVlookupForCloud(rawVal);
+}
 try {
 const fullStr = JSON.stringify(rawVal);
 if (fullStr) fullBytesEst += fullStr.length;
@@ -11216,8 +11248,8 @@ if (idStr) newKeyMap.set(idStr, k);
 newJsonByKey.set(k, JSON.stringify(it));
 });
 }
-window._cloudNodeKeyMap[nodeName] = newKeyMap;
-window._cloudNodeJsonByKey[nodeName] = newJsonByKey;
+stagedKeyMaps[nodeName] = newKeyMap;
+stagedJsonByKeys[nodeName] = newJsonByKey;
 return;
 }
 
@@ -11253,21 +11285,25 @@ deltaBytesEst += 16;
 }
 });
 
-window._cloudNodeKeyMap[nodeName] = nextKeyMap;
-window._cloudNodeJsonByKey[nodeName] = nextJsonByKey;
+stagedKeyMaps[nodeName] = nextKeyMap;
+stagedJsonByKeys[nodeName] = nextJsonByKey;
 return;
 }
 
 if (OBJECT_MAP_NODES.has(nodeName)) {
-const nextObj = cleanForFirebase(rawVal) || {};
+const rawCleanObj = cleanForFirebase(rawVal) || {};
+const nextObj = {};
+Object.keys(rawCleanObj).forEach(sk => {
+const safeSk = /[.$#\[\]\/]/.test(String(sk)) ? sanitizeKey(sk) : String(sk);
+if (safeSk) nextObj[safeSk] = rawCleanObj[sk];
+});
 const jsonByKey = window._cloudNodeJsonByKey && window._cloudNodeJsonByKey[nodeName];
 const subKeys = Object.keys(nextObj);
-const hasForbiddenPathChars = subKeys.some(sk => /[.$#\[\]\/]/.test(String(sk)));
-if (!jsonByKey || hasForbiddenPathChars) {
+if (!jsonByKey) {
 multiPathUpdates[nodeName] = nextObj;
 const nextJsonByKey = new Map();
 subKeys.forEach(sk => nextJsonByKey.set(String(sk), JSON.stringify(nextObj[sk])));
-window._cloudNodeJsonByKey[nodeName] = nextJsonByKey;
+stagedJsonByKeys[nodeName] = nextJsonByKey;
 return;
 }
 const nextJsonByKey = new Map();
@@ -11288,7 +11324,7 @@ multiPathUpdates[`${nodeName}/${oldSk}`] = null;
 deltaBytesEst += 16;
 }
 });
-window._cloudNodeJsonByKey[nodeName] = nextJsonByKey;
+stagedJsonByKeys[nodeName] = nextJsonByKey;
 return;
 }
 
@@ -11296,11 +11332,15 @@ const nextScalarVal = serializeNodeForFirebase(nodeName, rawVal);
 const nextScalarJson = JSON.stringify(nextScalarVal);
 if (window._cloudScalarJson[nodeName] !== nextScalarJson) {
 multiPathUpdates[nodeName] = nextScalarVal;
-window._cloudScalarJson[nodeName] = nextScalarJson;
+stagedScalars[nodeName] = nextScalarJson;
 deltaBytesEst += (nextScalarJson ? nextScalarJson.length : 8);
 }
 });
 
+const commitBaseline = () => {
+Object.keys(stagedKeyMaps).forEach(k => { window._cloudNodeKeyMap[k] = stagedKeyMaps[k]; });
+Object.keys(stagedJsonByKeys).forEach(k => { window._cloudNodeJsonByKey[k] = stagedJsonByKeys[k]; });
+Object.keys(stagedScalars).forEach(k => { window._cloudScalarJson[k] = stagedScalars[k]; });
 if (Object.keys(multiPathUpdates).length > 0) {
 window._deltaSyncStats.writesCount += 1;
 window._deltaSyncStats.deltaBytesSent += deltaBytesEst;
@@ -11311,13 +11351,23 @@ const savedKb = Math.max(0, (window._deltaSyncStats.fullBytesAvoided - window._d
 lblSaved.innerText = `⚡ Sesi ini: ${window._deltaSyncStats.writesCount}x sync delta • Hemat ~${savedKb} KB kuota cloud`;
 }
 }
+};
+
+if (deferBaselineCommit) {
+return { multiPathUpdates, commitBaseline };
+}
+commitBaseline();
 return multiPathUpdates;
 };
 
-function onFirebaseWriteComplete(didSucceed = false) {
+function onFirebaseWriteComplete(didSucceed = false, writtenNodeNames = null) {
 window.pendingFirebaseWrites = Math.max(0, (window.pendingFirebaseWrites || 1) - 1);
-if (didSucceed && window.pendingFirebaseWrites === 0 && typeof window.clearAllEntityProtection === 'function') {
+if (didSucceed && typeof window.clearAllEntityProtection === 'function') {
+if (Array.isArray(writtenNodeNames) && writtenNodeNames.length > 0) {
+window.clearAllEntityProtection(writtenNodeNames);
+} else if (window.pendingFirebaseWrites === 0) {
 window.clearAllEntityProtection();
+}
 }
 if (window.pendingFirebaseWrites === 0) {
 window.isSavingToFirebase = false;
@@ -11339,26 +11389,36 @@ window._logSaveTimer = null;
 }
 window.pendingFirebaseWrites = (window.pendingFirebaseWrites || 0) + 1;
 window.isSavingToFirebase = true;
+const writtenNodeNames = Object.keys(nodesObj);
 try {
 const rawNodesToDiff = Object.assign({}, nodesObj);
 if (window._logDirty && !rawNodesToDiff.logAktivitas && window.hasInitialCloudLoaded) {
 rawNodesToDiff.logAktivitas = (window.logAktivitasList || []).slice(0, 100);
 window._logDirty = false;
 }
-const deltaPayload = window.buildSurgicalFirebaseDeltaPayload(rawNodesToDiff);
+const built = window.buildSurgicalFirebaseDeltaPayload(rawNodesToDiff, true);
+const deltaPayload = built.multiPathUpdates || {};
 if (Object.keys(deltaPayload).length === 0) {
-onFirebaseWriteComplete(true);
+if (typeof built.commitBaseline === 'function') built.commitBaseline();
+onFirebaseWriteComplete(true, writtenNodeNames);
 return;
 }
 update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), deltaPayload).then(() => {
-onFirebaseWriteComplete(true);
+if (typeof built.commitBaseline === 'function') built.commitBaseline();
+onFirebaseWriteComplete(true, writtenNodeNames);
 }).catch((err) => {
 console.error('Firebase saveMultipleFirebaseNodes error:', err);
-onFirebaseWriteComplete(false);
+onFirebaseWriteComplete(false, writtenNodeNames);
+if (window.showToast) {
+window.showToast('⚠️ Gagal sinkron ke Cloud (periksa koneksi). Data aman di HP, akan dicoba kirim ulang saat refresh.', 'error');
+}
 });
 } catch (err) {
 console.error('Firebase saveMultipleFirebaseNodes sync error:', err);
-onFirebaseWriteComplete(false);
+onFirebaseWriteComplete(false, writtenNodeNames);
+if (window.showToast) {
+window.showToast('⚠️ Sinkronisasi Cloud gagal dikirim. Silakan cek koneksi atau klik Backup Cloud.', 'error');
+}
 }
 };
 window.saveToFirebaseNode = function(nodeName, dataValue, skipSnapshot = false) {
@@ -11410,15 +11470,21 @@ if (isExplicitReset) {
 fullPayloadObj.lastResetTimestamp = Date.now();
 }
 const fullPayload = cleanForFirebase(fullPayloadObj);
-const payloadToWrite = (!isExplicitReset && window.hasInitialCloudLoaded)
-? window.buildSurgicalFirebaseDeltaPayload(fullPayload)
-: fullPayload;
+let payloadToWrite = fullPayload;
+let commitAllBaseline = null;
+if (!isExplicitReset && window.hasInitialCloudLoaded) {
+const builtAll = window.buildSurgicalFirebaseDeltaPayload(fullPayload, true);
+payloadToWrite = builtAll.multiPathUpdates || {};
+commitAllBaseline = builtAll.commitBaseline;
+}
 if (Object.keys(payloadToWrite).length === 0) {
+if (typeof commitAllBaseline === 'function') commitAllBaseline();
 onFirebaseWriteComplete(true);
 return;
 }
 update(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'), payloadToWrite).then(() => {
 if (isExplicitReset) window.recordCloudSnapshotBaseline(fullPayload);
+else if (typeof commitAllBaseline === 'function') commitAllBaseline();
 onFirebaseWriteComplete(true);
 }).catch((err) => {
 console.error('Firebase saveAllToFirebase error:', err);
@@ -12474,8 +12540,7 @@ await window.hapusPaketAntreanStokCabang(packetId, window.FIREBASE_ROOT_NODE);
 }
 window.saveMultipleFirebaseNodes({
 stok: window.stokOpnameItems,
-riwayatBelanjaStok: window.riwayatBelanjaStok,
-vlookup: window.masterVlookup
+riwayatBelanjaStok: window.riwayatBelanjaStok
 }, false);
 window.renderAll();
 window.showToast(`✅ ${countItemsReceived} Jenis Barang (${totalPcsReceived} Pcs) berhasil diterima & masuk ke Stok Opname!`, "success");
@@ -19269,6 +19334,7 @@ if (!window.stokOpnameItems) window.stokOpnameItems = [];
 const nowTs = window.getNextUniqueTs();
 let targetHighlightId = null;
 let toastMsg = '';
+let vlookupTouched = false;
 if (editId) {
 if (!nama || qty <= 0 || modal <= 0) {
 window.showToast("⚠️ Harap isi Nama Barang, Qty, dan Harga Modal dengan benar!", "error");
@@ -19387,6 +19453,7 @@ if (!window.masterVlookup[nama]) {
 window.masterVlookup[nama] = Object.assign({}, window.masterVlookup[oldNama], { origKey: nama });
 }
 delete window.masterVlookup[oldNama];
+vlookupTouched = true;
 }
 if (trxLinkedCount > 0) window._stokEditTouchedTrx = true;
 if (piuLinkedCount > 0) window._stokEditTouchedPiutang = true;
@@ -19470,6 +19537,7 @@ piuLinkedCount++;
 if (window.masterVlookup && window.masterVlookup[oldNama] && !window.masterVlookup[nama]) {
 window.masterVlookup[nama] = Object.assign({}, window.masterVlookup[oldNama], { origKey: nama });
 delete window.masterVlookup[oldNama];
+vlookupTouched = true;
 }
 if (trxLinkedCount > 0) {
 window._stokEditTouchedTrx = true;
@@ -19558,7 +19626,11 @@ const eGaransi = eKat === 'ACC' ? (entry.garansi || 'TANPA GARANSI (Cek di Tempa
 const eTotalNilai = Math.round(eQty * eModal);
 batchTotalPcs += eQty;
 batchGrandTotalRp += eTotalNilai;
-let item = window.stokOpnameItems.find(i => ((i.nama || i.namaBarang || '').trim().toUpperCase() === eNama && i.kat === eKat));
+const eNamaSlash = eNama.replace(/[\/-]/g, '/');
+let item = window.stokOpnameItems.find(i => {
+const iNm = (i.nama || i.namaBarang || '').trim().toUpperCase();
+return (iNm === eNama || iNm.replace(/[\/-]/g, '/') === eNamaSlash) && i.kat === eKat;
+});
 const modalLama = item ? Number(item.modal || 0) : 0;
 const jualLama = item ? Number(item.jual || 0) : 0;
 const sisaLama = item ? Math.max(0, Number(item.awal || 0) - Number(item.terjual || 0)) : 0;
@@ -19603,6 +19675,7 @@ window.markLocalEntityEdited('stok', item);
 if (window.masterVlookup && window.masterVlookup[eNama]) {
 window.masterVlookup[eNama].defModal = modalFinalTabel;
 if (jualFinalTabel > 0) window.masterVlookup[eNama].defJual = jualFinalTabel;
+vlookupTouched = true;
 }
 if (itemsToProcess.length === 1) {
 if (isAveraged) {
@@ -19676,9 +19749,13 @@ window.sortStokOpnameAlphabetical(window.stokOpnameItems);
 }
 const saveNodesPayload = {
 stok: window.stokOpnameItems,
-riwayatBelanjaStok: window.riwayatBelanjaStok,
-vlookup: window.masterVlookup
+riwayatBelanjaStok: window.riwayatBelanjaStok
 };
+if (vlookupTouched && window.masterVlookup) {
+saveNodesPayload.vlookup = window.buildSanitizedVlookupForCloud
+? window.buildSanitizedVlookupForCloud(window.masterVlookup)
+: window.masterVlookup;
+}
 if (window._stokEditTouchedTrx) {
 saveNodesPayload.transaksi = window.transaksiJurnal;
 window._stokEditTouchedTrx = false;
@@ -27221,13 +27298,84 @@ arr.push(sp);
 sparepartByTrxId.set(k, arr);
 }
 });
+const extractChronoTs = (idVal, updatedAtVal) => {
+const m = String(idVal || '').match(/\d{12,}/);
+if (m) return Number(m[0]);
+const n = Number(idVal);
+if (Number.isFinite(n) && n > 1e11) return n;
+return Number(updatedAtVal || 0);
+};
+const parseWaktuToMinutes = (waktuStr) => {
+const m = String(waktuStr || '').trim().match(/(\d{1,2})[:.](\d{2})/);
+if (!m) return -1;
+return (parseInt(m[1], 10) * 60) + parseInt(m[2], 10);
+};
+const restockHistoryByStokId = new Map();
+(window.riwayatBelanjaStok || []).forEach(r => {
+if (!r || r.isSeedAwal) return;
+const rNama = String(r.nama || r.namaBarang || '').trim().toUpperCase();
+const stMatch = findMatchingStokItem(r.id, rNama, rNama, r.kat);
+if (!stMatch) return;
+const sKey = String(stMatch.id);
+if (!restockHistoryByStokId.has(sKey)) restockHistoryByStokId.set(sKey, []);
+restockHistoryByStokId.get(sKey).push({
+isoDate: String(r.isoDate || r.tgl || '').trim(),
+ts: extractChronoTs(r.id, r.updatedAt),
+mins: parseWaktuToMinutes(r.waktu),
+prevModal: Number(r.prevModal || 0),
+modalAfter: Number(r.modalRataSetelah || r.modal || 0),
+modalBeli: Number(r.modal || 0)
+});
+});
+restockHistoryByStokId.forEach(list => {
+list.sort((a, b) => {
+if (a.isoDate !== b.isoDate) return a.isoDate.localeCompare(b.isoDate);
+if (a.ts && b.ts && a.ts !== b.ts) return a.ts - b.ts;
+return a.mins - b.mins;
+});
+});
+const resolveModalPerPcsAtTxTime = (stokObj, trxObj, recordedUnitModal) => {
+const currentModal = Number(stokObj.modal || 0);
+const hist = restockHistoryByStokId.get(String(stokObj.id));
+if (!hist || hist.length === 0) return currentModal;
+const trxDate = String(trxObj.isoDate || '').trim();
+const trxTs = extractChronoTs(trxObj.id, trxObj.updatedAt);
+const trxMins = parseWaktuToMinutes(trxObj.waktu);
+for (let i = 0; i < hist.length; i++) {
+const h = hist[i];
+if (h.prevModal <= 0) continue;
+const isAfterDate = Boolean(h.isoDate && trxDate && h.isoDate > trxDate);
+const isSameDateAfter = Boolean(
+h.isoDate === trxDate && (
+(h.ts > 0 && trxTs > 0 && h.ts > trxTs) ||
+(h.mins >= 0 && trxMins >= 0 && h.mins > trxMins)
+)
+);
+if (isAfterDate || isSameDateAfter) {
+return h.prevModal;
+}
+}
+if (recordedUnitModal > 0 && trxDate) {
+const matchedSameDayPrice = hist.some(h =>
+h.isoDate === trxDate && (
+Math.abs(h.prevModal - recordedUnitModal) <= 1 ||
+Math.abs(h.modalAfter - recordedUnitModal) <= 1 ||
+Math.abs(h.modalBeli - recordedUnitModal) <= 1
+)
+);
+if (matchedSameDayPrice) return recordedUnitModal;
+}
+return currentModal;
+};
 const anomaliTrxHariIni = [];
-const anomaliStokHistoriMap = new Map(); 
+const anomaliStokHistoriMap = new Map();
 let totalSelisihTrxHariIni = 0;
 let totalSelisihStokHistori = 0;
+let totalTrxHariIniCount = 0;
 (window.transaksiJurnal || []).forEach(t => {
 if (!t || t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT') return;
 const isToday = (t.isoDate === todayIso);
+if (isToday) totalTrxHariIniCount++;
 const ketUpper = (t.ket || '').toUpperCase().trim();
 const isPindah = Boolean(window.isTransaksiPindahSaldo && window.isTransaksiPindahSaldo(t));
 const isMutasiCab = Boolean(window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(t));
@@ -27330,36 +27478,20 @@ const modalTrxStok = t.isSplit
 ? ((t.akunKeluar1 === akunKeluarStok ? Number(t.modalSplit1 || 0) : 0) + (t.akunKeluar2 === akunKeluarStok ? Number(t.modalSplit2 || 0) : 0))
 : Number(t.hargaModal || 0);
 if (bestStokMatch) {
-const potongStokRiil = Math.round(Number(t.qty || 1) * Number(bestStokMatch.modal || 0));
+const qtyTrx = Math.max(1, Number(t.qty || 1));
+const recordedUnitModal = Math.round(modalTrxStok / qtyTrx);
+const modalAtTxTime = isToday
+? resolveModalPerPcsAtTxTime(bestStokMatch, t, recordedUnitModal)
+: recordedUnitModal;
+const potongStokRiil = isToday
+? Math.round(qtyTrx * modalAtTxTime)
+: modalTrxStok;
 keluarHarta += potongStokRiil;
-if (potongStokRiil !== modalTrxStok) {
+if (isToday && potongStokRiil !== modalTrxStok) {
 const stNama = bestStokMatch.nama || bestStokMatch.namaBarang || akunKeluarStok;
-alasanList.push(`Modal di Jurnal (${window.formatRp(modalTrxStok)}) ≠ Modal Stok Opname [${stNama}] (${t.qty || 1} × ${window.formatRp(bestStokMatch.modal)} = ${window.formatRp(potongStokRiil)})`);
+alasanList.push(`Modal di Jurnal (${window.formatRp(modalTrxStok)}) ≠ Modal Stok Opname [${stNama}] saat transaksi (${qtyTrx} × ${window.formatRp(modalAtTxTime)} = ${window.formatRp(potongStokRiil)})`);
 canFixModalStok = !t.isSplit;
 expectedModalStok = potongStokRiil;
-if (!isToday) {
-const diffHist = modalTrxStok - potongStokRiil;
-totalSelisihStokHistori += diffHist;
-const sKey = String(bestStokMatch.id);
-if (!anomaliStokHistoriMap.has(sKey)) {
-anomaliStokHistoriMap.set(sKey, {
-stok: bestStokMatch,
-countTrx: 0,
-totalQty: 0,
-sumModalJurnal: 0,
-sumModalStokSekarang: 0,
-selisihTotal: 0,
-sampleKets: new Set()
-});
-}
-const g = anomaliStokHistoriMap.get(sKey);
-g.countTrx += 1;
-g.totalQty += Number(t.qty || 1);
-g.sumModalJurnal += modalTrxStok;
-g.sumModalStokSekarang += potongStokRiil;
-g.selisihTotal += diffHist;
-if (g.sampleKets.size < 3) g.sampleKets.add(`${t.ket} (${window.formatTanggalDDMMYY(t.isoDate)})`);
-}
 }
 } else {
 alasanList.push(`Barang "${t.ket}" tidak ditemukan di Stok Opname [${akunKeluarStok}] (Stok fisik tidak terpotong, Saldo kelebihan +${window.formatRp(modalTrxStok)})`);
@@ -27402,7 +27534,13 @@ const anomaliBelanjaStok = [];
 if (!r || r.isSeedAwal) return;
 if (!r.sumberKas || String(r.sumberKas).includes('TIDAK POTONG SALDO')) return;
 const rNama = (r.nama || r.namaBarang || '').trim().toUpperCase();
-const stokMatch = (window.stokOpnameItems || []).find(s => String(s.id) === String(r.id) || (((s.nama || s.namaBarang || '').trim().toUpperCase() === rNama) && s.kat === r.kat));
+const rNamaSlash = rNama.replace(/[\/-]/g, '/');
+const stokMatch = (window.stokOpnameItems || []).find(s => {
+if (!s) return false;
+if (String(s.id) === String(r.id)) return true;
+const sNama = (s.nama || s.namaBarang || '').trim().toUpperCase();
+return (sNama === rNama || sNama.replace(/[\/-]/g, '/') === rNamaSlash) && s.kat === r.kat;
+});
 const totR = Number(r.total || 0);
 if (!stokMatch) {
 anomaliBelanjaStok.push({
@@ -27429,6 +27567,7 @@ return act.includes('STOK') || act.includes('UTANG') || act.includes('PIUTANG') 
 return {
 anomaliTrxHariIni,
 totalSelisihTrxHariIni,
+totalTrxHariIniCount,
 anomaliStokHistori: Array.from(anomaliStokHistoriMap.values()),
 totalSelisihStokHistori,
 anomaliBelanjaStok,
@@ -27511,7 +27650,7 @@ return `
                     `;
 }).join('')
 : `<div style="background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; border-radius:8px; padding:8px 10px; font-size:11px; font-weight:700;">
-                    ✅ Semua transaksi kasir hari ini (79/79) 100% sinkron antara Cuan Harian dan Dampak Saldo (Rp 0 selisih di jurnal hari ini).
+                    ✅ Semua transaksi kasir hari ini (${Number(forensik.totalTrxHariIniCount || 0)}/${Number(forensik.totalTrxHariIniCount || 0)}) 100% sinkron antara Cuan Harian dan Dampak Saldo (Rp 0 selisih di jurnal hari ini).
                    </div>`;
 const rowsAnomaliStokHistoriHtml = forensik.anomaliStokHistori.length > 0
 ? `
