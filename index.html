@@ -6613,6 +6613,13 @@ Perubahan data master stok opname (nama, modal HPP, harga jual, stok awal, atau 
 <button type="button" class="stok-cat-pill" data-kat="ACC" onclick="setFilterKatStok('ACC')">🎧 ACC (<span id="cntStokAcc">0</span>)</button>
 </div>
 <div class="stok-search-wrap">
+<select id="stokFilterPeriodeMode" class="date-picker-input" onchange="window.onStokPeriodeFilterChange()" style="font-size:11px; padding:6px 8px; font-weight:800;">
+<option value="MONTHLY" selected>📅 Per Bulan (Tgl 1)</option>
+<option value="ALL">🌐 Total Sejak Awal</option>
+</select>
+<span id="wrapStokFilterMonth" style="display:inline-flex; align-items:center;">
+<input type="month" id="stokFilterMonthPicker" class="date-picker-input" onchange="renderAll()" style="font-size:11px; padding:5px 7px; font-weight:800;">
+</span>
 <select id="stokFilterKondisi" class="date-picker-input" onchange="renderAll()" style="font-size:11px; padding:6px 8px;">
 <option value="ALL">📊 Semua Kondisi</option>
 <option value="AMAN">✅ Stok Aman (&gt; 3)</option>
@@ -6636,9 +6643,10 @@ Perubahan data master stok opname (nama, modal HPP, harga jual, stok awal, atau 
 <tr>
 <th>KATEGORI</th>
 <th>NAMA BARANG</th>
-<th>AWAL</th>
-<th>TERJUAL</th>
-<th>SISA</th>
+<th id="thStokAwal">AWAL (TGL 1)</th>
+<th id="thStokRestok">+ RESTOK</th>
+<th id="thStokTerjual">TERJUAL</th>
+<th id="thStokSisa">SISA</th>
 <th>MODAL</th>
 <th>JUAL</th>
 <th>NILAI SISA</th>
@@ -16567,7 +16575,7 @@ const currMonth = window.getCurrentMonthIso();
 ['trxDateInput', 'rekapDatePicker', 'jurnalDatePicker', 'tiketDatePicker', 'tiketArsipDatePicker', 'tiketCancelArsipDatePicker', 'serviceDatePicker', 'opDatePicker', 'tfDatePicker', 'korDatePicker', 'setorDatePicker', 'saldoDatePicker', 'riwayatStokDatePicker', 'rekapServicePerfDate', 'rekapMutasiCabangDate', 'gabunganDatePicker', 'logFilterDate', 'shiftReportDate', 'tglMasukServis'].forEach(id => {
 const el = document.getElementById(id); if (el) el.value = today;
 });
-['rekapMonthPicker', 'rekapSektorMonthPicker', 'jurnalMonthPicker', 'tiketMonthPicker', 'tiketArsipMonthPicker', 'tiketCancelArsipMonthPicker', 'serviceMonthPicker', 'opMonthPicker', 'tfMonthPicker', 'korMonthPicker', 'setorMonthPicker', 'saldoMonthPicker', 'piutangArsipMonthPicker', 'riwayatStokMonthPicker', 'rekapServicePerfMonth', 'rekapMutasiCabangMonth', 'gabunganMonthPicker'].forEach(id => {
+['rekapMonthPicker', 'rekapSektorMonthPicker', 'jurnalMonthPicker', 'tiketMonthPicker', 'tiketArsipMonthPicker', 'tiketCancelArsipMonthPicker', 'serviceMonthPicker', 'opMonthPicker', 'tfMonthPicker', 'korMonthPicker', 'setorMonthPicker', 'saldoMonthPicker', 'piutangArsipMonthPicker', 'riwayatStokMonthPicker', 'stokFilterMonthPicker', 'rekapServicePerfMonth', 'rekapMutasiCabangMonth', 'gabunganMonthPicker'].forEach(id => {
 const el = document.getElementById(id); if (el) el.value = currMonth;
 });
 if (typeof window.initUniversalDateMonthSteppers === 'function') {
@@ -24331,10 +24339,31 @@ const btnClearStok = document.getElementById('btnClearStokSearch');
 if (btnClearStok) {
 btnClearStok.style.display = (searchStokQuery || activeKatFilter !== 'ALL' || kondisiFilter !== 'ALL') ? 'block' : 'none';
 }
+const stokPeriodeMode = document.getElementById('stokFilterPeriodeMode')?.value || 'MONTHLY';
+const stokMonthEl = document.getElementById('stokFilterMonthPicker');
+const stokTargetMonth = (stokMonthEl && stokMonthEl.value) ? stokMonthEl.value : window.getCurrentMonthIso();
+if (stokMonthEl && !stokMonthEl.value) stokMonthEl.value = stokTargetMonth;
+const wrapStokMonthEl = document.getElementById('wrapStokFilterMonth');
+if (wrapStokMonthEl) wrapStokMonthEl.style.display = stokPeriodeMode === 'MONTHLY' ? 'inline-flex' : 'none';
+const isStokMonthlyView = stokPeriodeMode === 'MONTHLY';
+const thStokAwalEl = document.getElementById('thStokAwal');
+const thStokRestokEl = document.getElementById('thStokRestok');
+const thStokTerjualEl = document.getElementById('thStokTerjual');
+const thStokSisaEl = document.getElementById('thStokSisa');
+if (thStokAwalEl) thStokAwalEl.innerText = isStokMonthlyView ? 'AWAL (TGL 1)' : 'AWAL';
+if (thStokRestokEl) thStokRestokEl.style.display = isStokMonthlyView ? '' : 'none';
+if (thStokTerjualEl) thStokTerjualEl.innerText = isStokMonthlyView ? 'TERJUAL (BLN)' : 'TERJUAL';
+if (thStokSisaEl) thStokSisaEl.innerText = (isStokMonthlyView && stokTargetMonth !== window.getCurrentMonthIso()) ? 'SISA AKHIR BLN' : 'SISA';
+
+const monthlyStokMap = isStokMonthlyView && typeof window.computeStokOpnameMonthlyStats === 'function'
+? window.computeStokOpnameMonthlyStats(stokTargetMonth)
+: null;
+
 const bStok = document.getElementById('bodyStokOpname');
 if (bStok) {
 let filteredStokList = (window.stokOpnameItems || []).filter(s => {
-const sisa = Number(s.awal || 0) - Number(s.terjual || 0);
+const mStat = monthlyStokMap ? monthlyStokMap.get(String(s.id)) : null;
+const sisa = mStat ? mStat.sisaAkhir : (Number(s.awal || 0) - Number(s.terjual || 0));
 const namaItem = (s.nama || s.namaBarang || '').toUpperCase();
 const katItem = (s.kat || '').toUpperCase();
 const modalStr = String(s.modal || '');
@@ -24356,11 +24385,21 @@ window.sortStokOpnameAlphabetical(filteredStokList);
 }
 let filteredNilaiTotal = 0;
 let filteredPcsTotal = 0;
+let filteredTerjualBulanTotal = 0;
+let filteredRestokBulanTotal = 0;
 bStok.innerHTML = filteredStokList.map(s => {
-const sisa = Number(s.awal || 0) - Number(s.terjual || 0);
+const mStat = monthlyStokMap ? monthlyStokMap.get(String(s.id)) : null;
+const awalDisplay = mStat ? mStat.awalBulan : Number(s.awal || 0);
+const restokDisplay = mStat ? mStat.restokBulan : 0;
+const returMasukDisplay = mStat ? mStat.returMasukBulan : 0;
+const terjualDisplay = mStat ? mStat.terjualMurniBulan : Number(s.terjual || 0);
+const mutasiKeluarDisplay = mStat ? mStat.mutasiKeluarBulan : 0;
+const sisa = mStat ? mStat.sisaAkhir : (Number(s.awal || 0) - Number(s.terjual || 0));
 const nilai = sisa * Number(s.modal || 0);
 filteredNilaiTotal += nilai;
 filteredPcsTotal += Math.max(0, sisa);
+filteredTerjualBulanTotal += Math.max(0, terjualDisplay);
+filteredRestokBulanTotal += Math.max(0, restokDisplay);
 const namaItem = s.nama || s.namaBarang || '-';
 const katBadgeColor = s.kat === 'ACC' ? 'background:#FEF3C7; color:#B45309; border:1px solid #FDE68A;' : (s.kat === 'SP' ? 'background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0;' : 'background:#E0F2FE; color:#0284C7; border:1px solid #BAE6FD;');
 if (s.kat !== 'ACC' && s.garansi) {
@@ -24371,13 +24410,20 @@ const isNoGarStok = garText.toUpperCase().includes('TANPA');
 const garBadgeHtml = garText
 ? `<div style="margin-top:2px;"><span style="display:inline-block; font-size:9px; font-weight:700; padding:1px 6px; border-radius:4px; ${isNoGarStok ? 'background:#F1F5F9; color:#64748B; border:1px solid #CBD5E1;' : 'background:#ECFDF5; color:#047857; border:1px solid #A7F3D0;'}">${isNoGarStok ? '🚫 ' : '🛡️ '}${garText}</span></div>`
 : '';
+const restokCellHtml = isStokMonthlyView
+? `<td style="text-align:center;">${restokDisplay > 0 ? `<b style="color:#0284C7;">+${restokDisplay}</b>` : '<span style="color:#94A3B8;">0</span>'}${returMasukDisplay > 0 ? `<div style="font-size:9px; color:#059669; font-weight:700;">+${returMasukDisplay} retur</div>` : ''}</td>`
+: '';
+const mutasiBadgeHtml = (isStokMonthlyView && mutasiKeluarDisplay > 0)
+? `<div style="font-size:9px; color:#7C3AED; font-weight:700; white-space:nowrap;">📤 ${mutasiKeluarDisplay} cabang</div>`
+: '';
 return `
                         <tr id="row-stok-${s.id}">
                             <td><span style="padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; ${katBadgeColor}">${s.kat}</span></td>
                             <td><b>${namaItem}</b>${garBadgeHtml}</td>
-                            <td>${s.awal}</td>
-                            <td style="color:#EF4444;">${s.terjual || 0}</td>
-                            <td><b style="color:${sisa <= 0 ? '#DC2626' : (sisa <= 3 ? '#D97706' : 'inherit')};">${sisa}${sisa <= 0 ? ' (HABIS)' : (sisa <= 3 ? ' ⚠️' : '')}</b></td>
+                            <td style="text-align:center; ${awalDisplay === 0 ? 'color:#94A3B8;' : 'font-weight:700;'}">${awalDisplay}</td>
+                            ${restokCellHtml}
+                            <td style="color:#EF4444; text-align:center;"><b>${terjualDisplay}</b>${mutasiBadgeHtml}</td>
+                            <td style="text-align:center;"><b style="color:${sisa <= 0 ? '#DC2626' : (sisa <= 3 ? '#D97706' : 'inherit')};">${sisa}${sisa <= 0 ? ' (HABIS)' : (sisa <= 3 ? ' ⚠️' : '')}</b></td>
                             <td>${window.formatRp(s.modal)}</td>
                             <td>${Number(s.jual || 0) > 0 ? window.formatRp(s.jual) : '<span style="color:#94A3B8; font-size:10px; font-style:italic;">Belum diatur</span>'}</td>
                             <td class="text-kredit"><b>${window.formatRp(nilai)}</b></td>
@@ -24397,7 +24443,7 @@ return `
                             </td>
                         </tr>
                     `;
-}).join('') || `<tr><td colspan="9" style="text-align:center; color:#94A3B8; padding:16px;">Tidak ada stok yang cocok dengan filter / pencarian. <button type="button" onclick="resetFilterStokOpname()" style="margin-left:6px; background:var(--primary); color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:10.5px; font-weight:bold; cursor:pointer;">Reset Filter</button></td></tr>`;
+}).join('') || `<tr><td colspan="${isStokMonthlyView ? 10 : 9}" style="text-align:center; color:#94A3B8; padding:16px;">Tidak ada stok yang cocok dengan filter / pencarian. <button type="button" onclick="resetFilterStokOpname()" style="margin-left:6px; background:var(--primary); color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:10.5px; font-weight:bold; cursor:pointer;">Reset Filter</button></td></tr>`;
 if (typeof window.renderAntreanKirimanStokCabangUI === 'function') {
 window.renderAntreanKirimanStokCabangUI();
 }
@@ -24408,10 +24454,17 @@ const txtCountEl = document.getElementById('txtStokFilterCount');
 const txtNilaiEl = document.getElementById('txtStokFilterNilai');
 if (txtCountEl) {
 const katLabel = activeKatFilter === 'ALL' ? 'Semua Kategori' : `Kategori ${activeKatFilter}`;
-txtCountEl.innerHTML = `📦 Menampilkan <b>${filteredStokList.length}</b> dari <b>${countAllStok}</b> jenis barang (${katLabel} • Total <b>${filteredPcsTotal} Pcs</b>)`;
+let periodeTag = '🌐 Total Sejak Awal';
+if (isStokMonthlyView) {
+const partsM = String(stokTargetMonth || '').split('-');
+const namaBlnArr = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const blnLabel = partsM.length === 2 ? `${namaBlnArr[Math.max(0, parseInt(partsM[1], 10) - 1)] || partsM[1]} ${partsM[0]}` : stokTargetMonth;
+periodeTag = `📅 ${blnLabel} • Restok: +${filteredRestokBulanTotal} • Terjual: ${filteredTerjualBulanTotal} Pcs`;
+}
+txtCountEl.innerHTML = `📦 <b>${filteredStokList.length}</b>/${countAllStok} barang (${katLabel} • Sisa <b>${filteredPcsTotal} Pcs</b>) • <span style="color:#0369A1; font-weight:800;">${periodeTag}</span>`;
 }
 if (txtNilaiEl) {
-txtNilaiEl.innerHTML = `💰 Nilai Stok Terfilter: <b>${window.formatRp(filteredNilaiTotal)}</b>`;
+txtNilaiEl.innerHTML = `💰 Nilai Sisa Stok: <b>${window.formatRp(filteredNilaiTotal)}</b>`;
 }
 }
 const tRiwayatStok = document.getElementById('tabelRiwayatBelanjaStok');
@@ -33726,6 +33779,192 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
         // --- FITUR FILTER STOK OPNAME & PENCARIAN PINTAR (FIND ALA EXCEL) ---
         window._stokActiveKatFilter = 'ALL';
         window._globalFindActiveTab = 'ALL';
+
+        window.onStokPeriodeFilterChange = function() {
+            const mode = document.getElementById('stokFilterPeriodeMode')?.value || 'MONTHLY';
+            const wrap = document.getElementById('wrapStokFilterMonth');
+            const mEl = document.getElementById('stokFilterMonthPicker');
+            if (mEl && !mEl.value && typeof window.getCurrentMonthIso === 'function') {
+                mEl.value = window.getCurrentMonthIso();
+            }
+            if (wrap) wrap.style.display = mode === 'MONTHLY' ? 'inline-flex' : 'none';
+            window.renderAll();
+        };
+
+        window.computeStokOpnameMonthlyStats = function(targetMonth) {
+            const ymTarget = String(targetMonth || (typeof window.getCurrentMonthIso === 'function' ? window.getCurrentMonthIso() : '')).slice(0, 7);
+            const extractYm = (rawDate) => {
+                const s = String(rawDate || '').trim();
+                if (!s) return '';
+                if (/^\d{4}-\d{2}/.test(s)) return s.slice(0, 7);
+                const mDmy = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+                if (mDmy) {
+                    const mm = String(mDmy[2]).padStart(2, '0');
+                    return `${mDmy[3]}-${mm}`;
+                }
+                return '';
+            };
+
+            const stokList = window.stokOpnameItems || [];
+            const akunStokSet = new Set(['VOUCHER', 'SP', 'ACC']);
+            const stokByIdMap = new Map();
+            const stokByKatNameMap = new Map();
+            const stokByKatSlashMap = new Map();
+            const stokByAnyNameMap = new Map();
+            const stokByAnySlashMap = new Map();
+            const accMap = new Map();
+
+            stokList.forEach(s => {
+                if (!s) return;
+                const key = String(s.id);
+                accMap.set(key, {
+                    sisaSekarang: Number(s.awal || 0) - Number(s.terjual || 0),
+                    restokIn: 0,
+                    returMasukIn: 0,
+                    terjualMurniIn: 0,
+                    mutasiKeluarIn: 0,
+                    restokAfter: 0,
+                    keluarAfter: 0
+                });
+                if (s.id !== undefined && s.id !== null) stokByIdMap.set(key, s);
+                const nm = String(s.nama || s.namaBarang || '').toUpperCase().trim();
+                if (!nm) return;
+                const nmSlash = nm.replace(/[\/-]/g, '/');
+                const katKey = `${s.kat || ''}||${nm}`;
+                const katSlashKey = `${s.kat || ''}||${nmSlash}`;
+                if (!stokByKatNameMap.has(katKey)) stokByKatNameMap.set(katKey, s);
+                if (!stokByKatSlashMap.has(katSlashKey)) stokByKatSlashMap.set(katSlashKey, s);
+                if (!stokByAnyNameMap.has(nm)) stokByAnyNameMap.set(nm, s);
+                if (!stokByAnySlashMap.has(nmSlash)) stokByAnySlashMap.set(nmSlash, s);
+            });
+
+            const findMatch = (idRef, namaRef, ketUpper, filterKat) => {
+                if (idRef !== undefined && idRef !== null && idRef !== '') {
+                    const byId = stokByIdMap.get(String(idRef));
+                    if (byId) return byId;
+                }
+                if (namaRef) {
+                    const cleanNamaRef = String(namaRef).toUpperCase().trim();
+                    if (cleanNamaRef) {
+                        const cleanSlashRef = cleanNamaRef.replace(/[\/-]/g, '/');
+                        if (filterKat) {
+                            const m1 = stokByKatNameMap.get(`${filterKat}||${cleanNamaRef}`) || stokByKatSlashMap.get(`${filterKat}||${cleanSlashRef}`);
+                            if (m1) return m1;
+                        } else {
+                            const m2 = stokByAnyNameMap.get(cleanNamaRef) || stokByAnySlashMap.get(cleanSlashRef);
+                            if (m2) return m2;
+                        }
+                    }
+                }
+                const cleanKet = String(ketUpper || '').toUpperCase().trim();
+                if (!cleanKet) return null;
+                const ketSlash = cleanKet.replace(/[\/-]/g, '/');
+                if (filterKat) {
+                    return stokByKatNameMap.get(`${filterKat}||${cleanKet}`) || stokByKatSlashMap.get(`${filterKat}||${ketSlash}`) || null;
+                }
+                return stokByAnyNameMap.get(cleanKet) || stokByAnySlashMap.get(ketSlash) || null;
+            };
+
+            const recordOut = (stokObj, ym, qty, isMutasiCabang) => {
+                if (!stokObj || !ym) return;
+                const b = accMap.get(String(stokObj.id));
+                if (!b) return;
+                const q = Number(qty || 0);
+                if (ym === ymTarget) {
+                    if (isMutasiCabang) b.mutasiKeluarIn += q;
+                    else b.terjualMurniIn += q;
+                } else if (ym > ymTarget) {
+                    b.keluarAfter += q;
+                }
+            };
+
+            const recordReturMasuk = (stokObj, ym, qty) => {
+                if (!stokObj || !ym) return;
+                const b = accMap.get(String(stokObj.id));
+                if (!b) return;
+                const q = Number(qty || 0);
+                if (ym === ymTarget) b.returMasukIn += q;
+                else if (ym > ymTarget) b.keluarAfter -= q;
+            };
+
+            // 1. Hitung semua Restok / Belanja / Terima Kiriman Cabang dari riwayatBelanjaStok
+            (window.riwayatBelanjaStok || []).forEach(r => {
+                if (!r) return;
+                const ym = extractYm(r.isoDate || r.tgl || '');
+                if (!ym) return;
+                const matched = findMatch(null, r.nama || r.namaBarang, '', String(r.kat || '').toUpperCase().trim());
+                if (!matched) return;
+                const b = accMap.get(String(matched.id));
+                if (!b) return;
+                const q = Number(r.qty || 0);
+                if (ym === ymTarget) b.restokIn += q;
+                else if (ym > ymTarget) b.restokAfter += q;
+            });
+
+            // 2. Hitung semua Penjualan, Piutang Barang, Retur ACC, & Mutasi Kirim Cabang dari transaksiJurnal
+            const piutangInitIdSet = new Set();
+            (window.transaksiJurnal || []).forEach(t => {
+                if (!t) return;
+                if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT') {
+                    if (t.id !== undefined) piutangInitIdSet.add(String(t.id));
+                    if (t.idPiutangRef !== undefined) piutangInitIdSet.add(String(t.idPiutangRef));
+                }
+                const ym = extractYm(t.isoDate || t.tgl || '');
+                if (!ym) return;
+                const ketUpper = String(t.ket || '').toUpperCase().trim();
+                const isPelunasanPiutang = Boolean(t.idPiutangRef || t.kat === 'PIUTANG' || t.akunKeluar1 === 'PIUTANG' || ketUpper.includes('[PELUNASAN UTANG]'));
+                if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT') {
+                    const hasValidParentPiutang = !t.idPiutangRef || (window.piutangList || []).some(p => String(p.id) === String(t.idPiutangRef));
+                    if (hasValidParentPiutang && akunStokSet.has(t.akunKeluar1)) {
+                        const matchedUtang = findMatch(t.idStokRef, t.namaBarangStok, ketUpper, t.akunKeluar1);
+                        if (matchedUtang) recordOut(matchedUtang, ym, Number(t.qty || 1), false);
+                    }
+                } else if (t.isReturAcc) {
+                    if (t.kondisiReturLama === 'MASUK_STOK' && (t.idStokReturMasukRef || t.namaBarangReturLama)) {
+                        const stokReturMasuk = findMatch(t.idStokReturMasukRef, t.namaBarangReturLama, '', 'ACC');
+                        if (stokReturMasuk) recordReturMasuk(stokReturMasuk, ym, Number(t.qtyReturMasuk || t.qtyReturLama || 1));
+                    }
+                    if ((t.modeSolusiRetur === 'TUKAR_BARANG' || !t.modeSolusiRetur) && (t.idStokRef || t.namaBarangStok)) {
+                        const stokPengganti = findMatch(t.idStokRef, t.namaBarangStok, '', 'ACC');
+                        if (stokPengganti) recordOut(stokPengganti, ym, Number(t.qty || 1), false);
+                    }
+                } else if (!t.isPindahSaldo && !isPelunasanPiutang) {
+                    const akunKeluarStok = akunStokSet.has(t.akunKeluar1) ? t.akunKeluar1 : (akunStokSet.has(t.akunKeluar2) ? t.akunKeluar2 : null);
+                    if (akunKeluarStok) {
+                        const bestMatch = findMatch(t.idStokRef, t.namaBarangStok, ketUpper, akunKeluarStok);
+                        if (bestMatch) recordOut(bestMatch, ym, Number(t.qty || 1), Boolean(t.isMutasiStokCabang));
+                    }
+                }
+            });
+
+            // 3. Hitung Piutang Barang lama yang belum punya entri PIUTANG_INIT di jurnal
+            (window.piutangList || []).forEach(p => {
+                if (!p || !akunStokSet.has(p.sumber)) return;
+                if (piutangInitIdSet.has(String(p.id))) return;
+                const ym = extractYm(p.isoDate || p.tgl || '');
+                if (!ym) return;
+                const ketUpperP = String(p.catatan || '').toUpperCase().trim();
+                const matchedP = findMatch(p.idStokRef, p.namaBarangStok, ketUpperP, p.sumber);
+                if (matchedP) recordOut(matchedP, ym, Number(p.qty || 1), false);
+            });
+
+            // 4. Hitung mundur Sisa Akhir Bulan & Stok Awal Tgl 1 per barang (100% klop dengan Sisa Fisik Sekarang)
+            const result = new Map();
+            accMap.forEach((b, key) => {
+                const sisaAkhir = b.sisaSekarang - b.restokAfter + b.keluarAfter;
+                const awalBulan = sisaAkhir + b.terjualMurniIn + b.mutasiKeluarIn - b.restokIn - b.returMasukIn;
+                result.set(key, {
+                    awalBulan,
+                    restokBulan: b.restokIn,
+                    returMasukBulan: b.returMasukIn,
+                    terjualMurniBulan: b.terjualMurniIn,
+                    mutasiKeluarBulan: b.mutasiKeluarIn,
+                    sisaAkhir,
+                    sisaSekarang: b.sisaSekarang
+                });
+            });
+            return result;
+        };
 
         window.setFilterKatStok = function(kat) {
             window._stokActiveKatFilter = kat || 'ALL';
