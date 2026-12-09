@@ -9499,6 +9499,55 @@ return window.compareVoucherNames(namaA, namaB);
 return namaA.localeCompare(namaB, 'id', { numeric: true, sensitivity: 'base' });
 });
 };
+window.extractEntityChronoTs = function(obj) {
+if (!obj) return 0;
+const idVal = obj.id;
+const m = String(idVal || '').match(/\d{12,}/);
+if (m) return Number(m[0]);
+const n = Number(idVal);
+if (Number.isFinite(n) && n > 1e11) return n;
+return Number(obj.updatedAt || 0);
+};
+window.isTrxEligibleForStokItem = function(trx, stokItem, explicitIdRef) {
+if (!trx || !stokItem) return false;
+const startTrackTs = Number(stokItem.startTrackTs || 0);
+if (startTrackTs <= 0) return true;
+const refId = (explicitIdRef !== undefined) ? explicitIdRef : trx.idStokRef;
+if (refId !== undefined && refId !== null && refId !== '') {
+return String(refId) === String(stokItem.id);
+}
+const createdIso = String(stokItem.createdIsoDate || '').trim().slice(0, 10);
+const trxIso = String(trx.isoDate || trx.tgl || '').trim().slice(0, 10);
+if (createdIso && trxIso && /^\d{4}-\d{2}-\d{2}$/.test(trxIso) && trxIso < createdIso) {
+return false;
+}
+const trxTs = window.extractEntityChronoTs(trx);
+if (trxTs > 0 && trxTs < startTrackTs) {
+return false;
+}
+return true;
+};
+window.isRiwayatEligibleForStokItem = function(r, stokItem) {
+if (!r || !stokItem) return false;
+const startTrackTs = Number(stokItem.startTrackTs || 0);
+if (startTrackTs <= 0) return true;
+if (r.stokIdRef !== undefined && r.stokIdRef !== null && r.stokIdRef !== '') {
+return String(r.stokIdRef) === String(stokItem.id);
+}
+if (r.id !== undefined && r.id !== null && String(r.id) === String(stokItem.id)) {
+return true;
+}
+const createdIso = String(stokItem.createdIsoDate || '').trim().slice(0, 10);
+const rIso = String(r.isoDate || r.tgl || '').trim().slice(0, 10);
+if (createdIso && rIso && /^\d{4}-\d{2}-\d{2}$/.test(rIso) && rIso < createdIso) {
+return false;
+}
+const rTs = window.extractEntityChronoTs(r);
+if (rTs > 0 && rTs < startTrackTs) {
+return false;
+}
+return true;
+};
 window.transaksiJurnal = window.safeParseLs('zencell_transaksi', []);
 window.stokOpnameItems = window.sortStokOpnameAlphabetical(window.safeParseLs('zencell_stok', []));
 window.piutangList = window.safeParseLs('zencell_piutang', []);
@@ -10331,6 +10380,8 @@ terjual: Number(s.terjual || 0),
 modal: Number(s.modal || 0),
 jual: Number(s.jual || 0),
 garansi: (s.kat === 'ACC' && s.garansi) ? s.garansi : '',
+...(Number(s.startTrackTs || 0) > 0 ? { startTrackTs: Number(s.startTrackTs) } : {}),
+...(s.createdIsoDate ? { createdIsoDate: String(s.createdIsoDate) } : {}),
 updatedAt: Number(s.updatedAt || 0)
 }));
 if (isZ2InitialSeedNeeded) {
@@ -12483,6 +12534,7 @@ const jualFinalTabel = jual > 0 ? jual : jualLama;
 const garansiFinal = kat === 'ACC' ? (garansi || (existingItem && existingItem.garansi ? existingItem.garansi : 'TANPA GARANSI (Cek di Tempat)')) : '';
 const newRiwayat = {
 id: nowTs,
+stokIdRef: existingItem ? existingItem.id : nowTs,
 waktu: waktuInput,
 isoDate: tglInput,
 tgl: tglInput,
@@ -12518,6 +12570,8 @@ terjual: 0,
 modal: modalFinalTabel,
 jual: jualFinalTabel,
 garansi: garansiFinal,
+startTrackTs: nowTs,
+createdIsoDate: tglInput,
 updatedAt: nowTs
 };
 window.stokOpnameItems.push(newStok);
@@ -19406,7 +19460,7 @@ if (!t) return;
 const tNamaRef = String(t.namaBarangStok || '').toUpperCase().trim();
 const tKetUpper = String(t.ket || '').toUpperCase().trim();
 const isMatchById = t.idStokRef && (String(t.idStokRef) === String(oldId) || String(t.idStokRef) === String(duplicateItem.id));
-const isMatchByName = (t.akunKeluar1 === oldKat || t.akunKeluar2 === oldKat || t.kat === oldKat || t.akunKeluar1 === kat || t.akunKeluar2 === kat || t.kat === kat) && (
+const isMatchByName = (window.isTrxEligibleForStokItem(t, item) || window.isTrxEligibleForStokItem(t, duplicateItem)) && (t.akunKeluar1 === oldKat || t.akunKeluar2 === oldKat || t.kat === oldKat || t.akunKeluar1 === kat || t.akunKeluar2 === kat || t.kat === kat) && (
 tNamaRef === oldNama ||
 tNamaRef.replace(/[\/-]/g, '/') === oldSlash ||
 tKetUpper === oldNama ||
@@ -19430,7 +19484,7 @@ if (!p) return;
 const pNamaRef = String(p.namaBarangStok || '').toUpperCase().trim();
 const pCatUpper = String(p.catatan || '').toUpperCase().trim();
 const isMatchPById = p.idStokRef && (String(p.idStokRef) === String(oldId) || String(p.idStokRef) === String(duplicateItem.id));
-const isMatchPByName = (p.sumber === oldKat || p.sumber === kat) && (
+const isMatchPByName = (window.isTrxEligibleForStokItem(p, item) || window.isTrxEligibleForStokItem(p, duplicateItem)) && (p.sumber === oldKat || p.sumber === kat) && (
 pNamaRef === oldNama ||
 pNamaRef.replace(/[\/-]/g, '/') === oldSlash ||
 pCatUpper === oldNama ||
@@ -19460,10 +19514,11 @@ if (piuLinkedCount > 0) window._stokEditTouchedPiutang = true;
 (window.riwayatBelanjaStok || []).forEach(rItem => {
 if (!rItem) return;
 const rNama = (rItem.nama || rItem.namaBarang || '').trim().toUpperCase();
-if (String(rItem.id) === String(oldId) || (rNama === oldNama && rItem.kat === oldKat)) {
+if ((String(rItem.id) === String(oldId) || String(rItem.stokIdRef || '') === String(oldId) || (rNama === oldNama && rItem.kat === oldKat)) && window.isRiwayatEligibleForStokItem(rItem, item)) {
 rItem.kat = kat;
 rItem.nama = nama;
 rItem.garansi = garansi;
+rItem.stokIdRef = duplicateItem.id;
 rItem.updatedAt = nowTs;
 window.markLocalEntityEdited('riwayatBelanjaStok', rItem);
 }
@@ -19499,7 +19554,7 @@ const tNamaRef = String(t.namaBarangStok || '').toUpperCase().trim();
 const tKetUpper = String(t.ket || '').toUpperCase().trim();
 const isMatchById = t.idStokRef && String(t.idStokRef) === String(oldId);
 const belongsToOtherActiveStok = t.idStokRef && String(t.idStokRef) !== String(oldId) && activeStokIds.has(String(t.idStokRef));
-const isMatchByName = !belongsToOtherActiveStok && (t.akunKeluar1 === oldKat || t.akunKeluar2 === oldKat || t.kat === oldKat) && (
+const isMatchByName = !belongsToOtherActiveStok && window.isTrxEligibleForStokItem(t, item) && (t.akunKeluar1 === oldKat || t.akunKeluar2 === oldKat || t.kat === oldKat) && (
 tNamaRef === oldNama ||
 tNamaRef.replace(/[\/-]/g, '/') === oldSlash ||
 tKetUpper === oldNama ||
@@ -19520,7 +19575,7 @@ const pNamaRef = String(p.namaBarangStok || '').toUpperCase().trim();
 const pCatUpper = String(p.catatan || '').toUpperCase().trim();
 const isMatchPById = p.idStokRef && String(p.idStokRef) === String(oldId);
 const belongsToOtherStokP = p.idStokRef && String(p.idStokRef) !== String(oldId) && activeStokIds.has(String(p.idStokRef));
-const isMatchPByName = !belongsToOtherStokP && p.sumber === oldKat && (
+const isMatchPByName = !belongsToOtherStokP && window.isTrxEligibleForStokItem(p, item) && p.sumber === oldKat && (
 pNamaRef === oldNama ||
 pNamaRef.replace(/[\/-]/g, '/') === oldSlash ||
 pCatUpper === oldNama ||
@@ -19646,6 +19701,7 @@ const jualFinalTabel = eJual > 0 ? eJual : jualLama;
 const garansiFinal = eKat === 'ACC' ? (eGaransi || (item && item.garansi ? item.garansi : 'TANPA GARANSI (Cek di Tempat)')) : '';
 const newRiwayat = {
 id: itemTs,
+stokIdRef: item ? item.id : itemTs,
 waktu: waktuInput,
 isoDate: tglInput,
 tgl: tglInput,
@@ -19696,6 +19752,8 @@ terjual: 0,
 modal: eModal,
 jual: eJual,
 garansi: garansiFinal,
+startTrackTs: itemTs,
+createdIsoDate: tglInput,
 updatedAt: itemTs
 };
 targetHighlightId = itemTs;
@@ -20364,12 +20422,16 @@ const target = (window.stokOpnameItems || []).find(s => s.id == id);
 if (!target) return;
 const namaItem = (target.nama || target.namaBarang || '').trim().toUpperCase();
 const terjualCount = Number(target.terjual || 0);
+const sisaCount = Number(target.awal || 0) - terjualCount;
 const matchingRiwayatPotongKas = (window.riwayatBelanjaStok || []).filter(r => {
 const rNama = (r.nama || r.namaBarang || '').trim().toUpperCase();
-const isMatch = (r.id == id || (rNama === namaItem && r.kat === target.kat));
+const isMatch = (r.id == id || String(r.stokIdRef || '') === String(id) || (rNama === namaItem && r.kat === target.kat)) && window.isRiwayatEligibleForStokItem(r, target);
 return isMatch && r.sumberKas && r.sumberKas !== 'TIDAK POTONG SALDO';
 });
-if (!confirm(`Hapus stok "${namaItem}" (${target.kat}) dari daftar Tabel Stok Opname?`)) return;
+const sisaWarn = sisaCount > 0
+? `\n\n⚠️ PERHATIAN: Barang ini masih memiliki sisa ${sisaCount} Pcs (senilai ${window.formatRp(sisaCount * Number(target.modal || 0))}). Jika dihapus tanpa membatalkan belanja, nilai sisa stok ini akan berkurang dari Total Harta.`
+: '';
+if (!confirm(`Hapus stok "${namaItem}" (${target.kat}) dari daftar Tabel Stok Opname?${sisaWarn}\n\n(Info: Jika nanti barang ini diinput/beli lagi dengan nama sama, stok akan mulai bersih dari 0 terjual tanpa tertarik penjualan lama.)`)) return;
 let hapusRiwayatJuga = true;
 if (matchingRiwayatPotongKas.length > 0) {
 if (terjualCount > 0) {
@@ -20388,12 +20450,13 @@ window.stokOpnameItems = (window.stokOpnameItems || []).filter(s => s.id != id);
 if (hapusRiwayatJuga) {
 (window.riwayatBelanjaStok || []).forEach(r => {
 const rNama = (r.nama || r.namaBarang || '').trim().toUpperCase();
-if (r.id == id || (rNama === namaItem && r.kat === target.kat)) {
+if ((r.id == id || String(r.stokIdRef || '') === String(id) || (rNama === namaItem && r.kat === target.kat)) && window.isRiwayatEligibleForStokItem(r, target)) {
 window.markLocalEntityDeleted('riwayatBelanjaStok', r.id);
 }
 });
 window.riwayatBelanjaStok = (window.riwayatBelanjaStok || []).filter(r => {
-if (r.id == id) return false;
+if (!window.isRiwayatEligibleForStokItem(r, target)) return true;
+if (r.id == id || String(r.stokIdRef || '') === String(id)) return false;
 const rNama = (r.nama || r.namaBarang || '').trim().toUpperCase();
 return !(rNama === namaItem && r.kat === target.kat);
 });
@@ -24026,20 +24089,20 @@ if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT') {
 const hasValidParentPiutang = !t.idPiutangRef || (window.piutangList || []).some(p => String(p.id) === String(t.idPiutangRef));
 if (hasValidParentPiutang && akunStokSet.has(t.akunKeluar1)) {
 const matchedStokUtang = findMatchingStokItem(t.idStokRef, t.namaBarangStok, ketUpper, t.akunKeluar1);
-if (matchedStokUtang) {
+if (matchedStokUtang && window.isTrxEligibleForStokItem(t, matchedStokUtang, t.idStokRef)) {
 matchedStokUtang.terjual += Number(t.qty || 1);
 }
 }
 } else if (t.isReturAcc) {
 if (t.kondisiReturLama === 'MASUK_STOK' && (t.idStokReturMasukRef || t.namaBarangReturLama)) {
 const stokReturMasuk = findMatchingStokItem(t.idStokReturMasukRef, t.namaBarangReturLama, '', 'ACC');
-if (stokReturMasuk) {
+if (stokReturMasuk && window.isTrxEligibleForStokItem(t, stokReturMasuk, t.idStokReturMasukRef)) {
 stokReturMasuk.terjual -= Number(t.qtyReturMasuk || t.qtyReturLama || 1);
 }
 }
 if ((t.modeSolusiRetur === 'TUKAR_BARANG' || !t.modeSolusiRetur) && (t.idStokRef || t.namaBarangStok)) {
 const stokPenggantiKeluar = findMatchingStokItem(t.idStokRef, t.namaBarangStok, '', 'ACC');
-if (stokPenggantiKeluar) {
+if (stokPenggantiKeluar && window.isTrxEligibleForStokItem(t, stokPenggantiKeluar, t.idStokRef)) {
 stokPenggantiKeluar.terjual += Number(t.qty || 1);
 }
 }
@@ -24047,7 +24110,7 @@ stokPenggantiKeluar.terjual += Number(t.qty || 1);
 const akunKeluarStok = akunStokSet.has(t.akunKeluar1) ? t.akunKeluar1 : (akunStokSet.has(t.akunKeluar2) ? t.akunKeluar2 : null);
 if (akunKeluarStok) {
 const bestStokMatch = findMatchingStokItem(t.idStokRef, t.namaBarangStok, ketUpper, akunKeluarStok);
-if (bestStokMatch) {
+if (bestStokMatch && window.isTrxEligibleForStokItem(t, bestStokMatch, t.idStokRef)) {
 bestStokMatch.terjual += Number(t.qty || 1);
 }
 }
@@ -24104,7 +24167,7 @@ const hasInitJurnal = piutangInitIdSet.has(String(p.id));
 if (!hasInitJurnal) {
 const ketUpperP = (p.catatan || '').toUpperCase().trim();
 const matchedStokP = findMatchingStokItem(p.idStokRef, p.namaBarangStok, ketUpperP, p.sumber);
-if (matchedStokP) {
+if (matchedStokP && window.isTrxEligibleForStokItem(p, matchedStokP, p.idStokRef)) {
 matchedStokP.terjual += Number(p.qty || 1);
 }
 }
@@ -27314,8 +27377,8 @@ const restockHistoryByStokId = new Map();
 (window.riwayatBelanjaStok || []).forEach(r => {
 if (!r || r.isSeedAwal) return;
 const rNama = String(r.nama || r.namaBarang || '').trim().toUpperCase();
-const stMatch = findMatchingStokItem(r.id, rNama, rNama, r.kat);
-if (!stMatch) return;
+const stMatch = findMatchingStokItem(r.stokIdRef || r.id, rNama, rNama, r.kat);
+if (!stMatch || !window.isRiwayatEligibleForStokItem(r, stMatch)) return;
 const sKey = String(stMatch.id);
 if (!restockHistoryByStokId.has(sKey)) restockHistoryByStokId.set(sKey, []);
 restockHistoryByStokId.get(sKey).push({
@@ -27423,7 +27486,7 @@ alasanList.push(`Total Split Masuk (${window.formatRp(Number(t.jualSplit1 || 0) 
 if (isKasCairAkun(t.akunMasuk1)) masukHarta += Number(t.hargaJual || 0);
 if (t.kondisiReturLama === 'MASUK_STOK' && (t.idStokReturMasukRef || t.namaBarangReturLama)) {
 const stokReturMasuk = findMatchingStokItem(t.idStokReturMasukRef, t.namaBarangReturLama, '', 'ACC');
-if (stokReturMasuk) {
+if (stokReturMasuk && window.isTrxEligibleForStokItem(t, stokReturMasuk, t.idStokReturMasukRef)) {
 masukHarta += Number(t.qtyReturMasuk || t.qtyReturLama || 1) * Number(stokReturMasuk.modal || 0);
 }
 }
@@ -27450,7 +27513,7 @@ alasanList.push(`Cuan Pelunasan Piutang bernilai minus (${window.formatRp(t.cuan
 } else if (t.isReturAcc) {
 if ((t.modeSolusiRetur === 'TUKAR_BARANG' || !t.modeSolusiRetur) && (t.idStokRef || t.namaBarangStok)) {
 const stokPenggantiKeluar = findMatchingStokItem(t.idStokRef, t.namaBarangStok, '', 'ACC');
-if (stokPenggantiKeluar) {
+if (stokPenggantiKeluar && window.isTrxEligibleForStokItem(t, stokPenggantiKeluar, t.idStokRef)) {
 keluarHarta += Number(t.qty || 1) * Number(stokPenggantiKeluar.modal || 0);
 }
 }
@@ -27472,7 +27535,8 @@ alasanList.push(`Akun Keluar memakai ${t.akunKeluar1} pada transaksi biasa (tida
 }
 const akunKeluarStok = akunStokSet.has(t.akunKeluar1) ? t.akunKeluar1 : (akunStokSet.has(t.akunKeluar2) ? t.akunKeluar2 : null);
 if (akunKeluarStok) {
-const bestStokMatch = findMatchingStokItem(t.idStokRef, t.namaBarangStok, ketUpper, akunKeluarStok);
+const rawStokMatch = findMatchingStokItem(t.idStokRef, t.namaBarangStok, ketUpper, akunKeluarStok);
+const bestStokMatch = (rawStokMatch && window.isTrxEligibleForStokItem(t, rawStokMatch, t.idStokRef)) ? rawStokMatch : null;
 matchedStokObj = bestStokMatch;
 const modalTrxStok = t.isSplit
 ? ((t.akunKeluar1 === akunKeluarStok ? Number(t.modalSplit1 || 0) : 0) + (t.akunKeluar2 === akunKeluarStok ? Number(t.modalSplit2 || 0) : 0))
@@ -27548,7 +27612,7 @@ riwayat: r,
 selisih: -totR,
 alasan: `Riwayat Belanja [${r.kat}] "${rNama}" memotong saldo ${r.sumberKas} sebesar -${window.formatRp(totR)}, tetapi barangnya sudah TIDAK ADA di tabel Stok Opname!`
 });
-} else if (r.prevModal !== undefined && Number(r.qty || 0) === Number(stokMatch.awal || 0) && Number(r.prevModal) > 0 && Number(r.prevModal) !== Number(r.modal)) {
+} else if (window.isRiwayatEligibleForStokItem(r, stokMatch) && r.prevModal !== undefined && Number(r.qty || 0) === Number(stokMatch.awal || 0) && Number(r.prevModal) > 0 && Number(r.prevModal) !== Number(r.modal)) {
 anomaliBelanjaStok.push({
 riwayat: r,
 stok: stokMatch,
@@ -33584,22 +33648,22 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 if (isInitUtang) {
                     if (akunStokSet.has(t.akunKeluar1)) {
                         const st = (t.idStokRef && stokMapById.get(String(t.idStokRef))) || stokMapByName.get(`${t.akunKeluar1}||${String(t.namaBarangStok || ketUpper).toUpperCase().trim()}`);
-                        if (st) st._terjualCalc += Number(t.qty || 1);
+                        if (st && window.isTrxEligibleForStokItem(t, st, t.idStokRef)) st._terjualCalc += Number(t.qty || 1);
                     }
                 } else if (t.isReturAcc) {
                     if (t.kondisiReturLama === 'MASUK_STOK') {
                         const stIn = (t.idStokReturMasukRef && stokMapById.get(String(t.idStokReturMasukRef))) || stokMapByName.get(`ACC||${String(t.namaBarangReturLama || '').toUpperCase().trim()}`);
-                        if (stIn) stIn._terjualCalc -= Number(t.qtyReturMasuk || t.qtyReturLama || 1);
+                        if (stIn && window.isTrxEligibleForStokItem(t, stIn, t.idStokReturMasukRef)) stIn._terjualCalc -= Number(t.qtyReturMasuk || t.qtyReturLama || 1);
                     }
                     if (t.modeSolusiRetur === 'TUKAR_BARANG' || !t.modeSolusiRetur) {
                         const stOut = (t.idStokRef && stokMapById.get(String(t.idStokRef))) || stokMapByName.get(`ACC||${String(t.namaBarangStok || '').toUpperCase().trim()}`);
-                        if (stOut) stOut._terjualCalc += Number(t.qty || 1);
+                        if (stOut && window.isTrxEligibleForStokItem(t, stOut, t.idStokRef)) stOut._terjualCalc += Number(t.qty || 1);
                     }
                 } else if (!isPindah && !isPelunasan) {
                     const akStok = akunStokSet.has(t.akunKeluar1) ? t.akunKeluar1 : (akunStokSet.has(t.akunKeluar2) ? t.akunKeluar2 : null);
                     if (akStok) {
                         const st = (t.idStokRef && stokMapById.get(String(t.idStokRef))) || stokMapByName.get(`${akStok}||${String(t.namaBarangStok || ketUpper).toUpperCase().trim()}`);
-                        if (st) st._terjualCalc += Number(t.qty || 1);
+                        if (st && window.isTrxEligibleForStokItem(t, st, t.idStokRef)) st._terjualCalc += Number(t.qty || 1);
                     }
                 }
 
@@ -34031,8 +34095,8 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 if (!r) return;
                 const ym = extractYm(r.isoDate || r.tgl || '');
                 if (!ym) return;
-                const matched = findMatch(null, r.nama || r.namaBarang, '', String(r.kat || '').toUpperCase().trim());
-                if (!matched) return;
+                const matched = findMatch(r.stokIdRef || r.id, r.nama || r.namaBarang, '', String(r.kat || '').toUpperCase().trim());
+                if (!matched || !window.isRiwayatEligibleForStokItem(r, matched)) return;
                 const b = accMap.get(String(matched.id));
                 if (!b) return;
                 const q = Number(r.qty || 0);
@@ -34056,22 +34120,22 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     const hasValidParentPiutang = !t.idPiutangRef || (window.piutangList || []).some(p => String(p.id) === String(t.idPiutangRef));
                     if (hasValidParentPiutang && akunStokSet.has(t.akunKeluar1)) {
                         const matchedUtang = findMatch(t.idStokRef, t.namaBarangStok, ketUpper, t.akunKeluar1);
-                        if (matchedUtang) recordOut(matchedUtang, ym, Number(t.qty || 1), false);
+                        if (matchedUtang && window.isTrxEligibleForStokItem(t, matchedUtang, t.idStokRef)) recordOut(matchedUtang, ym, Number(t.qty || 1), false);
                     }
                 } else if (t.isReturAcc) {
                     if (t.kondisiReturLama === 'MASUK_STOK' && (t.idStokReturMasukRef || t.namaBarangReturLama)) {
                         const stokReturMasuk = findMatch(t.idStokReturMasukRef, t.namaBarangReturLama, '', 'ACC');
-                        if (stokReturMasuk) recordReturMasuk(stokReturMasuk, ym, Number(t.qtyReturMasuk || t.qtyReturLama || 1));
+                        if (stokReturMasuk && window.isTrxEligibleForStokItem(t, stokReturMasuk, t.idStokReturMasukRef)) recordReturMasuk(stokReturMasuk, ym, Number(t.qtyReturMasuk || t.qtyReturLama || 1));
                     }
                     if ((t.modeSolusiRetur === 'TUKAR_BARANG' || !t.modeSolusiRetur) && (t.idStokRef || t.namaBarangStok)) {
                         const stokPengganti = findMatch(t.idStokRef, t.namaBarangStok, '', 'ACC');
-                        if (stokPengganti) recordOut(stokPengganti, ym, Number(t.qty || 1), false);
+                        if (stokPengganti && window.isTrxEligibleForStokItem(t, stokPengganti, t.idStokRef)) recordOut(stokPengganti, ym, Number(t.qty || 1), false);
                     }
                 } else if (!t.isPindahSaldo && !isPelunasanPiutang) {
                     const akunKeluarStok = akunStokSet.has(t.akunKeluar1) ? t.akunKeluar1 : (akunStokSet.has(t.akunKeluar2) ? t.akunKeluar2 : null);
                     if (akunKeluarStok) {
                         const bestMatch = findMatch(t.idStokRef, t.namaBarangStok, ketUpper, akunKeluarStok);
-                        if (bestMatch) recordOut(bestMatch, ym, Number(t.qty || 1), Boolean(t.isMutasiStokCabang));
+                        if (bestMatch && window.isTrxEligibleForStokItem(t, bestMatch, t.idStokRef)) recordOut(bestMatch, ym, Number(t.qty || 1), Boolean(t.isMutasiStokCabang));
                     }
                 }
             });
@@ -34084,7 +34148,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 if (!ym) return;
                 const ketUpperP = String(p.catatan || '').toUpperCase().trim();
                 const matchedP = findMatch(p.idStokRef, p.namaBarangStok, ketUpperP, p.sumber);
-                if (matchedP) recordOut(matchedP, ym, Number(p.qty || 1), false);
+                if (matchedP && window.isTrxEligibleForStokItem(p, matchedP, p.idStokRef)) recordOut(matchedP, ym, Number(p.qty || 1), false);
             });
 
             // 4. Hitung mundur Sisa Akhir Bulan & Stok Awal Tgl 1 per barang (100% klop dengan Sisa Fisik Sekarang)
