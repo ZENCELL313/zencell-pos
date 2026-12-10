@@ -1545,18 +1545,77 @@ grid-template-columns: 380px 1fr;
 .laporan-pembukuan-split-grid {
 display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; margin-top: 12px;
 }
+.laporan-pembukuan-split-grid > * { min-width: 0; }
+.saldo-top-forms-grid {
+display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; margin-bottom: 12px;
+}
+.saldo-top-forms-grid > .card { margin-bottom: 0; min-width: 0; }
+@media (min-width: 768px) {
+body.laporan-fullscreen-mode:not(.saldo-sidebar-open) {
+padding-left: max(14px, calc((100vw - 1860px) / 2)) !important;
+padding-right: max(14px, calc((100vw - 1860px) / 2)) !important;
+}
+body.laporan-fullscreen-mode:not(.saldo-sidebar-open) .bottom-nav {
+max-width: min(1828px, calc(100vw - 28px)) !important;
+}
+}
 @media (min-width: 1024px) {
 .laporan-pembukuan-split-grid {
-grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+gap: 11px;
+}
+.saldo-top-forms-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#bodyPanelRaporClosingGrid {
+grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+}
+@media (min-width: 1024px) and (max-width: 1359px) {
+#sub-pembukuan-saldo table { font-size: 11.5px; }
+#sub-pembukuan-saldo th, #sub-pembukuan-saldo td { padding: 6px 6px; }
+}
+@media (min-width: 1360px) {
+.laporan-pembukuan-split-grid {
+grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+gap: 14px;
+}
+}
+@media (min-width: 1680px) {
+.laporan-pembukuan-split-grid {
+grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+gap: 16px;
+}
+}
+@media (max-width: 1580px) {
+body.saldo-sidebar-open .laporan-pembukuan-split-grid,
+body.saldo-sidebar-open .saldo-top-forms-grid {
+grid-template-columns: 1fr !important;
 }
 }
 .histori-icon-grid {
-display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+}
+@media (max-width: 767px) {
+.histori-icon-grid > .histori-icon-card:last-child:nth-child(odd) {
+grid-column: 1 / -1;
+}
+}
+@media (min-width: 768px) {
+.histori-icon-grid {
+grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+}
+@media (min-width: 1200px) {
+.histori-icon-grid {
+grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px;
+}
 }
 .histori-icon-card {
 background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
 padding: 12px 12px; cursor: pointer; text-align: left;
-display: flex; flex-direction: column; gap: 6px;
+display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+min-width: 0;
 transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 .histori-icon-card:hover {
@@ -1567,6 +1626,10 @@ box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 .histori-icon-badge {
 width: 36px; height: 36px; border-radius: 10px; display: inline-flex;
 align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.histori-modal-tabs-bar {
+padding: 8px 14px; background: #F1F5F9; border-bottom: 1px solid #CBD5E1;
+display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
 }
 .histori-modal-tab-btn {
 border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155;
@@ -1580,6 +1643,107 @@ box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
 }
 .histori-modal-panel { display: none; }
 .histori-modal-panel.active { display: block; }
+#modalLaporanHistoriOverlay .modal-content {
+max-width: min(1360px, 95vw) !important;
+width: 95vw !important;
+}
+@media (max-width: 900px) {
+#tab-laporan .summary-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+gap: 8px !important;
+}
+#tab-laporan .summary-card { min-width: 0; }
+#tab-laporan .sub-nav-tabs {
+min-width: 0;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+}
+#tab-laporan .sub-nav-tabs::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 767px) {
+body.laporan-fullscreen-mode {
+padding-left: 8px !important;
+padding-right: 8px !important;
+}
+#tab-laporan .sub-nav-bar-wrap {
+padding: 6px; gap: 6px;
+}
+#tab-laporan .sub-nav-tabs {
+width: 100%; gap: 4px;
+}
+#tab-laporan .sub-tab-btn {
+padding: 7px 8px; font-size: 10px;
+}
+#tab-laporan .sub-nav-quick-actions {
+width: 100%; border-left: none; padding-left: 0;
+justify-content: space-between;
+border-top: 1px solid rgba(255, 255, 255, 0.12);
+padding-top: 5px;
+}
+#tab-laporan .sub-quick-btn {
+flex: 1; justify-content: center; padding: 5px 6px; font-size: 9.5px;
+}
+#tab-laporan .summary-grid {
+gap: 6px !important;
+}
+#tab-laporan .summary-card {
+padding: 8px 9px !important;
+}
+#tab-laporan .summary-card .val {
+font-size: 13.5px !important;
+}
+#panelRaporClosingLaporan {
+padding: 9px 10px !important;
+}
+#bodyPanelRaporClosingGrid {
+grid-template-columns: 1fr !important;
+gap: 8px !important;
+}
+#sub-pembukuan-saldo table {
+font-size: 10.5px;
+}
+#sub-pembukuan-saldo th, #sub-pembukuan-saldo td {
+padding: 5px 5px;
+}
+#sub-rekap-saldo .row-3, #sub-rekap-saldo .row-2 {
+grid-template-columns: 1fr !important;
+}
+.histori-icon-card {
+padding: 10px 10px; gap: 6px;
+}
+.histori-icon-badge {
+width: 32px; height: 32px; font-size: 16px;
+}
+#modalLaporanHistoriOverlay .modal-content {
+width: 98vw !important;
+max-width: 98vw !important;
+max-height: 92vh !important;
+border-radius: 14px !important;
+}
+.histori-modal-tabs-bar {
+flex-wrap: nowrap !important;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+padding: 7px 10px;
+}
+.histori-modal-tabs-bar::-webkit-scrollbar { display: none; }
+#modalLaporanHistoriOverlay .histori-modal-panel table {
+font-size: 10.5px;
+}
+#modalLaporanHistoriOverlay .histori-modal-panel th,
+#modalLaporanHistoriOverlay .histori-modal-panel td {
+padding: 5px 5px;
+}
+}
+@media (max-width: 480px) {
+#lapOpsSummaryCards {
+grid-template-columns: 1fr !important;
+}
+#bodyRekapRataRataBulanan > div:first-child {
+gap: 6px !important;
+}
+}
 .tab-content, .sub-tab-content { display: none; opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; }
 .tab-content.active, .sub-tab-content.active { display: block; opacity: 1; transform: none; }
 .fab-container { position: fixed; bottom: 68px; right: 20px; z-index: 9998; width: 56px; height: 56px; pointer-events: auto; }
@@ -7012,7 +7176,7 @@ Perubahan data master stok opname (nama, modal HPP, harga jual, stok awal, atau 
 </div>
 <button type="button" onclick="window.closeLaporanHistoriModal()" style="background:rgba(255,255,255,0.14); color:#FFF; border:1px solid rgba(255,255,255,0.22); border-radius:8px; width:32px; height:32px; font-size:15px; font-weight:900; cursor:pointer; flex-shrink:0;">✕</button>
 </div>
-<div style="padding:8px 14px; background:#F1F5F9; border-bottom:1px solid #CBD5E1; display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+<div class="histori-modal-tabs-bar">
 <button type="button" id="histTabBtn_STOK" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('STOK')">📦 Belanja Stok</button>
 <button type="button" id="histTabBtn_SETORAN" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('SETORAN')">🏛️ Setoran Profit</button>
 <button type="button" id="histTabBtn_TRANSFER" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('TRANSFER')">🔀 Pindah Saldo</button>
@@ -7376,6 +7540,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </div>
 </div>
 <div id="sub-rekap-saldo" class="sub-tab-content">
+<div class="saldo-top-forms-grid">
 <div class="card">
 <div class="card-header" id="formTransferSaldoTitle">🔀 Transfer Antar Akun (Khusus Kas / Bank / E-Wallet Cair)</div>
 <p style="font-size:10.5px; color:#64748B; margin-bottom:10px; line-height:1.4;">*Akun berbasis data (<b>VOUCHER, SP, ACC, SPAREPART, PIUTANG</b>) dikunci otomatis dan tidak dapat dipindah-saldokan secara manual agar selalu sinkron 100% dengan Stok Opname, Service, & Piutang.</p>
@@ -7432,6 +7597,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </div>
 </div>
 <button type="button" class="btn" onclick="simpanPengaturanAkun()" style="background:#0284C7; margin-top:4px;">Simpan Perubahan Akun & Limit</button>
+</div>
 </div>
 <div class="card">
 <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
