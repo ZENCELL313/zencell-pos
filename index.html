@@ -1542,6 +1542,44 @@ display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start;
 grid-template-columns: 380px 1fr;
 }
 }
+.laporan-pembukuan-split-grid {
+display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; margin-top: 12px;
+}
+@media (min-width: 1024px) {
+.laporan-pembukuan-split-grid {
+grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+}
+}
+.histori-icon-grid {
+display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+}
+.histori-icon-card {
+background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+padding: 12px 12px; cursor: pointer; text-align: left;
+display: flex; flex-direction: column; gap: 6px;
+transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.histori-icon-card:hover {
+transform: translateY(-2px); border-color: var(--primary);
+box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+.histori-icon-card:active { transform: translateY(0); }
+.histori-icon-badge {
+width: 36px; height: 36px; border-radius: 10px; display: inline-flex;
+align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.histori-modal-tab-btn {
+border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155;
+padding: 5px 10px; border-radius: 8px; font-size: 10.5px; font-weight: 800;
+cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+}
+.histori-modal-tab-btn:hover { background: #E2E8F0; }
+.histori-modal-tab-btn.active {
+background: var(--primary); color: #FFFFFF; border-color: var(--primary);
+box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+}
+.histori-modal-panel { display: none; }
+.histori-modal-panel.active { display: block; }
 .tab-content, .sub-tab-content { display: none; opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; }
 .tab-content.active, .sub-tab-content.active { display: block; opacity: 1; transform: none; }
 .fab-container { position: fixed; bottom: 68px; right: 20px; z-index: 9998; width: 56px; height: 56px; pointer-events: auto; }
@@ -6965,111 +7003,24 @@ Perubahan data master stok opname (nama, modal HPP, harga jual, stok awal, atau 
 </div>
 </div>
 </div>
-<div id="tab-laporan" class="tab-content">
-<div class="sticky-subnav">
-<div class="sub-nav-bar-wrap">
-<div class="sub-nav-tabs">
-<button class="sub-tab-btn active" onclick="switchSubTab(event, 'sub-pembukuan-saldo')">📊 Pembukuan</button>
-<button class="sub-tab-btn" onclick="switchSubTab(event, 'sub-rekap-harian')">🗓️ Omset &amp; Profit</button>
-<button class="sub-tab-btn" onclick="switchSubTab(event, 'sub-rekap-saldo')">💰 Saldo</button>
-<button class="sub-tab-btn" onclick="switchSubTab(event, 'sub-vlookup')">⚙️ Vlookup</button>
-</div>
-<div class="sub-nav-quick-actions">
-<button type="button" class="sub-quick-btn" onclick="toggleSaldoSidebar()" title="Lihat Rincian Saldo Kas, Bank &amp; Aset">💰 Saldo</button>
-<button type="button" class="sub-quick-btn" onclick="toggleRightInsightSidebar()" title="Buka Radar &amp; Grafik">📊 Radar</button>
-<button type="button" class="sub-quick-btn" onclick="bukaModalGlobalFind()" title="Pencarian Cepat (Ctrl+F)">🔍 Cari</button>
-<button type="button" class="sub-quick-btn" onclick="bukaMenuSettingJSON()" title="Pengaturan Toko &amp; Backup">⚙️</button>
-</div>
-</div>
-</div>
-<div id="sub-pembukuan-saldo" class="sub-tab-content active">
-<div class="card">
-<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-<span>📊 Pembukuan Kategori, Laba Bersih &amp; Closing</span>
-<span id="rekapPeriodeRangeBadge" style="font-size:10.5px; font-weight:800; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; padding:2px 8px; border-radius:999px;">Hari Ini</span>
-</div>
-<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-<span style="font-size:10.5px; font-weight:700; opacity:0.85;">Mode Laporan:</span>
-<select id="rekapModeSelect" class="date-picker-input" onchange="toggleRekapMode(this.value)" style="padding:4px 8px; font-size:11px; font-weight:800;">
-<option value="DAILY" selected>📅 Per Hari (Harian)</option>
-<option value="WEEKLY">🗓️ Per Minggu (7 Hari)</option>
-<option value="MONTHLY">🏆 Per Bulan &amp; Closing Akhir Bulan</option>
-</select>
-<input type="date" id="rekapDatePicker" class="date-picker-input" onchange="renderAll()" style="padding:4px 8px; font-size:11px;">
-<input type="month" id="rekapMonthPicker" class="date-picker-input" style="display:none; padding:4px 8px; font-size:11px;" onchange="renderAll()">
-<button type="button" class="btn" onclick="kirimLaporanClosingWaOwner()" style="background:#059669; padding:5px 10px; font-size:10.5px; width:auto;" title="Kirim Rapor Laba Bersih &amp; Closing ke WhatsApp Owner">📲 Kirim WA Closing</button>
-<button type="button" class="btn" onclick="exportLaporanExcel()" style="background:#16A34A; padding:5px 10px; font-size:10.5px; width:auto;">📊 Download Excel</button>
-<button type="button" class="btn" onclick="exportLaporanPDF()" style="background:#0284C7; padding:5px 10px; font-size:10.5px; width:auto;">📄 Cetak PDF Laporan</button>
-</div>
-</div>
-<div class="summary-grid" style="margin-bottom:10px;">
-<div class="summary-card" onclick="window.filterJurnalBySektorCuan('')" title="Klik untuk melihat semua kategori transaksi di Jurnal Harian" style="background:#FEF3C7; border-color:#FCD34D; cursor:pointer;">
-<div class="lbl" id="lblRekapCuanTotal">TOTAL CUAN HARIAN</div>
-<div class="val text-cuan" id="valRekapCuanTotal">Rp0</div>
-<div id="subRekapCuanTotal" style="font-size:9.5px; color:#92400E; font-weight:700; margin-top:2px;">0 Transaksi</div>
-</div>
-<div class="summary-card" onclick="window.filterJurnalBySektorCuan('SEKTOR_ATM')" title="Klik untuk memfilter Jurnal Harian: Semua Kategori ATM LINK" style="background:var(--primary-light); border-color:var(--border); cursor:pointer;">
-<div class="lbl">CUAN ATM LINK 🔍</div>
-<div class="val" id="valRekapCuanAtm" style="color:var(--primary);">Rp0</div>
-<div id="subRekapCuanAtm" style="font-size:9.5px; color:#047857; font-weight:700; margin-top:2px;">0% dari total cuan</div>
-</div>
-<div class="summary-card" onclick="window.filterJurnalBySektorCuan('SEKTOR_KONTER')" title="Klik untuk memfilter Jurnal Harian: Semua Kategori KONTER" style="background:#F0FDF4; border-color:#BBF7D0; cursor:pointer;">
-<div class="lbl">CUAN KONTER 🔍</div>
-<div class="val text-kredit" id="valRekapCuanKonter">Rp0</div>
-<div id="subRekapCuanKonter" style="font-size:9.5px; color:#15803D; font-weight:700; margin-top:2px;">0% dari total cuan</div>
-</div>
-<div class="summary-card" onclick="window.filterJurnalBySektorCuan('SEKTOR_SERVICE')" title="Klik untuk memfilter Jurnal Harian: Kategori SERVICE" style="background:#FAF5FF; border-color:#E9D5FF; cursor:pointer;" colspan="2">
-<div class="lbl">CUAN SERVICE 🔍</div>
-<div class="val" id="valRekapCuanService" style="color:#9333EA;">Rp0</div>
-<div id="subRekapCuanService" style="font-size:9.5px; color:#7E22CE; font-weight:700; margin-top:2px;">0% dari total cuan</div>
-</div>
-</div>
-<div id="panelRaporClosingLaporan" style="margin-bottom:12px; padding:12px 14px; border-radius:12px; background:linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%); border:1.5px solid #BFDBFE; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #93C5FD;">
+<div id="modalLaporanHistoriOverlay" class="modal-overlay" style="z-index:99990;" onclick="if(event.target === this) window.closeLaporanHistoriModal()">
+<div class="modal-content" style="max-width:1060px; width:96vw; max-height:90vh; padding:0; display:flex; flex-direction:column; overflow:hidden;">
+<div style="padding:12px 16px; background:linear-gradient(135deg, #0F172A, #1E293B); color:#FFF; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0;">
 <div>
-<div id="lblJudulPanelClosing" style="font-size:12.5px; font-weight:900; color:#1E3A8A; display:flex; align-items:center; gap:6px;">
-🏆 RAPOR LABA BERSIH, OPERASIONAL &amp; KALKULATOR CLOSING (KEMBALI KE MODAL POKOK)
+<div id="modalLaporanHistoriTitle" style="font-size:14px; font-weight:900; letter-spacing:0.2px;">🗂️ Pusat Histori &amp; Mutasi</div>
+<div id="modalLaporanHistoriSub" style="font-size:10.5px; color:#CBD5E1; font-weight:600; margin-top:2px;">Klik tab di bawah untuk berpindah antar histori secara cepat</div>
 </div>
-<div id="lblSubJudulPanelClosing" style="font-size:10.5px; color:#475569; font-weight:600; margin-top:2px;">
-Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner, dan Sisa Profit yang siap ditarik agar kembali ke Modal Pokok.
+<button type="button" onclick="window.closeLaporanHistoriModal()" style="background:rgba(255,255,255,0.14); color:#FFF; border:1px solid rgba(255,255,255,0.22); border-radius:8px; width:32px; height:32px; font-size:15px; font-weight:900; cursor:pointer; flex-shrink:0;">✕</button>
 </div>
+<div style="padding:8px 14px; background:#F1F5F9; border-bottom:1px solid #CBD5E1; display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+<button type="button" id="histTabBtn_STOK" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('STOK')">📦 Belanja Stok</button>
+<button type="button" id="histTabBtn_SETORAN" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('SETORAN')">🏛️ Setoran Profit</button>
+<button type="button" id="histTabBtn_TRANSFER" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('TRANSFER')">🔀 Pindah Saldo</button>
+<button type="button" id="histTabBtn_KOREKSI" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('KOREKSI')">⚖️ Koreksi Saldo</button>
+<button type="button" id="histTabBtn_OPERASIONAL" class="histori-modal-tab-btn" onclick="window.openLaporanHistoriModal('OPERASIONAL')">🧾 Operasional Konter</button>
 </div>
-<div style="display:flex; gap:6px; flex-wrap:wrap;">
-<button type="button" class="btn" onclick="bukaTarikProfitClosingCepat()" style="background:#D97706; color:#FFF; padding:5px 10px; font-size:10.5px; font-weight:800; width:auto; border-radius:7px;" title="Catat Penarikan Sisa Profit oleh Owner">
-💸 Tarik / Setor Sisa Profit
-</button>
-<button type="button" class="btn" onclick="window.bukaModalBedahAuditModal()" style="background:#1E40AF; color:#FFF; padding:5px 10px; font-size:10.5px; font-weight:800; width:auto; border-radius:7px;" title="Lihat Bedah Detail Neraca Harta &amp; Modal Berputar">
-🔍 Bedah Neraca Modal
-</button>
-</div>
-</div>
-<div id="bodyPanelRaporClosingGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:10px;">
-</div>
-</div>
-<div class="table-responsive">
-<table>
-<thead>
-<tr>
-<th>KATEGORI TRANSAKSI</th>
-<th style="text-align:center;">TRX</th>
-<th style="text-align:right;">OMSET (UANG MASUK)</th>
-<th style="text-align:right;">MODAL (UANG KELUAR)</th>
-<th style="text-align:right;">CUAN (KEUNTUNGAN)</th>
-<th style="text-align:right;">PORSI &amp; RATA2 / TRX</th>
-</tr>
-</thead>
-<tbody id="bodyRekapKategori"></tbody>
-<tfoot id="footRekapKategori"></tfoot>
-</table>
-</div>
-</div>
-<div class="card mt-4">
-<div class="card-header flex justify-between items-center cursor-pointer" onclick="toggleCardCollapse('bodyStokOpnameCard', this)" style="background-color: var(--primary); color: white; opacity: 0.7;">
-<span>📦 Rekap & Histori Belanja Stok Opname</span>
-<span class="text-xs px-2 py-1 rounded" style="background: rgba(0,0,0,0.2);">Klik untuk Munculkan / Sembunyikan ▼</span>
-</div>
-<div id="bodyStokOpnameCard" class="p-3" style="display:none;">
+<div style="padding:14px; overflow-y:auto; flex:1; background:var(--card);">
+<div id="histPanel_STOK" class="histori-modal-panel">
 <div class="filter-container" style="margin-bottom:8px; justify-content:space-between;">
 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
 <span style="font-size:11px; font-weight:bold; color:var(--primary);">🔍 FILTER RIWAYAT STOK:</span>
@@ -7112,14 +7063,9 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </table>
 </div>
 </div>
-</div>
-<div class="card mt-4">
-<div class="card-header flex justify-between items-center cursor-pointer" style="background-color: #fee2e2; color: #991b1b;" onclick="toggleCardCollapse('bodySetoranOwnerCard', this)">
-<span>🏛️ Histori Setoran Profit Owner</span>
-<span class="text-xs px-2 py-1 rounded" style="background: rgba(153,27,27,0.1);">Klik untuk Sembunyikan / Munculkan ▼</span>
-</div>
-<div id="bodySetoranOwnerCard" class="p-3">
-<div class="filter-container">
+<div id="histPanel_SETORAN" class="histori-modal-panel">
+<div class="filter-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
 <span style="font-size:11px; font-weight:700; color:#991B1B;">🔍 FILTER SETORAN:</span>
 <select id="setorFilterMode" class="date-picker-input" onchange="toggleFilterSetorDate(this.value)">
 <option value="ALL" selected>📅 Semua Tanggal</option>
@@ -7128,6 +7074,8 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </select>
 <input type="date" id="setorDatePicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
 <input type="month" id="setorMonthPicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
+</div>
+<button type="button" onclick="bukaTarikProfitClosingCepat()" style="background:#D97706; color:#FFF; border:none; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:800; cursor:pointer;">+ Tarik / Setor Profit</button>
 </div>
 <div class="table-responsive">
 <table>
@@ -7145,15 +7093,223 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </table>
 </div>
 </div>
+<div id="histPanel_TRANSFER" class="histori-modal-panel">
+<div class="filter-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+<span style="font-size:11px; font-weight:700; color:var(--primary);">🔍 FILTER PINDAH SALDO:</span>
+<select id="tfFilterMode" class="date-picker-input" onchange="toggleFilterTfDate(this.value)">
+<option value="ALL" selected>📅 Semua Tanggal</option>
+<option value="DAILY">📆 Per Hari (Tanggal)</option>
+<option value="MONTHLY">🗓️ Per Bulan</option>
+</select>
+<input type="date" id="tfDatePicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
+<input type="month" id="tfMonthPicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
+</div>
+<span id="txtHistoriPindahSaldoSummary" style="font-size:11px; font-weight:800; color:#047857; background:#ECFDF5; border:1px solid #A7F3D0; padding:3px 9px; border-radius:6px;">0 Transaksi • Total: Rp0</span>
+</div>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>WAKTU</th>
+<th>TANGGAL</th>
+<th>DARI (ASAL)</th>
+<th>KE (TUJUAN)</th>
+<th>NOMINAL</th>
+<th>BIAYA ADMIN</th>
+<th>AKSI</th>
+</tr>
+</thead>
+<tbody id="bodyHistoriPindahSaldo"></tbody>
+<tfoot id="footHistoriPindahSaldo"></tfoot>
+</table>
 </div>
 </div>
-<div id="sub-rekap-harian" class="sub-tab-content">
-<div class="laporan-two-col-grid">
-<div style="display:flex; flex-direction:column; gap:12px;">
+<div id="histPanel_KOREKSI" class="histori-modal-panel">
+<div class="filter-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+<span style="font-size:11px; font-weight:700; color:#6D28D9;">🔍 FILTER KOREKSI SALDO:</span>
+<select id="korFilterMode" class="date-picker-input" onchange="toggleFilterKorDate(this.value)">
+<option value="ALL" selected>📅 Semua Tanggal</option>
+<option value="DAILY">📆 Per Hari (Tanggal)</option>
+<option value="MONTHLY">🗓️ Per Bulan</option>
+</select>
+<input type="date" id="korDatePicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
+<input type="month" id="korMonthPicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
+</div>
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+<span id="txtHistoriKoreksiSummary" style="font-size:11px; font-weight:800; color:#5B21B6; background:#F3E8FF; border:1px solid #DDD6FE; padding:3px 9px; border-radius:6px;">0 Koreksi • Net: Rp0</span>
+<button type="button" onclick="openModalKoreksiSaldo()" style="background:#7C3AED; color:#FFF; border:none; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:800; cursor:pointer;">+ Koreksi Saldo Baru</button>
+</div>
+</div>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>WAKTU</th>
+<th>TANGGAL</th>
+<th>AKUN</th>
+<th>SALDO SISTEM LAMA</th>
+<th>SELISIH (+/-)</th>
+<th>SALDO RIIL BARU</th>
+<th>KATEGORI &amp; CATATAN AUDIT</th>
+<th>OLEH</th>
+<th>AKSI (OWNER)</th>
+</tr>
+</thead>
+<tbody id="bodyHistoriKoreksiSaldo"></tbody>
+<tfoot id="footHistoriKoreksiSaldo"></tfoot>
+</table>
+</div>
+</div>
+<div id="histPanel_OPERASIONAL" class="histori-modal-panel">
+<div class="filter-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+<span style="font-size:11px; font-weight:800; color:#B91C1C;">🔍 FILTER OPERASIONAL KONTER:</span>
+<select id="lapOpsFilterMode" class="date-picker-input" onchange="window.toggleFilterLapOpsMode(this.value)">
+<option value="MONTHLY" selected>🗓️ Per Bulan</option>
+<option value="DAILY">📆 Per Hari (Tanggal)</option>
+<option value="ALL">🌐 Semua Tanggal</option>
+</select>
+<input type="month" id="lapOpsMonthPicker" class="date-picker-input" onchange="window.renderLaporanOperasionalKonter()">
+<input type="date" id="lapOpsDatePicker" class="date-picker-input" style="display:none;" onchange="window.renderLaporanOperasionalKonter()">
+<input type="text" id="lapOpsSearchInput" class="date-picker-input" placeholder="CARI BIAYA (LISTRIK, ADM, WIFI)..." oninput="window.renderLaporanOperasionalKonter()" style="min-width:175px;">
+</div>
+<button type="button" onclick="openModalOperasionalFast()" style="background:#7C3AED; color:#FFF; border:none; border-radius:6px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer;">+ Catat Operasional</button>
+</div>
+<div id="lapOpsSummaryCards" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px; margin-bottom:10px;"></div>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th style="text-align:left;">TANGGAL / WAKTU</th>
+<th style="text-align:left;">KETERANGAN BIAYA</th>
+<th style="text-align:center;">SUMBER KAS</th>
+<th style="text-align:right;">NOMINAL</th>
+<th style="text-align:center;">STATUS</th>
+<th style="text-align:center;">AKSI</th>
+</tr>
+</thead>
+<tbody id="bodyLaporanOperasionalKonter"></tbody>
+<tfoot id="footLaporanOperasionalKonter"></tfoot>
+</table>
+</div>
+<div id="lapOpsTalanganNote" style="margin-top:10px; padding:7px 10px; border-radius:8px; background:#F8FAFC; border:1px dashed #CBD5E1; font-size:10.5px; color:#64748B;"></div>
+</div>
+</div>
+</div>
+</div>
+<div id="tab-laporan" class="tab-content">
+<div class="sticky-subnav">
+<div class="sub-nav-bar-wrap">
+<div class="sub-nav-tabs">
+<button class="sub-tab-btn active" onclick="switchSubTab(event, 'sub-pembukuan-saldo')">📊 Pembukuan &amp; Profit</button>
+<button class="sub-tab-btn" onclick="switchSubTab(event, 'sub-rekap-saldo')">💰 Saldo &amp; Histori</button>
+<button class="sub-tab-btn" onclick="switchSubTab(event, 'sub-vlookup')">⚙️ Vlookup</button>
+</div>
+<div class="sub-nav-quick-actions">
+<button type="button" class="sub-quick-btn" onclick="toggleSaldoSidebar()" title="Lihat Rincian Saldo Kas, Bank &amp; Aset">💰 Saldo</button>
+<button type="button" class="sub-quick-btn" onclick="toggleRightInsightSidebar()" title="Buka Radar &amp; Grafik">📊 Radar</button>
+<button type="button" class="sub-quick-btn" onclick="bukaModalGlobalFind()" title="Pencarian Cepat (Ctrl+F)">🔍 Cari</button>
+<button type="button" class="sub-quick-btn" onclick="bukaMenuSettingJSON()" title="Pengaturan Toko &amp; Backup">⚙️</button>
+</div>
+</div>
+</div>
+<div id="sub-pembukuan-saldo" class="sub-tab-content active">
+<div class="card" style="margin-bottom:0;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span>📊 Pembukuan Kategori, Laba Bersih &amp; Closing</span>
+<span id="rekapPeriodeRangeBadge" style="font-size:10.5px; font-weight:800; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; padding:2px 8px; border-radius:999px;">Hari Ini</span>
+</div>
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+<span style="font-size:10.5px; font-weight:700; opacity:0.85;">Mode Laporan:</span>
+<select id="rekapModeSelect" class="date-picker-input" onchange="toggleRekapMode(this.value)" style="padding:4px 8px; font-size:11px; font-weight:800;">
+<option value="DAILY" selected>📅 Per Hari (Harian)</option>
+<option value="WEEKLY">🗓️ Per Minggu (7 Hari)</option>
+<option value="MONTHLY">🏆 Per Bulan &amp; Closing Akhir Bulan</option>
+</select>
+<input type="date" id="rekapDatePicker" class="date-picker-input" onchange="renderAll()" style="padding:4px 8px; font-size:11px;">
+<input type="month" id="rekapMonthPicker" class="date-picker-input" style="display:none; padding:4px 8px; font-size:11px;" onchange="renderAll()">
+<button type="button" class="btn" onclick="kirimLaporanClosingWaOwner()" style="background:#059669; padding:5px 10px; font-size:10.5px; width:auto;" title="Kirim Rapor Laba Bersih &amp; Closing ke WhatsApp Owner">📲 Kirim WA Closing</button>
+<button type="button" class="btn" onclick="exportLaporanExcel()" style="background:#16A34A; padding:5px 10px; font-size:10.5px; width:auto;">📊 Download Excel</button>
+<button type="button" class="btn" onclick="exportLaporanPDF()" style="background:#0284C7; padding:5px 10px; font-size:10.5px; width:auto;">📄 Cetak PDF Laporan</button>
+</div>
+</div>
+<div class="summary-grid" style="margin-bottom:10px;">
+<div class="summary-card" onclick="window.filterJurnalBySektorCuan('')" title="Klik untuk melihat semua kategori transaksi di Jurnal Harian" style="background:#FEF3C7; border-color:#FCD34D; cursor:pointer;">
+<div class="lbl" id="lblRekapCuanTotal">TOTAL CUAN HARIAN</div>
+<div class="val text-cuan" id="valRekapCuanTotal">Rp0</div>
+<div id="subRekapCuanTotal" style="font-size:9.5px; color:#92400E; font-weight:700; margin-top:2px;">0 Transaksi</div>
+</div>
+<div class="summary-card" onclick="window.filterJurnalBySektorCuan('SEKTOR_ATM')" title="Klik untuk memfilter Jurnal Harian: Semua Kategori ATM LINK" style="background:var(--primary-light); border-color:var(--border); cursor:pointer;">
+<div class="lbl">CUAN ATM LINK 🔍</div>
+<div class="val" id="valRekapCuanAtm" style="color:var(--primary);">Rp0</div>
+<div id="subRekapCuanAtm" style="font-size:9.5px; color:#047857; font-weight:700; margin-top:2px;">0% dari total cuan</div>
+</div>
+<div class="summary-card" onclick="window.filterJurnalBySektorCuan('SEKTOR_KONTER')" title="Klik untuk memfilter Jurnal Harian: Semua Kategori KONTER" style="background:#F0FDF4; border-color:#BBF7D0; cursor:pointer;">
+<div class="lbl">CUAN KONTER 🔍</div>
+<div class="val text-kredit" id="valRekapCuanKonter">Rp0</div>
+<div id="subRekapCuanKonter" style="font-size:9.5px; color:#15803D; font-weight:700; margin-top:2px;">0% dari total cuan</div>
+</div>
+<div class="summary-card" onclick="window.filterJurnalBySektorCuan('SEKTOR_SERVICE')" title="Klik untuk memfilter Jurnal Harian: Kategori SERVICE" style="background:#FAF5FF; border-color:#E9D5FF; cursor:pointer;" colspan="2">
+<div class="lbl">CUAN SERVICE 🔍</div>
+<div class="val" id="valRekapCuanService" style="color:#9333EA;">Rp0</div>
+<div id="subRekapCuanService" style="font-size:9.5px; color:#7E22CE; font-weight:700; margin-top:2px;">0% dari total cuan</div>
+</div>
+</div>
+<div id="panelRaporClosingLaporan" style="padding:11px 13px; border-radius:12px; background:linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%); border:1.5px solid #BFDBFE; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div>
+<div id="lblJudulPanelClosing" style="font-size:12px; font-weight:900; color:#1E3A8A; display:flex; align-items:center; gap:6px;">
+🏆 RAPOR LABA BERSIH, OPERASIONAL &amp; KALKULATOR CLOSING (KEMBALI KE MODAL POKOK)
+</div>
+<div id="lblSubJudulPanelClosing" style="font-size:10px; color:#475569; font-weight:600; margin-top:2px;">
+Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner, dan Sisa Profit yang siap ditarik agar kembali ke Modal Pokok.
+</div>
+</div>
+<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+<button type="button" class="btn" onclick="bukaTarikProfitClosingCepat()" style="background:#D97706; color:#FFF; padding:5px 10px; font-size:10.5px; font-weight:800; width:auto; border-radius:7px;" title="Catat Penarikan Sisa Profit oleh Owner">
+💸 Tarik / Setor Sisa Profit
+</button>
+<button type="button" class="btn" onclick="window.bukaModalBedahAuditModal()" style="background:#1E40AF; color:#FFF; padding:5px 10px; font-size:10.5px; font-weight:800; width:auto; border-radius:7px;" title="Lihat Bedah Detail Neraca Harta &amp; Modal Berputar">
+🔍 Bedah Neraca Modal
+</button>
+<button type="button" id="btnTogglePanelClosing" onclick="window.togglePanelClosingLaporan()" style="background:#E2E8F0; color:#334155; border:1px solid #CBD5E1; padding:5px 9px; font-size:10px; font-weight:800; border-radius:7px; cursor:pointer;" title="Sembunyikan atau tampilkan panel 3 kotak closing">▲ Lipat</button>
+</div>
+</div>
+<div id="bodyPanelRaporClosingGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; margin-top:10px; padding-top:8px; border-top:1px dashed #93C5FD;">
+</div>
+</div>
+</div>
+<div class="laporan-pembukuan-split-grid">
+<div style="display:flex; flex-direction:column; gap:12px; min-width:0;">
+<div class="card" style="margin-bottom:0;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<span>📋 REKAP KATEGORI TRANSAKSI</span>
+<span style="font-size:9.5px; font-weight:700; color:#64748B;">Mengikuti Mode Laporan di atas</span>
+</div>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>KATEGORI</th>
+<th style="text-align:center;">TRX</th>
+<th style="text-align:right;">OMSET</th>
+<th style="text-align:right;">MODAL</th>
+<th style="text-align:right;">CUAN</th>
+<th style="text-align:right;">PORSI &amp; RATA2</th>
+</tr>
+</thead>
+<tbody id="bodyRekapKategori"></tbody>
+<tfoot id="footRekapKategori"></tfoot>
+</table>
+</div>
+</div>
 <div class="card" style="margin-bottom:0;">
 <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-<span>📊 REKAP PROFIT / SEKTOR</span>
+<span>📊 REKAP PROFIT / SEKTOR &amp; RATA-RATA</span>
 <span id="badgeRekapSektorMoM" style="display:none; font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:999px;"></span>
 </div>
 <div style="display:flex; align-items:center; gap:5px;">
@@ -7174,13 +7330,11 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <tfoot id="footRekapProfitKelompok"></tfoot>
 </table>
 </div>
-</div>
-<div class="card" style="margin-bottom:0;">
-<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-<span>📈 RATA-RATA HARIAN &amp; LABA BERSIH</span>
+<div style="padding:8px 12px 2px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-top:1px solid #E2E8F0; margin-top:4px;">
+<span style="font-size:11px; font-weight:900; color:#0F172A;">📈 RATA-RATA HARIAN &amp; LABA BERSIH BULANAN</span>
 <span id="badgeRekapHariAktif" style="font-size:10px; font-weight:800; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; padding:2px 7px; border-radius:999px;">0 Hari Aktif</span>
 </div>
-<div id="bodyRekapRataRataBulanan" style="padding:10px 12px;"></div>
+<div id="bodyRekapRataRataBulanan" style="padding:8px 12px 12px;"></div>
 </div>
 <div class="card" style="margin-bottom:0;">
 <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
@@ -7190,13 +7344,17 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <div id="bodyRekapPolaHariMingguan" style="padding:10px 12px;"></div>
 </div>
 </div>
+<div style="display:flex; flex-direction:column; gap:12px; min-width:0;">
 <div class="card" style="margin-bottom:0;">
-<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px;">
 <div>
 <span>📅 REKAPAN BULANAN PER HARI (OMSET, PROFIT, CUST, TRX)</span>
 <div style="font-size:9.5px; font-weight:600; color:#64748B; margin-top:2px;">💡 Klik baris tanggal untuk langsung buka daftar transaksi hari tersebut di Jurnal</div>
 </div>
+<div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
 <div id="badgeRekapHighLowHari" style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"></div>
+<button type="button" id="btnToggleHideEmptyDays" onclick="window.toggleHideEmptyRekapDays()" style="background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; padding:3px 8px; border-radius:999px; font-size:9.5px; font-weight:800; cursor:pointer; white-space:nowrap;">👁️ Tampilkan Hari Kosong</button>
+</div>
 </div>
 <div class="table-responsive">
 <table>
@@ -7212,6 +7370,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <tbody id="bodyRekapBulananPerHari"></tbody>
 <tfoot id="footRekapBulananPerHari"></tfoot>
 </table>
+</div>
 </div>
 </div>
 </div>
@@ -7238,7 +7397,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </div>
 </div>
 <div class="form-group">
-<label>Biaya Admin / Potongan (Rp) - Opsional</label>
+<label>Biaya Admin / Potongan (Rp) - Opsional <small style="color:#7C3AED; font-weight:700;">(otomatis masuk Operasional Konter)</small></label>
 <input type="text" id="tfAdminDisplay" class="form-control" placeholder="0" inputmode="decimal" pattern="[0-9.]*" oninput="formatNominal(this, 'tfAdmin')">
 <input type="hidden" id="tfAdmin" value="0">
 </div>
@@ -7324,83 +7483,62 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </div>
 </div>
 <div class="card mt-4">
-<div class="card-header flex justify-between items-center cursor-pointer" style="background-color: var(--primary); color: white; opacity: 0.7;" onclick="toggleCardCollapse('bodyPindahSaldoCard', this)">
-<span>🔀 Histori Pindah Saldo (Transfer Balancing)</span>
-<span class="text-xs px-2 py-1 rounded" style="background: rgba(0,0,0,0.2);">Klik untuk Munculkan / Sembunyikan ▼</span>
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<span>🗂️ Pusat Histori &amp; Rekap Mutasi</span>
+<span style="font-size:10px; font-weight:700; color:#64748B;">Klik menu icon di bawah untuk buka detail</span>
 </div>
-<div id="bodyPindahSaldoCard" class="p-3" style="display:none;">
-<div class="filter-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-<span style="font-size:11px; font-weight:700; color:var(--primary);">🔍 FILTER PINDAH SALDO:</span>
-<select id="tfFilterMode" class="date-picker-input" onchange="toggleFilterTfDate(this.value)">
-<option value="ALL" selected>📅 Semua Tanggal</option>
-<option value="DAILY">📆 Per Hari (Tanggal)</option>
-<option value="MONTHLY">🗓️ Per Bulan</option>
-</select>
-<input type="date" id="tfDatePicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
-<input type="month" id="tfMonthPicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
-</div>
-<span id="txtHistoriPindahSaldoSummary" style="font-size:11px; font-weight:800; color:#047857; background:#ECFDF5; border:1px solid #A7F3D0; padding:3px 9px; border-radius:6px;">0 Transaksi • Total: Rp0</span>
-</div>
-<div class="table-responsive">
-<table>
-<thead>
-<tr>
-<th>WAKTU</th>
-<th>TANGGAL</th>
-<th>DARI (ASAL)</th>
-<th>KE (TUJUAN)</th>
-<th>NOMINAL</th>
-<th>BIAYA ADMIN</th>
-<th>AKSI</th>
-</tr>
-</thead>
-<tbody id="bodyHistoriPindahSaldo"></tbody>
-<tfoot id="footHistoriPindahSaldo"></tfoot>
-</table>
+<div style="padding:12px;">
+<div class="histori-icon-grid">
+<button type="button" class="histori-icon-card" onclick="window.openLaporanHistoriModal('STOK')">
+<div style="display:flex; align-items:center; gap:9px;">
+<span class="histori-icon-badge" style="background:#ECFDF5; color:#059669; border:1px solid #A7F3D0;">📦</span>
+<div>
+<div style="font-size:12px; font-weight:900; color:#0F172A;">Belanja Stok</div>
+<div style="font-size:9.5px; color:#64748B; font-weight:700;">Kulakan ACC, SP, Voucher</div>
 </div>
 </div>
-</div>
-<div class="card mt-4">
-<div class="card-header flex justify-between items-center cursor-pointer" style="background: linear-gradient(135deg, #6D28D9, #4C1D95); color: white;" onclick="toggleCardCollapse('bodyKoreksiSaldoCard', this)">
-<span>⚖️ Histori Koreksi / Penyesuaian Saldo Riil (Otoritas Owner)</span>
-<span class="text-xs px-2 py-1 rounded" style="background: rgba(0,0,0,0.2);">Klik untuk Sembunyikan / Munculkan ▼</span>
-</div>
-<div id="bodyKoreksiSaldoCard" class="p-3">
-<div class="filter-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-<span style="font-size:11px; font-weight:700; color:#6D28D9;">🔍 FILTER KOREKSI SALDO:</span>
-<select id="korFilterMode" class="date-picker-input" onchange="toggleFilterKorDate(this.value)">
-<option value="ALL" selected>📅 Semua Tanggal</option>
-<option value="DAILY">📆 Per Hari (Tanggal)</option>
-<option value="MONTHLY">🗓️ Per Bulan</option>
-</select>
-<input type="date" id="korDatePicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
-<input type="month" id="korMonthPicker" class="date-picker-input" style="display:none;" onchange="renderAll()">
-</div>
-<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-<span id="txtHistoriKoreksiSummary" style="font-size:11px; font-weight:800; color:#5B21B6; background:#F3E8FF; border:1px solid #DDD6FE; padding:3px 9px; border-radius:6px;">0 Koreksi • Net: Rp0</span>
-<button type="button" onclick="openModalKoreksiSaldo()" style="background:#7C3AED; color:#FFF; border:none; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:800; cursor:pointer;">+ Koreksi Saldo Baru</button>
+<div id="histCardStatStok" style="font-size:10.5px; font-weight:800; color:#047857; background:#F0FDF4; padding:4px 8px; border-radius:7px; border:1px solid #DCFCE7;">0 catatan bulan ini</div>
+</button>
+<button type="button" class="histori-icon-card" onclick="window.openLaporanHistoriModal('SETORAN')">
+<div style="display:flex; align-items:center; gap:9px;">
+<span class="histori-icon-badge" style="background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA;">🏛️</span>
+<div>
+<div style="font-size:12px; font-weight:900; color:#0F172A;">Setoran Profit</div>
+<div style="font-size:9.5px; color:#64748B; font-weight:700;">Penarikan profit Owner</div>
 </div>
 </div>
-<div class="table-responsive">
-<table>
-<thead>
-<tr>
-<th>WAKTU</th>
-<th>TANGGAL</th>
-<th>AKUN</th>
-<th>SALDO SISTEM LAMA</th>
-<th>SELISIH (+/-)</th>
-<th>SALDO RIIL BARU</th>
-<th>KATEGORI &amp; CATATAN AUDIT</th>
-<th>OLEH</th>
-<th>AKSI (OWNER)</th>
-</tr>
-</thead>
-<tbody id="bodyHistoriKoreksiSaldo"></tbody>
-<tfoot id="footHistoriKoreksiSaldo"></tfoot>
-</table>
+<div id="histCardStatSetoran" style="font-size:10.5px; font-weight:800; color:#B91C1C; background:#FEF2F2; padding:4px 8px; border-radius:7px; border:1px solid #FEE2E2;">0 setoran bulan ini</div>
+</button>
+<button type="button" class="histori-icon-card" onclick="window.openLaporanHistoriModal('TRANSFER')">
+<div style="display:flex; align-items:center; gap:9px;">
+<span class="histori-icon-badge" style="background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE;">🔀</span>
+<div>
+<div style="font-size:12px; font-weight:900; color:#0F172A;">Pindah Saldo</div>
+<div style="font-size:9.5px; color:#64748B; font-weight:700;">Transfer antar akun kas</div>
+</div>
+</div>
+<div id="histCardStatTransfer" style="font-size:10.5px; font-weight:800; color:#1D4ED8; background:#EFF6FF; padding:4px 8px; border-radius:7px; border:1px solid #DBEAFE;">0 mutasi bulan ini</div>
+</button>
+<button type="button" class="histori-icon-card" onclick="window.openLaporanHistoriModal('KOREKSI')">
+<div style="display:flex; align-items:center; gap:9px;">
+<span class="histori-icon-badge" style="background:#F5F3FF; color:#6D28D9; border:1px solid #DDD6FE;">⚖️</span>
+<div>
+<div style="font-size:12px; font-weight:900; color:#0F172A;">Koreksi Saldo</div>
+<div style="font-size:9.5px; color:#64748B; font-weight:700;">Penyesuaian saldo riil</div>
+</div>
+</div>
+<div id="histCardStatKoreksi" style="font-size:10.5px; font-weight:800; color:#6D28D9; background:#F5F3FF; padding:4px 8px; border-radius:7px; border:1px solid #EDE9FE;">0 koreksi bulan ini</div>
+</button>
+<button type="button" class="histori-icon-card" onclick="window.openLaporanHistoriModal('OPERASIONAL')">
+<div style="display:flex; align-items:center; gap:9px;">
+<span class="histori-icon-badge" style="background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;">🧾</span>
+<div>
+<div style="font-size:12px; font-weight:900; color:#0F172A;">Operasional Konter</div>
+<div style="font-size:9.5px; color:#64748B; font-weight:700;">Rekap bulanan (non-talangan)</div>
+</div>
+</div>
+<div id="histCardStatOps" style="font-size:10.5px; font-weight:800; color:#B45309; background:#FFFBEB; padding:4px 8px; border-radius:7px; border:1px solid #FEF3C7;">0 biaya bulan ini</div>
+</button>
 </div>
 </div>
 </div>
@@ -11758,7 +11896,7 @@ if (document.getElementById('editTfFastId')) document.getElementById('editTfFast
 if (document.getElementById('tfSumber_fast')) document.getElementById('tfSumber_fast').value = t.akunKeluar1 || '';
 if (document.getElementById('tfTujuan_fast')) document.getElementById('tfTujuan_fast').value = t.akunMasuk1 || '';
 const nom = Number(t.hargaJual || 0);
-const admin = Math.max(0, Number(t.hargaModal || 0) - nom);
+const admin = t.adminDipisahKeOps ? Number(t.adminNom || 0) : Math.max(0, Number(t.hargaModal || 0) - nom);
 if (document.getElementById('tfNom_fast')) document.getElementById('tfNom_fast').value = nom;
 if (document.getElementById('tfNomDisplay_fast')) document.getElementById('tfNomDisplay_fast').value = nom ? nom.toLocaleString('id-ID') : '0';
 if (document.getElementById('tfAdmin_fast')) document.getElementById('tfAdmin_fast').value = admin;
@@ -16841,10 +16979,10 @@ window.applyKpiCollapseUI(true);
 window.checkSessionLogin();
 const today = window.getTodayIso();
 const currMonth = window.getCurrentMonthIso();
-['trxDateInput', 'rekapDatePicker', 'jurnalDatePicker', 'tiketDatePicker', 'tiketArsipDatePicker', 'tiketCancelArsipDatePicker', 'serviceDatePicker', 'opDatePicker', 'tfDatePicker', 'korDatePicker', 'setorDatePicker', 'saldoDatePicker', 'riwayatStokDatePicker', 'rekapServicePerfDate', 'rekapMutasiCabangDate', 'gabunganDatePicker', 'logFilterDate', 'shiftReportDate', 'tglMasukServis'].forEach(id => {
+['trxDateInput', 'rekapDatePicker', 'jurnalDatePicker', 'tiketDatePicker', 'tiketArsipDatePicker', 'tiketCancelArsipDatePicker', 'serviceDatePicker', 'opDatePicker', 'lapOpsDatePicker', 'tfDatePicker', 'korDatePicker', 'setorDatePicker', 'saldoDatePicker', 'riwayatStokDatePicker', 'rekapServicePerfDate', 'rekapMutasiCabangDate', 'gabunganDatePicker', 'logFilterDate', 'shiftReportDate', 'tglMasukServis'].forEach(id => {
 const el = document.getElementById(id); if (el) el.value = today;
 });
-['rekapMonthPicker', 'rekapSektorMonthPicker', 'jurnalMonthPicker', 'tiketMonthPicker', 'tiketArsipMonthPicker', 'tiketCancelArsipMonthPicker', 'serviceMonthPicker', 'opMonthPicker', 'tfMonthPicker', 'korMonthPicker', 'setorMonthPicker', 'saldoMonthPicker', 'piutangArsipMonthPicker', 'riwayatStokMonthPicker', 'stokFilterMonthPicker', 'rekapServicePerfMonth', 'rekapMutasiCabangMonth', 'gabunganMonthPicker'].forEach(id => {
+['rekapMonthPicker', 'rekapSektorMonthPicker', 'jurnalMonthPicker', 'tiketMonthPicker', 'tiketArsipMonthPicker', 'tiketCancelArsipMonthPicker', 'serviceMonthPicker', 'opMonthPicker', 'lapOpsMonthPicker', 'tfMonthPicker', 'korMonthPicker', 'setorMonthPicker', 'saldoMonthPicker', 'piutangArsipMonthPicker', 'riwayatStokMonthPicker', 'stokFilterMonthPicker', 'rekapServicePerfMonth', 'rekapMutasiCabangMonth', 'gabunganMonthPicker'].forEach(id => {
 const el = document.getElementById(id); if (el) el.value = currMonth;
 });
 if (typeof window.initUniversalDateMonthSteppers === 'function') {
@@ -22451,22 +22589,36 @@ return;
 }
 const nowTs = window.getNextUniqueTs();
 const existingTf = editId ? (window.transaksiJurnal || []).find(x => x.id == editId) : null;
+const useSplitOpsAdmin = editId ? Boolean(existingTf && existingTf.adminDipisahKeOps) : true;
+const tfIdFinal = editId ? editId : ('trx_tf_' + nowTs);
+const tfWaktu = existingTf ? (existingTf.waktu || new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })) : new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+const tfIsoDate = existingTf ? (existingTf.isoDate || window.getTodayIso()) : window.getTodayIso();
 const tfTrx = {
-id: editId ? editId : 'trx_tf_' + nowTs,
-waktu: existingTf ? (existingTf.waktu || new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })) : new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }),
-isoDate: existingTf ? (existingTf.isoDate || window.getTodayIso()) : window.getTodayIso(),
+id: tfIdFinal,
+waktu: tfWaktu,
+isoDate: tfIsoDate,
 ket: `[PINDAH SALDO] ${sumber} ➔ ${tujuan}`, qty: 1, kat: 'PINDAH_SALDO', isNewCustomer: false,
-hargaJual: nom, akunMasuk1: tujuan, jualSplit1: nom, hargaModal: nom + admin, akunKeluar1: sumber, modalSplit1: nom + admin, cuan: -admin, isSplit: false, isPindahSaldo: true,
+hargaJual: nom, akunMasuk1: tujuan, jualSplit1: nom,
+hargaModal: useSplitOpsAdmin ? nom : (nom + admin),
+akunKeluar1: sumber,
+modalSplit1: useSplitOpsAdmin ? nom : (nom + admin),
+cuan: useSplitOpsAdmin ? 0 : -admin,
+isSplit: false, isPindahSaldo: true,
+...(useSplitOpsAdmin ? { adminDipisahKeOps: true, adminNom: admin, idOpsAdminRef: (existingTf && existingTf.idOpsAdminRef) || '' } : {}),
 updatedAt: nowTs
 };
+let opsTouched = false;
+if (useSplitOpsAdmin && typeof window.syncAdminPindahSaldoToOperasional === 'function') {
+opsTouched = window.syncAdminPindahSaldoToOperasional(tfTrx, admin, sumber, tujuan, nowTs);
+}
 if (editId) {
 const idx = window.transaksiJurnal.findIndex(x => x.id == editId);
 if (idx !== -1) window.transaksiJurnal[idx] = tfTrx;
 else window.transaksiJurnal.unshift(tfTrx);
-window.catatLogAktivitas('EDIT PINDAH SALDO', `Mengubah pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)})`);
+window.catatLogAktivitas('EDIT PINDAH SALDO', `Mengubah pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)}${admin > 0 ? ', adm ' + window.formatRp(admin) : ''})`);
 } else {
 window.transaksiJurnal.unshift(tfTrx);
-window.catatLogAktivitas('PINDAH SALDO', `Transfer saldo dari ${sumber} ke ${tujuan} sebesar ${window.formatRp(nom)}`);
+window.catatLogAktivitas('PINDAH SALDO', `Transfer saldo dari ${sumber} ke ${tujuan} sebesar ${window.formatRp(nom)}${admin > 0 ? ' (Adm ' + window.formatRp(admin) + ' ➔ Operasional)' : ''}`);
 }
 window.markLocalTrxEdited(tfTrx);
 document.getElementById('tfNomDisplay_fast').value = '';
@@ -22476,9 +22628,13 @@ document.getElementById('tfAdmin_fast').value = '0';
 if (document.getElementById('editTfFastId')) document.getElementById('editTfFastId').value = '';
 if (window.closeModalTfFast) window.closeModalTfFast();
 if (window.triggerBlinkMutasiAkun) window.triggerBlinkMutasiAkun([sumber, tujuan], 10000);
+if (opsTouched) {
+window.saveMultipleFirebaseNodes({ transaksi: window.transaksiJurnal, operasional: window.operasionalList }, false);
+} else {
 window.saveToFirebaseNode('transaksi', window.transaksiJurnal);
+}
 window.renderAll();
-if (window.showToast) window.showToast(`✅ Pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)}) berhasil disimpan!`, "success");
+if (window.showToast) window.showToast(`✅ Pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)}) berhasil disimpan${(useSplitOpsAdmin && admin > 0) ? ` • Biaya adm ${window.formatRp(admin)} otomatis masuk Operasional!` : '!'}`, "success");
 }
 window.toggleVlookupSplitForm = function(isSplit) {
 const box = document.getElementById('boxVlookupSplitAdvanced');
@@ -22685,9 +22841,61 @@ if (btnSubmit) btnSubmit.innerText = 'Transfer Saldo';
 const btnCancel = document.getElementById('btnCancelEditTf');
 if (btnCancel) btnCancel.style.display = 'none';
 };
+window.syncAdminPindahSaldoToOperasional = function(tfTrx, adminNom, sumber, tujuan, nowTs) {
+if (!window.operasionalList) window.operasionalList = [];
+const linkedIdx = window.operasionalList.findIndex(op =>
+op && (
+(op.refPindahSaldoId && String(op.refPindahSaldoId) === String(tfTrx.id)) ||
+(tfTrx.idOpsAdminRef && String(op.id) === String(tfTrx.idOpsAdminRef))
+)
+);
+const cleanAdm = Math.max(0, Number(adminNom || 0));
+if (cleanAdm > 0) {
+if (linkedIdx !== -1) {
+const existingOp = window.operasionalList[linkedIdx];
+existingOp.nominal = cleanAdm;
+existingOp.sumber = sumber;
+existingOp.ket = `BIAYA ADMIN PINDAH SALDO (${sumber} ➔ ${tujuan})`;
+existingOp.jenis = 'BIAYA_TOKO';
+existingOp.isoDate = tfTrx.isoDate;
+existingOp.tgl = tfTrx.isoDate;
+existingOp.refPindahSaldoId = tfTrx.id;
+existingOp.updatedAt = nowTs;
+tfTrx.idOpsAdminRef = existingOp.id;
+window.markLocalEntityEdited('operasional', existingOp);
+} else {
+const opId = window.getNextUniqueTs();
+const newOp = {
+id: opId,
+refPindahSaldoId: tfTrx.id,
+waktu: tfTrx.waktu,
+isoDate: tfTrx.isoDate,
+tgl: tfTrx.isoDate,
+ket: `BIAYA ADMIN PINDAH SALDO (${sumber} ➔ ${tujuan})`,
+jenis: 'BIAYA_TOKO',
+nominal: cleanAdm,
+sumber: sumber,
+status: 'BELUM DIGANTI',
+updatedAt: nowTs
+};
+tfTrx.idOpsAdminRef = opId;
+window.operasionalList.unshift(newOp);
+window.markLocalEntityEdited('operasional', newOp);
+}
+return true;
+} else if (linkedIdx !== -1) {
+const removedOp = window.operasionalList[linkedIdx];
+window.markLocalEntityDeleted('operasional', removedOp.id);
+window.operasionalList.splice(linkedIdx, 1);
+tfTrx.idOpsAdminRef = '';
+return true;
+}
+return false;
+};
 window.editPindahSaldo = function(idTf) {
 const t = (window.transaksiJurnal || []).find(item => item.id == idTf);
 if (!t) return;
+if (typeof window.closeLaporanHistoriModal === 'function') window.closeLaporanHistoriModal();
 const editEl = document.getElementById('editTfId');
 if (editEl) editEl.value = t.id;
 const elSumber = document.getElementById('tfSumber');
@@ -22695,7 +22903,7 @@ const elTujuan = document.getElementById('tfTujuan');
 if (elSumber) elSumber.value = t.akunKeluar1 || '';
 if (elTujuan) elTujuan.value = t.akunMasuk1 || '';
 const nom = Number(t.hargaJual || 0);
-const admin = Math.max(0, Number(t.hargaModal || 0) - nom);
+const admin = t.adminDipisahKeOps ? Number(t.adminNom || 0) : Math.max(0, Number(t.hargaModal || 0) - nom);
 if (document.getElementById('tfNom')) document.getElementById('tfNom').value = nom;
 if (document.getElementById('tfNomDisplay')) document.getElementById('tfNomDisplay').value = nom ? nom.toLocaleString('id-ID') : '0';
 if (document.getElementById('tfAdmin')) document.getElementById('tfAdmin').value = admin;
@@ -22712,12 +22920,28 @@ if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
 window.hapusPindahSaldo = function(idTf) {
 const t = (window.transaksiJurnal || []).find(item => item.id == idTf);
 if (!t) return;
-if (confirm(`Hapus histori pindah saldo "${t.akunKeluar1} ➔ ${t.akunMasuk1}" sebesar ${window.formatRp(t.hargaJual)}?`)) {
+const linkedOps = (window.operasionalList || []).filter(op =>
+op && (
+(op.refPindahSaldoId && String(op.refPindahSaldoId) === String(t.id)) ||
+(t.idOpsAdminRef && String(op.id) === String(t.idOpsAdminRef))
+)
+);
+const extraWarn = linkedOps.length > 0
+? `\n\n(Catatan Biaya Admin di Operasional Konter sebesar ${window.formatRp(linkedOps.reduce((a, b) => a + Number(b.nominal || 0), 0))} juga akan ikut terhapus otomatis.)`
+: '';
+if (confirm(`Hapus histori pindah saldo "${t.akunKeluar1} ➔ ${t.akunMasuk1}" sebesar ${window.formatRp(t.hargaJual)}?${extraWarn}`)) {
 window.markLocalTrxDeleted(idTf);
 window.catatLogAktivitas('HAPUS PINDAH SALDO', `Menghapus pindah saldo ${t.akunKeluar1} ➔ ${t.akunMasuk1} (${window.formatRp(t.hargaJual)})`);
 window.transaksiJurnal = (window.transaksiJurnal || []).filter(item => item.id != idTf);
-window.batalEditPindahSaldo();
+if (linkedOps.length > 0) {
+const delIds = new Set(linkedOps.map(op => String(op.id)));
+linkedOps.forEach(op => window.markLocalEntityDeleted('operasional', op.id));
+window.operasionalList = (window.operasionalList || []).filter(op => !op || !delIds.has(String(op.id)));
+window.saveMultipleFirebaseNodes({ transaksi: window.transaksiJurnal, operasional: window.operasionalList }, false);
+} else {
 window.saveToFirebaseNode('transaksi', window.transaksiJurnal);
+}
+window.batalEditPindahSaldo();
 window.renderAll();
 if (window.showToast) window.showToast("✅ Histori pindah saldo berhasil dihapus & saldo dipulihkan!", "success");
 }
@@ -22740,29 +22964,47 @@ return;
 }
 const nowTs = window.getNextUniqueTs();
 const existingTf = editId ? window.transaksiJurnal.find(x => x.id == editId) : null;
+const useSplitOpsAdmin = editId ? Boolean(existingTf && existingTf.adminDipisahKeOps) : true;
+const tfIdFinal = editId ? editId : ('trx_tf_' + nowTs);
+const tfWaktu = existingTf ? (existingTf.waktu || new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })) : new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+const tfIsoDate = existingTf ? (existingTf.isoDate || window.getTodayIso()) : window.getTodayIso();
 const tfTrx = {
-id: editId ? editId : 'trx_tf_' + nowTs,
-waktu: existingTf ? (existingTf.waktu || new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })) : new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }),
-isoDate: existingTf ? (existingTf.isoDate || window.getTodayIso()) : window.getTodayIso(),
+id: tfIdFinal,
+waktu: tfWaktu,
+isoDate: tfIsoDate,
 ket: `[PINDAH SALDO] ${sumber} ➔ ${tujuan}`, qty: 1, kat: 'PINDAH_SALDO', isNewCustomer: false,
-hargaJual: nom, akunMasuk1: tujuan, jualSplit1: nom, hargaModal: nom + admin, akunKeluar1: sumber, modalSplit1: nom + admin, cuan: -admin, isSplit: false, isPindahSaldo: true,
+hargaJual: nom, akunMasuk1: tujuan, jualSplit1: nom,
+hargaModal: useSplitOpsAdmin ? nom : (nom + admin),
+akunKeluar1: sumber,
+modalSplit1: useSplitOpsAdmin ? nom : (nom + admin),
+cuan: useSplitOpsAdmin ? 0 : -admin,
+isSplit: false, isPindahSaldo: true,
+...(useSplitOpsAdmin ? { adminDipisahKeOps: true, adminNom: admin, idOpsAdminRef: (existingTf && existingTf.idOpsAdminRef) || '' } : {}),
 updatedAt: nowTs
 };
+let opsTouched = false;
+if (useSplitOpsAdmin && typeof window.syncAdminPindahSaldoToOperasional === 'function') {
+opsTouched = window.syncAdminPindahSaldoToOperasional(tfTrx, admin, sumber, tujuan, nowTs);
+}
 if (editId) {
 const idx = window.transaksiJurnal.findIndex(x => x.id == editId);
 if (idx !== -1) window.transaksiJurnal[idx] = tfTrx;
 else window.transaksiJurnal.unshift(tfTrx);
-window.catatLogAktivitas('EDIT PINDAH SALDO', `Mengubah pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)})`);
+window.catatLogAktivitas('EDIT PINDAH SALDO', `Mengubah pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)}${admin > 0 ? ', adm ' + window.formatRp(admin) : ''})`);
 } else {
 window.transaksiJurnal.unshift(tfTrx);
-window.catatLogAktivitas('PINDAH SALDO', `Transfer saldo dari ${sumber} ke ${tujuan} sebesar ${window.formatRp(nom)}`);
+window.catatLogAktivitas('PINDAH SALDO', `Transfer saldo dari ${sumber} ke ${tujuan} sebesar ${window.formatRp(nom)}${admin > 0 ? ' (Adm ' + window.formatRp(admin) + ' ➔ Operasional)' : ''}`);
 }
 window.markLocalTrxEdited(tfTrx);
 window.batalEditPindahSaldo();
 if (window.triggerBlinkMutasiAkun) window.triggerBlinkMutasiAkun([sumber, tujuan], 10000);
+if (opsTouched) {
+window.saveMultipleFirebaseNodes({ transaksi: window.transaksiJurnal, operasional: window.operasionalList }, false);
+} else {
 window.saveToFirebaseNode('transaksi', window.transaksiJurnal);
+}
 window.renderAll();
-if (window.showToast) window.showToast(`✅ Pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)}) berhasil disimpan!`, "success");
+if (window.showToast) window.showToast(`✅ Pindah saldo ${sumber} ➔ ${tujuan} (${window.formatRp(nom)}) berhasil disimpan${(useSplitOpsAdmin && admin > 0) ? ` • Biaya adm ${window.formatRp(admin)} otomatis masuk Operasional!` : '!'}`, "success");
 }
 window.extractAndValidateCurrentKasirFormItem = function(existingTrx = null) {
 const selectedDate = document.getElementById('trxDateInput').value || window.getTodayIso();
@@ -25793,7 +26035,7 @@ const shownPindahSaldoList = activeTfFilter === 'ALL' ? allPindahSaldoList : dai
 let totalNomTfSb = 0, totalAdmTfSb = 0;
 const rowsTfSbHtml = shownPindahSaldoList.map(t => {
 const nom = Number(t.hargaJual || 0);
-const admin = Math.max(0, Number(t.hargaModal || 0) - nom);
+const admin = t.adminDipisahKeOps ? Number(t.adminNom || 0) : Math.max(0, Number(t.hargaModal || 0) - nom);
 totalNomTfSb += nom;
 totalAdmTfSb += admin;
 return `
@@ -25810,7 +26052,7 @@ return `
                                 </div>
                             </td>
                             <td class="text-kredit" style="font-weight:800;">${window.formatRp(nom)}</td>
-                            <td style="color:${admin > 0 ? '#EF4444' : '#94A3B8'}; font-weight:${admin > 0 ? '800' : '500'};">${admin > 0 ? window.formatRp(admin) : 'Rp0'}</td>
+                            <td style="color:${admin > 0 ? '#EF4444' : '#94A3B8'}; font-weight:${admin > 0 ? '800' : '500'};">${admin > 0 ? window.formatRp(admin) + (t.adminDipisahKeOps ? ' <span style="font-size:8.5px; background:#F3E8FF; color:#7C3AED; padding:1px 4px; border-radius:4px; font-weight:800;">Ops</span>' : '') : 'Rp0'}</td>
                             <td style="text-align:center;">
                                 <div style="display:inline-flex; gap:3px; justify-content:center;">
                                     <button type="button" onclick="openModalEditTfFast('${t.id}')" title="Edit Pindah Saldo" style="background:#F59E0B; color:#FFF; border:none; border-radius:5px; padding:3.5px 6.5px; font-size:10.5px; font-weight:800; cursor:pointer;">✏️</button>
@@ -26092,7 +26334,7 @@ let totalNominalTf = 0;
 let totalAdminTf = 0;
 bHistoriTf.innerHTML = listPindahSaldo.map(t => {
 const nom = Number(t.hargaJual || 0);
-const admin = Math.max(0, Number(t.hargaModal || 0) - nom);
+const admin = t.adminDipisahKeOps ? Number(t.adminNom || 0) : Math.max(0, Number(t.hargaModal || 0) - nom);
 totalNominalTf += nom;
 totalAdminTf += admin;
 return `
@@ -26102,7 +26344,7 @@ return `
                             <td><span style="background:#FEE2E2; color:#B91C1C; border:1px solid #FECACA; padding:2px 8px; border-radius:6px; font-weight:800; font-size:10.5px;">${t.akunKeluar1 || '-'}</span></td>
                             <td><span style="background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0; padding:2px 8px; border-radius:6px; font-weight:800; font-size:10.5px;">${t.akunMasuk1 || '-'}</span></td>
                             <td class="text-kredit"><b>${window.formatRp(nom)}</b></td>
-                            <td style="color:${admin > 0 ? '#EF4444' : '#94A3B8'}; font-weight:${admin > 0 ? '700' : '400'};">${admin > 0 ? window.formatRp(admin) : 'Rp0'}</td>
+                            <td style="color:${admin > 0 ? '#EF4444' : '#94A3B8'}; font-weight:${admin > 0 ? '700' : '400'};">${admin > 0 ? window.formatRp(admin) + (t.adminDipisahKeOps ? ' <span style="font-size:8.5px; background:#F3E8FF; color:#7C3AED; padding:1px 4px; border-radius:4px; font-weight:800;">🧾 Ops</span>' : '') : 'Rp0'}</td>
                             <td>
                                 <div style="display:flex; gap:4px; justify-content:center;">
                                     <button type="button" class="btn-edit" onclick="editPindahSaldo('${t.id}')">Edit</button>
@@ -26267,6 +26509,12 @@ return `
 }
 window.renderRekapKategoriTab();
 window.renderRekapHarianSektorTab();
+if (typeof window.renderLaporanOperasionalKonter === 'function') {
+window.renderLaporanOperasionalKonter();
+}
+if (typeof window.updateLaporanHistoriIconSummaries === 'function') {
+window.updateLaporanHistoriIconSummaries();
+}
 if (typeof window.renderRightInsightSidebar === 'function') {
 window.renderRightInsightSidebar();
 }
@@ -26479,8 +26727,8 @@ elGridClosing.innerHTML = `
                             <span style="color:#475569;">(+) Total Cuan Kotor (${rTotalTrx} Trx):</span>
                             <b style="color:#D97706;">${window.formatRp(rCuanTotal)}</b>
                         </div>
-                        <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed #CBD5E1;">
-                            <span style="color:#475569;">(-) Biaya Operasional (${rapor.countOperasional}x):</span>
+                        <div onclick="window.openLaporanHistoriModal('OPERASIONAL', '${meta.mode === 'MONTHLY' ? meta.targetMonth : (meta.targetDate || window.getTodayIso()).slice(0, 7)}')" title="Klik untuk melihat rincian Operasional Konter bulanan (tidak termasuk Dana Talangan)" style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed #CBD5E1; cursor:pointer;">
+                            <span style="color:#475569; text-decoration:underline dotted #94A3B8;">(-) Biaya Operasional (${rapor.countOperasional}x) 🔍:</span>
                             <b style="color:#DC2626;">-${window.formatRp(rapor.totalOperasional)}</b>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; background:#ECFDF5; border:1px solid #A7F3D0; padding:6px 8px; border-radius:7px;">
@@ -26619,7 +26867,7 @@ const isCurrentMonth = (targetMonth === window.getCurrentMonthIso());
 const hariShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const hariFull = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-let profitAtm = 0, profitKonter = 0, profitService = 0;
+let profitAtm = 0, profitKonter = 0, profitService = 0, profitLainLain = 0;
 let prevProfitTotal = 0, prevOmsetTotal = 0, prevCustTotal = 0, prevTrxTotal = 0;
 const prevActiveDaysSet = new Set();
 let dailyMap = {};
@@ -26639,6 +26887,7 @@ const katAsli = (t.kat && t.kat !== 'PIUTANG') ? t.kat : ((pRef && pRef.kategori
 if (window.katAtm.includes(katAsli)) profitAtm += cuanPiutang;
 else if (window.katKonter.includes(katAsli)) profitKonter += cuanPiutang;
 else if (window.katService.includes(katAsli)) profitService += cuanPiutang;
+else profitLainLain += cuanPiutang;
 if (dailyMap[iso]) dailyMap[iso].profit += cuanPiutang;
 }
 if (dailyMap[iso]) {
@@ -26649,8 +26898,9 @@ return;
 }
 const cuan = Number(t.cuan || 0);
 if (window.katAtm.includes(t.kat)) profitAtm += cuan;
-if (window.katKonter.includes(t.kat)) profitKonter += cuan;
-if (window.katService.includes(t.kat)) profitService += cuan;
+else if (window.katKonter.includes(t.kat)) profitKonter += cuan;
+else if (window.katService.includes(t.kat)) profitService += cuan;
+else profitLainLain += cuan;
 if (dailyMap[iso]) {
 dailyMap[iso].omset += Number(t.hargaJual || 0);
 dailyMap[iso].profit += cuan;
@@ -26717,7 +26967,7 @@ weekdayStats[dow].omset += row.omset;
 }
 });
 
-const tot = profitAtm + profitKonter + profitService;
+const tot = profitAtm + profitKonter + profitService + profitLainLain;
 const denomDays = Math.max(1, activeDaysCount);
 const avgOmsetHr = activeDaysCount > 0 ? Math.round(totOmsetBln / denomDays) : 0;
 const avgProfitHr = activeDaysCount > 0 ? Math.round(totProfitBln / denomDays) : 0;
@@ -26728,6 +26978,7 @@ const avgTrxPerCust = totCustBln > 0 ? (totTrxBln / totCustBln) : 0;
 const avgProfitAtmHr = activeDaysCount > 0 ? Math.round(profitAtm / denomDays) : 0;
 const avgProfitKonterHr = activeDaysCount > 0 ? Math.round(profitKonter / denomDays) : 0;
 const avgProfitServiceHr = activeDaysCount > 0 ? Math.round(profitService / denomDays) : 0;
+const avgProfitLainHr = activeDaysCount > 0 ? Math.round(profitLainLain / denomDays) : 0;
 const labaBersihBln = totProfitBln - opsBulanIni;
 const proyeksiProfitAkhirBln = activeDaysCount > 0 ? Math.round(avgProfitHr * daysInMonth) : 0;
 
@@ -26776,7 +27027,8 @@ if (elBodyKelompok) {
 elBodyKelompok.innerHTML =
 renderSektorRow('ATM LINK', profitAtm, avgProfitAtmHr, '#059669') +
 renderSektorRow('KONTER', profitKonter, avgProfitKonterHr, '#0284C7') +
-renderSektorRow('SERVICE', profitService, avgProfitServiceHr, '#9333EA');
+renderSektorRow('SERVICE', profitService, avgProfitServiceHr, '#9333EA') +
+(profitLainLain !== 0 ? renderSektorRow('LAIN-LAIN (Bunga dll)', profitLainLain, avgProfitLainHr, '#D97706') : '');
 }
 const elFootKelompok = document.getElementById('footRekapProfitKelompok');
 if (elFootKelompok) {
@@ -26837,8 +27089,8 @@ elRataBox.innerHTML = `
                         <span>Cuan Kotor Bulan Ini:</span>
                         <b style="color:#D97706;">${window.formatRp(totProfitBln)}</b>
                     </div>
-                    <div style="display:flex; justify-content:space-between; margin-bottom:5px; padding-bottom:5px; border-bottom:1px dashed #CBD5E1; color:#475569;">
-                        <span>Operasional (${opsCountBulanIni}x):</span>
+                    <div onclick="window.openLaporanHistoriModal('OPERASIONAL', '${targetMonth}')" title="Klik untuk melihat detail Operasional Konter bulan ${targetMonth} (tidak termasuk Dana Talangan)" style="display:flex; justify-content:space-between; margin-bottom:5px; padding-bottom:5px; border-bottom:1px dashed #CBD5E1; color:#475569; cursor:pointer;">
+                        <span style="text-decoration:underline dotted #94A3B8;">Operasional Konter (${opsCountBulanIni}x) 🔍:</span>
                         <b style="color:#DC2626;">-${window.formatRp(opsBulanIni)}</b>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -26898,10 +27150,33 @@ elHighLow.innerHTML = '';
 }
 }
 
+const hideEmptyDays = (window._hideEmptyRekapDays !== false);
+const emptyDayCount = Math.max(0, dayKeys.length - activeDaysCount);
+const btnToggleEmpty = document.getElementById('btnToggleHideEmptyDays');
+if (btnToggleEmpty) {
+if (emptyDayCount === 0) {
+btnToggleEmpty.style.display = 'none';
+} else {
+btnToggleEmpty.style.display = 'inline-flex';
+btnToggleEmpty.innerText = hideEmptyDays
+? `👁️ Tampilkan Hari Kosong (${emptyDayCount})`
+: `🙈 Sembunyikan Hari Kosong (${emptyDayCount})`;
+btnToggleEmpty.style.background = hideEmptyDays ? '#F1F5F9' : '#EFF6FF';
+btnToggleEmpty.style.color = hideEmptyDays ? '#334155' : '#1D4ED8';
+btnToggleEmpty.style.borderColor = hideEmptyDays ? '#CBD5E1' : '#93C5FD';
+}
+}
+
 const bBulananHari = document.getElementById('bodyRekapBulananPerHari');
 const fBulananHari = document.getElementById('footRekapBulananPerHari');
 if (bBulananHari) {
-bBulananHari.innerHTML = dayKeys.map(tgl => {
+const visibleDayKeys = (hideEmptyDays && activeDaysCount > 0)
+? dayKeys.filter(tgl => {
+const row = dailyMap[tgl];
+return !(row.trx === 0 && row.profit === 0 && row.omset === 0);
+})
+: dayKeys;
+bBulananHari.innerHTML = visibleDayKeys.map(tgl => {
 const row = dailyMap[tgl];
 const isEmpty = row.trx === 0 && row.profit === 0;
 const isBest = (!isEmpty && tgl === bestDayKey);
@@ -26944,6 +27219,294 @@ fBulananHari.innerHTML = `
                     `;
 }
 }
+};
+window.togglePanelClosingLaporan = function() {
+const grid = document.getElementById('bodyPanelRaporClosingGrid');
+const btn = document.getElementById('btnTogglePanelClosing');
+if (!grid) return;
+const isHidden = (grid.style.display === 'none');
+grid.style.display = isHidden ? 'grid' : 'none';
+if (btn) btn.innerText = isHidden ? '▲ Lipat' : '▼ Buka';
+};
+window.toggleHideEmptyRekapDays = function() {
+window._hideEmptyRekapDays = (window._hideEmptyRekapDays === false);
+window.renderRekapHarianSektorTab();
+};
+window.openLaporanHistoriModal = function(sectionKey = 'STOK', optionalMonth = '') {
+const overlay = document.getElementById('modalLaporanHistoriOverlay');
+if (!overlay) return;
+const keys = ['STOK', 'SETORAN', 'TRANSFER', 'KOREKSI', 'OPERASIONAL'];
+const activeKey = keys.includes(sectionKey) ? sectionKey : 'STOK';
+const metaMap = {
+STOK: { title: '📦 Histori Belanja Stok Opname', sub: 'Riwayat kulakan ACC, SP, & Voucher yang memotong kas konter' },
+SETORAN: { title: '🏛️ Histori Setoran Profit Owner', sub: 'Riwayat penarikan & penyetoran laba bersih konter ke Owner' },
+TRANSFER: { title: '🔀 Histori Pindah Saldo (Transfer Balancing)', sub: 'Riwayat perpindahan saldo antar akun kas / bank / e-wallet' },
+KOREKSI: { title: '⚖️ Histori Koreksi & Penyesuaian Saldo Riil', sub: 'Catatan audit penyesuaian saldo oleh Owner' },
+OPERASIONAL: { title: '🧾 Rekap & Histori Operasional Konter Bulanan', sub: 'Khusus biaya operasional toko (tidak termasuk Dana Talangan / Pinjaman Sementara)' }
+};
+const elTitle = document.getElementById('modalLaporanHistoriTitle');
+const elSub = document.getElementById('modalLaporanHistoriSub');
+if (elTitle) elTitle.innerText = metaMap[activeKey].title;
+if (elSub) elSub.innerText = metaMap[activeKey].sub;
+keys.forEach(k => {
+const p = document.getElementById(`histPanel_${k}`);
+const b = document.getElementById(`histTabBtn_${k}`);
+if (p) p.classList.toggle('active', k === activeKey);
+if (b) b.classList.toggle('active', k === activeKey);
+});
+if (activeKey === 'OPERASIONAL') {
+if (optionalMonth) {
+const modeEl = document.getElementById('lapOpsFilterMode');
+const monthEl = document.getElementById('lapOpsMonthPicker');
+if (modeEl) modeEl.value = 'MONTHLY';
+if (monthEl) monthEl.value = optionalMonth;
+window.toggleFilterLapOpsMode('MONTHLY', true);
+}
+window.renderLaporanOperasionalKonter();
+}
+overlay.classList.add('show');
+};
+window.closeLaporanHistoriModal = function() {
+const overlay = document.getElementById('modalLaporanHistoriOverlay');
+if (overlay) overlay.classList.remove('show');
+};
+window.toggleFilterLapOpsMode = function(mode, skipRender = false) {
+const mEl = document.getElementById('lapOpsMonthPicker');
+const dEl = document.getElementById('lapOpsDatePicker');
+if (mEl) mEl.style.display = (mode === 'MONTHLY') ? 'inline-block' : 'none';
+if (dEl) dEl.style.display = (mode === 'DAILY') ? 'inline-block' : 'none';
+if (!skipRender) window.renderLaporanOperasionalKonter();
+};
+window.renderLaporanOperasionalKonter = function() {
+const tbody = document.getElementById('bodyLaporanOperasionalKonter');
+const tfoot = document.getElementById('footLaporanOperasionalKonter');
+const elSummary = document.getElementById('lapOpsSummaryCards');
+const elTalangan = document.getElementById('lapOpsTalanganNote');
+if (!tbody) return;
+const mode = document.getElementById('lapOpsFilterMode')?.value || 'MONTHLY';
+const targetMonth = document.getElementById('lapOpsMonthPicker')?.value || window.getCurrentMonthIso();
+const targetDate = document.getElementById('lapOpsDatePicker')?.value || window.getTodayIso();
+const q = (document.getElementById('lapOpsSearchInput')?.value || '').trim().toUpperCase();
+
+const allOps = Array.isArray(window.operasionalList) ? window.operasionalList : [];
+const matchPeriod = (op) => {
+const d = op.isoDate || op.tgl || '';
+if (mode === 'MONTHLY') return d.startsWith(targetMonth);
+if (mode === 'DAILY') return d === targetDate;
+return true;
+};
+
+let talanganExcludedCount = 0;
+let talanganExcludedTotal = 0;
+const filteredOps = [];
+allOps.forEach(op => {
+if (!op || !matchPeriod(op)) return;
+if (window.isPinjamanSementaraOperasional && window.isPinjamanSementaraOperasional(op)) {
+talanganExcludedCount++;
+talanganExcludedTotal += Number(op.nominal || 0);
+return;
+}
+if (q) {
+const hay = `${op.ket || ''} ${op.sumber || ''} ${op.status || ''}`.toUpperCase();
+if (!hay.includes(q)) return;
+}
+filteredOps.push(op);
+});
+filteredOps.sort((a, b) => {
+const da = a.isoDate || a.tgl || '';
+const db = b.isoDate || b.tgl || '';
+if (db !== da) return db.localeCompare(da);
+return Number(b.id || 0) - Number(a.id || 0);
+});
+
+let totalOps = 0, totalBelum = 0, totalSudah = 0, countBelum = 0, countSudah = 0;
+filteredOps.forEach(o => {
+const nom = Number(o.nominal || 0);
+totalOps += nom;
+if (o.status === 'LUNAS DIGANTI') {
+totalSudah += nom;
+countSudah++;
+} else {
+totalBelum += nom;
+countBelum++;
+}
+});
+
+let cuanPeriode = 0;
+const activeDaysSet = new Set();
+(window.transaksiJurnal || []).forEach(t => {
+if (!t || t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT' || window.isTransaksiPindahSaldo(t) || window.isTransaksiMutasiCabang(t)) return;
+const iso = t.isoDate || '';
+let ok = true;
+if (mode === 'MONTHLY') ok = iso.startsWith(targetMonth);
+else if (mode === 'DAILY') ok = (iso === targetDate);
+if (!ok) return;
+cuanPeriode += Number(t.cuan || 0);
+if (iso) activeDaysSet.add(iso);
+});
+
+let momBadgeHtml = '';
+if (mode === 'MONTHLY' && targetMonth && targetMonth.includes('-')) {
+const [yy, mm] = targetMonth.split('-').map(Number);
+const prevDate = new Date(yy, mm - 2, 1);
+const prevMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+const bulanShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const prevLbl = bulanShort[prevDate.getMonth()] || prevMonth;
+let prevOpsTotal = 0;
+allOps.forEach(op => {
+if (!op) return;
+const d = op.isoDate || op.tgl || '';
+if (!d.startsWith(prevMonth)) return;
+if (window.isPinjamanSementaraOperasional && window.isPinjamanSementaraOperasional(op)) return;
+prevOpsTotal += Number(op.nominal || 0);
+});
+if (prevOpsTotal > 0) {
+const diffPct = ((totalOps - prevOpsTotal) / prevOpsTotal) * 100;
+const isHigher = diffPct > 0;
+momBadgeHtml = `<span style="font-size:9.5px; font-weight:800; padding:1.5px 6px; border-radius:999px; background:${isHigher ? '#FEE2E2' : '#DCFCE7'}; color:${isHigher ? '#991B1B' : '#166534'}; border:1px solid ${isHigher ? '#FCA5A5' : '#86EFAC'};">${isHigher ? '▲ +' : '▼ '}${diffPct.toFixed(1)}% vs ${prevLbl}</span>`;
+}
+}
+
+const pctDariCuan = cuanPeriode > 0 ? ((totalOps / cuanPeriode) * 100).toFixed(1) : '0.0';
+const avgOpsPerHari = activeDaysSet.size > 0 ? Math.round(totalOps / activeDaysSet.size) : totalOps;
+
+if (elSummary) {
+elSummary.innerHTML = `
+                <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:9px 11px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+                        <span style="font-size:9.5px; font-weight:800; color:#991B1B;">TOTAL OPERASIONAL KONTER</span>
+                        ${momBadgeHtml}
+                    </div>
+                    <div style="font-size:15px; font-weight:900; color:#DC2626; margin-top:2px;">${window.formatRp(totalOps)}</div>
+                    <div style="font-size:9.5px; color:#B91C1C; font-weight:700; margin-top:1px;">${filteredOps.length} catatan biaya toko</div>
+                </div>
+                <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:9px 11px;">
+                    <div style="font-size:9.5px; font-weight:800; color:#92400E;">RASIO TERHADAP CUAN KOTOR</div>
+                    <div style="font-size:15px; font-weight:900; color:#B45309; margin-top:2px;">${pctDariCuan}%</div>
+                    <div style="font-size:9.5px; color:#A16207; font-weight:700; margin-top:1px;">Rata2 ${window.formatRp(avgOpsPerHari)} / hari aktif</div>
+                </div>
+                <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:9px 11px;">
+                    <div style="font-size:9.5px; font-weight:800; color:#334155;">STATUS PENGGANTIAN KAS</div>
+                    <div style="font-size:11.5px; font-weight:900; color:#DC2626; margin-top:3px;">🔴 Belum: ${window.formatRp(totalBelum)} <span style="font-weight:700; font-size:9.5px;">(${countBelum}x)</span></div>
+                    <div style="font-size:11px; font-weight:800; color:#15803D; margin-top:2px;">🟢 Sudah: ${window.formatRp(totalSudah)} <span style="font-weight:700; font-size:9.5px;">(${countSudah}x)</span></div>
+                </div>
+            `;
+}
+
+if (filteredOps.length === 0) {
+tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:#94A3B8;">Belum ada catatan Biaya Operasional Konter pada periode ini.</td></tr>`;
+} else {
+tbody.innerHTML = filteredOps.map(o => {
+const isLunas = o.status === 'LUNAS DIGANTI';
+const statusBadge = isLunas
+? `<span style="background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:2px 6px; border-radius:4px; font-weight:800; font-size:9.5px; display:inline-block;">🟢 SUDAH DIGANTI</span><br><small style="color:#16A34A; font-size:9px;">ke ${o.sumberDiganti || o.sumber || 'LACI'}${o.tglDiganti ? ' (' + window.formatTanggalDDMMYY(o.tglDiganti) + ')' : ''}</small>`
+: `<span style="background:#FEE2E2; color:#B91C1C; border:1px solid #FCA5A5; padding:2px 6px; border-radius:4px; font-weight:800; font-size:9.5px; display:inline-block;">🔴 BELUM DIGANTI</span>`;
+const actionBtns = isLunas
+? `<div style="display:flex; gap:3px; justify-content:center;">
+                            <button type="button" onclick="batalGantiOperasionalOwner('${o.id}')" title="Batalkan Penggantian" style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:2.5px 6px; border-radius:4px; font-size:9.5px; font-weight:700; cursor:pointer;">↩️ Batal</button>
+                            <button type="button" onclick="hapusOperasionalFast('${o.id}')" title="Hapus" style="background:#FEE2E2; color:#DC2626; border:none; padding:2.5px 6px; border-radius:4px; font-size:9.5px; font-weight:700; cursor:pointer;">🗑️</button>
+                        </div>`
+: `<div style="display:flex; gap:3px; justify-content:center; align-items:center;">
+                            <button type="button" onclick="gantiTalanganOperasionalOwner('${o.id}')" title="Owner Mengganti Dana ke Kas/Laci" style="background:#16A34A; color:#FFF; border:none; padding:3px 7px; border-radius:5px; font-size:10px; font-weight:800; cursor:pointer;">📥 Ganti</button>
+                            <button type="button" onclick="editOperasionalFast('${o.id}')" title="Edit" style="background:#F59E0B; color:#FFF; border:none; padding:3px 6px; border-radius:5px; font-size:10px; font-weight:800; cursor:pointer;">✏️</button>
+                            <button type="button" onclick="hapusOperasionalFast('${o.id}')" title="Hapus" style="background:#EF4444; color:#FFF; border:none; padding:3px 6px; border-radius:5px; font-size:10px; font-weight:800; cursor:pointer;">🗑️</button>
+                        </div>`;
+const autoTfBadge = o.refPindahSaldoId
+? `<span style="display:inline-block; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-left:4px;">🔀 Auto Adm Pindah Saldo</span>`
+: '';
+return `
+                    <tr style="${isLunas ? 'background:#F8FAFC;' : ''}">
+                        <td style="text-align:left; white-space:nowrap;">
+                            <b>${window.formatTanggalDDMMYY(o.isoDate || o.tgl)}</b><br>
+                            <small style="color:#64748B;">${o.waktu || ''}</small>
+                        </td>
+                        <td style="text-align:left;">
+                            <b style="color:#0F172A;">${o.ket || '-'}</b>${autoTfBadge}
+                        </td>
+                        <td style="text-align:center;">
+                            <span style="background:#EDE9FE; color:#7C3AED; border:1px solid #DDD6FE; padding:1.5px 6px; border-radius:4px; font-weight:800; font-size:10px;">${o.sumber || 'LACI'}</span>
+                        </td>
+                        <td style="text-align:right;"><b style="color:#DC2626;">${window.formatRp(o.nominal || 0)}</b></td>
+                        <td style="text-align:center;">${statusBadge}</td>
+                        <td style="text-align:center;">${actionBtns}</td>
+                    </tr>
+                `;
+}).join('');
+}
+
+if (tfoot) {
+tfoot.innerHTML = `
+                <tr style="background:#FEF2F2; font-weight:900; border-top:2px solid #EF4444;">
+                    <td colspan="3" style="text-align:left; color:#991B1B;">TOTAL OPERASIONAL KONTER (${filteredOps.length} Catatan)</td>
+                    <td style="text-align:right; color:#DC2626;">${window.formatRp(totalOps)}</td>
+                    <td colspan="2" style="text-align:center; font-size:10px; color:#475569;">Non-Dana Talangan</td>
+                </tr>
+            `;
+}
+
+if (elTalangan) {
+elTalangan.innerHTML = talanganExcludedCount > 0
+? `ℹ️ <b>Dana Talangan / Pinjaman Sementara dikecualikan:</b> Ada <b>${talanganExcludedCount} catatan (${window.formatRp(talanganExcludedTotal)})</b> di periode ini (Zen 2 / Bon Karyawan / Owner Pakai) yang sengaja tidak dimasukkan ke biaya operasional konter.`
+: `ℹ️ Rekap ini khusus mencatat <b>Biaya Operasional Konter</b> saja. Dana Talangan / Pinjaman Sementara (Zen 2, Bon Karyawan, Owner Pakai) otomatis dikecualikan.`;
+}
+};
+window.updateLaporanHistoriIconSummaries = function() {
+const currMonth = window.getCurrentMonthIso();
+let stokCnt = 0, stokTot = 0;
+(window.riwayatBelanjaStok || []).forEach(r => {
+const d = r?.isoDate || r?.tgl || '';
+if (d.startsWith(currMonth)) {
+stokCnt++;
+stokTot += Number(r.totalBelanja || (Number(r.qty || 0) * Number(r.hargaModal || 0)) || 0);
+}
+});
+const elStok = document.getElementById('histCardStatStok');
+if (elStok) elStok.innerText = `${stokCnt}x bulan ini • ${window.formatRp(stokTot)}`;
+
+let setorCnt = 0, setorTot = 0;
+(window.historiSetoran || []).forEach(s => {
+const d = s?.isoDate || s?.tgl || '';
+if (d.startsWith(currMonth)) {
+setorCnt++;
+setorTot += Number(s.nominal || 0);
+}
+});
+const elSetor = document.getElementById('histCardStatSetoran');
+if (elSetor) elSetor.innerText = `${setorCnt}x bulan ini • ${window.formatRp(setorTot)}`;
+
+let tfCnt = 0, tfTot = 0;
+(window.transaksiJurnal || []).forEach(t => {
+if (!t || !window.isTransaksiPindahSaldo(t)) return;
+if ((t.isoDate || '').startsWith(currMonth)) {
+tfCnt++;
+tfTot += Number(t.hargaJual || 0);
+}
+});
+const elTf = document.getElementById('histCardStatTransfer');
+if (elTf) elTf.innerText = `${tfCnt}x bulan ini • ${window.formatRp(tfTot)}`;
+
+let korCnt = 0, korNet = 0;
+(window.historiKoreksiSaldo || []).forEach(k => {
+const d = k?.isoDate || k?.tgl || '';
+if (d.startsWith(currMonth)) {
+korCnt++;
+korNet += Number(k.selisih || 0);
+}
+});
+const elKor = document.getElementById('histCardStatKoreksi');
+if (elKor) elKor.innerText = `${korCnt}x bulan ini • Net ${korNet >= 0 ? '+' : ''}${window.formatRp(korNet)}`;
+
+let opsCnt = 0, opsTot = 0;
+(window.operasionalList || []).forEach(o => {
+if (!o) return;
+const d = o.isoDate || o.tgl || '';
+if (!d.startsWith(currMonth)) return;
+if (window.isPinjamanSementaraOperasional && window.isPinjamanSementaraOperasional(o)) return;
+opsCnt++;
+opsTot += Number(o.nominal || 0);
+});
+const elOps = document.getElementById('histCardStatOps');
+if (elOps) elOps.innerText = `${opsCnt}x bulan ini • ${window.formatRp(opsTot)}`;
 };
 window.showToast = function(msg, type = 'success') {
 let toast = document.getElementById('appGlobalToast');
