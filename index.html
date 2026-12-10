@@ -1539,22 +1539,28 @@ display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start;
 }
 @media (min-width: 960px) {
 .laporan-two-col-grid {
-grid-template-columns: 350px 1fr;
+grid-template-columns: 380px 1fr;
 }
 }
 .tab-content, .sub-tab-content { display: none; opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; }
 .tab-content.active, .sub-tab-content.active { display: block; opacity: 1; transform: none; }
-.fab-container { position: fixed; bottom: 68px; right: 20px; z-index: 9998; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; pointer-events: none; }
+.fab-container { position: fixed; bottom: 68px; right: 20px; z-index: 9998; width: 56px; height: 56px; pointer-events: auto; }
 .fab-main {
 width: 56px; height: 56px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white;
 border-radius: 50%; border: none; font-size: 28px; font-weight: bold; box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-cursor: pointer; display: flex; justify-content: center; align-items: center; transition: transform 0.25s ease; pointer-events: auto;
+cursor: grab; display: flex; justify-content: center; align-items: center; transition: transform 0.2s ease, box-shadow 0.2s ease; pointer-events: auto;
+touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
+.fab-container.dragging .fab-main { cursor: grabbing; transform: scale(1.08); box-shadow: 0 10px 26px rgba(0,0,0,0.38); transition: none; }
 .fab-main.active { transform: rotate(45deg); background: #EF4444; }
 .fab-sub-menu {
+position: absolute; bottom: calc(100% + 10px); right: 0;
 display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
-opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(15px); transition: all 0.25s ease;
+opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(15px); transition: all 0.22s ease;
 }
+.fab-container.fab-align-left .fab-sub-menu { left: 0; right: auto; align-items: flex-start; }
+.fab-container.fab-align-left .fab-item { flex-direction: row-reverse; }
+.fab-container.fab-open-down .fab-sub-menu { top: calc(100% + 10px); bottom: auto; transform: translateY(-15px); }
 .fab-container.show .fab-sub-menu { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 .fab-item {
 display: flex; align-items: center; gap: 8px; background: var(--card); color: var(--text);
@@ -2984,7 +2990,7 @@ th, td { padding: 8px 10px; }
 .nav-item { font-size: 8.5px; padding: 4px 4px 3.5px 4px; border-radius: 11px; }
 .nav-item .icon { width: 24px; height: 24px; border-radius: 8px; }
 .nav-item .icon svg { width: 14px; height: 14px; }
-.fab-container { bottom: 74px; right: 30px; }
+.fab-container { bottom: 74px; right: 30px; width: 58px; height: 58px; }
 .fab-main { width: 58px; height: 58px; font-size: 30px; }
 .modal-content { max-width: 520px; padding: 22px; }
 .btn-edit, .btn-delete, .btn-nota-service { padding: 5px 8px; font-size: 11px; }
@@ -3647,7 +3653,7 @@ background: rgba(124, 58, 237, 0.18);
 border-color: #7C3AED;
 }
 </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -4943,7 +4949,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 </div>
 </div>
 <div class="fab-container" id="fabContainer">
-<button class="fab-main" id="fabMainBtn" onclick="toggleFabMenu()" title="Menu Cepat">+</button>
+<button class="fab-main" id="fabMainBtn" onclick="toggleFabMenu()" title="Menu Cepat (Bisa ditahan &amp; digeser)">+</button>
 <div class="fab-sub-menu">
 <div class="fab-item" onclick="closeFabMenu(); openModalKasir();">
 <span>Input Transaksi Kasir</span>
@@ -7046,10 +7052,11 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <thead>
 <tr>
 <th>KATEGORI TRANSAKSI</th>
-<th>TRX</th>
-<th>OMSET (UANG MASUK)</th>
-<th>MODAL (UANG KELUAR)</th>
-<th>CUAN (KEUNTUNGAN)</th>
+<th style="text-align:center;">TRX</th>
+<th style="text-align:right;">OMSET (UANG MASUK)</th>
+<th style="text-align:right;">MODAL (UANG KELUAR)</th>
+<th style="text-align:right;">CUAN (KEUNTUNGAN)</th>
+<th style="text-align:right;">PORSI &amp; RATA2 / TRX</th>
 </tr>
 </thead>
 <tbody id="bodyRekapKategori"></tbody>
@@ -7142,9 +7149,13 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </div>
 <div id="sub-rekap-harian" class="sub-tab-content">
 <div class="laporan-two-col-grid">
+<div style="display:flex; flex-direction:column; gap:12px;">
 <div class="card" style="margin-bottom:0;">
 <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
 <span>📊 REKAP PROFIT / SEKTOR</span>
+<span id="badgeRekapSektorMoM" style="display:none; font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:999px;"></span>
+</div>
 <div style="display:flex; align-items:center; gap:5px;">
 <span style="font-size:10px; font-weight:800; color:var(--primary);">🗓️ BULAN:</span>
 <input type="month" id="rekapSektorMonthPicker" class="date-picker-input" onchange="renderAll()" style="padding:3px 7px; font-size:10.5px;">
@@ -7155,21 +7166,43 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <thead>
 <tr>
 <th style="text-align:left;">SEKTOR BISNIS</th>
-<th style="text-align:right;">PROFIT</th>
+<th style="text-align:right;">PROFIT &amp; RATA2/HR</th>
 <th style="text-align:center;">PORSI</th>
 </tr>
 </thead>
 <tbody id="bodyRekapProfitKelompok"></tbody>
+<tfoot id="footRekapProfitKelompok"></tfoot>
 </table>
 </div>
 </div>
 <div class="card" style="margin-bottom:0;">
-<div class="card-header">📅 REKAPAN BULANAN PER HARI (OMSET, PROFIT, CUST, TRX)</div>
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<span>📈 RATA-RATA HARIAN &amp; LABA BERSIH</span>
+<span id="badgeRekapHariAktif" style="font-size:10px; font-weight:800; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; padding:2px 7px; border-radius:999px;">0 Hari Aktif</span>
+</div>
+<div id="bodyRekapRataRataBulanan" style="padding:10px 12px;"></div>
+</div>
+<div class="card" style="margin-bottom:0;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<span>🔥 POLA HARI RAMAI (SENIN – MINGGU)</span>
+<span style="font-size:9.5px; font-weight:700; color:#64748B;">Rata2 per hari aktif</span>
+</div>
+<div id="bodyRekapPolaHariMingguan" style="padding:10px 12px;"></div>
+</div>
+</div>
+<div class="card" style="margin-bottom:0;">
+<div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+<div>
+<span>📅 REKAPAN BULANAN PER HARI (OMSET, PROFIT, CUST, TRX)</span>
+<div style="font-size:9.5px; font-weight:600; color:#64748B; margin-top:2px;">💡 Klik baris tanggal untuk langsung buka daftar transaksi hari tersebut di Jurnal</div>
+</div>
+<div id="badgeRekapHighLowHari" style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"></div>
+</div>
 <div class="table-responsive">
 <table>
 <thead>
 <tr>
-<th style="text-align:left;">TANGGAL</th>
+<th style="text-align:left;">HARI / TANGGAL</th>
 <th style="text-align:right;">OMSET</th>
 <th style="text-align:right;">PROFIT</th>
 <th style="text-align:center;">CUST</th>
@@ -12751,12 +12784,129 @@ const waTarget = window.pengaturanToko?.waOwner || window.pengaturanToko?.kontak
 window.kirimPesanWa(waTarget, text);
 };
 window.toggleFabMenu = function() {
+if (window._fabJustDragged) return;
 document.getElementById('fabContainer').classList.toggle('show');
 document.getElementById('fabMainBtn').classList.toggle('active');
-}
+};
 window.closeFabMenu = function() {
 document.getElementById('fabContainer').classList.remove('show');
 document.getElementById('fabMainBtn').classList.remove('active');
+};
+window.initDraggableFab = function() {
+const container = document.getElementById('fabContainer');
+const btn = document.getElementById('fabMainBtn');
+if (!container || !btn || container.dataset.dragInit === '1') return;
+container.dataset.dragInit = '1';
+const STORAGE_KEY = 'zencell_fab_pos_v1';
+const MARGIN = 8;
+const getBounds = () => {
+const w = container.offsetWidth || 56;
+const h = container.offsetHeight || 56;
+return {
+minX: MARGIN,
+maxX: Math.max(MARGIN, window.innerWidth - w - MARGIN),
+minY: MARGIN,
+maxY: Math.max(MARGIN, window.innerHeight - h - MARGIN),
+w,
+h
+};
+};
+const updateSubmenuDirection = (left, top, w, h) => {
+const centerX = left + (w / 2);
+const centerY = top + (h / 2);
+container.classList.toggle('fab-align-left', centerX < window.innerWidth * 0.45);
+container.classList.toggle('fab-open-down', centerY < 210);
+};
+const applyPosition = (x, y, persist) => {
+const b = getBounds();
+const clampedX = Math.min(b.maxX, Math.max(b.minX, Math.round(x)));
+const clampedY = Math.min(b.maxY, Math.max(b.minY, Math.round(y)));
+container.style.left = `${clampedX}px`;
+container.style.top = `${clampedY}px`;
+container.style.right = 'auto';
+container.style.bottom = 'auto';
+updateSubmenuDirection(clampedX, clampedY, b.w, b.h);
+if (persist) {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: clampedX, y: clampedY }));
+} catch (err) {}
+}
+};
+try {
+const savedRaw = localStorage.getItem(STORAGE_KEY);
+if (savedRaw) {
+const saved = JSON.parse(savedRaw);
+if (saved && Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y))) {
+applyPosition(Number(saved.x), Number(saved.y), false);
+}
+}
+} catch (err) {}
+let isPointerDown = false;
+let hasMoved = false;
+let pointerIdActive = null;
+let startClientX = 0;
+let startClientY = 0;
+let startRectLeft = 0;
+let startRectTop = 0;
+const onPointerDown = (ev) => {
+if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+isPointerDown = true;
+hasMoved = false;
+pointerIdActive = ev.pointerId;
+const rect = container.getBoundingClientRect();
+startClientX = ev.clientX;
+startClientY = ev.clientY;
+startRectLeft = rect.left;
+startRectTop = rect.top;
+if (typeof btn.setPointerCapture === 'function') {
+try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+}
+};
+const onPointerMove = (ev) => {
+if (!isPointerDown || ev.pointerId !== pointerIdActive) return;
+const dx = ev.clientX - startClientX;
+const dy = ev.clientY - startClientY;
+if (!hasMoved && Math.hypot(dx, dy) > 6) {
+hasMoved = true;
+container.classList.add('dragging');
+if (container.classList.contains('show')) {
+window.closeFabMenu();
+}
+}
+if (hasMoved) {
+if (ev.cancelable) ev.preventDefault();
+applyPosition(startRectLeft + dx, startRectTop + dy, false);
+}
+};
+const onPointerEnd = (ev) => {
+if (!isPointerDown || (pointerIdActive !== null && ev.pointerId !== pointerIdActive)) return;
+isPointerDown = false;
+if (typeof btn.releasePointerCapture === 'function' && pointerIdActive !== null) {
+try { btn.releasePointerCapture(pointerIdActive); } catch (e) {}
+}
+pointerIdActive = null;
+if (hasMoved) {
+container.classList.remove('dragging');
+const rect = container.getBoundingClientRect();
+applyPosition(rect.left, rect.top, true);
+window._fabJustDragged = true;
+setTimeout(() => { window._fabJustDragged = false; }, 160);
+}
+};
+btn.addEventListener('pointerdown', onPointerDown);
+btn.addEventListener('pointermove', onPointerMove, { passive: false });
+btn.addEventListener('pointerup', onPointerEnd);
+btn.addEventListener('pointercancel', onPointerEnd);
+window.addEventListener('resize', () => {
+if (container.style.left && container.style.top) {
+applyPosition(parseFloat(container.style.left) || 0, parseFloat(container.style.top) || 0, false);
+}
+});
+};
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', window.initDraggableFab);
+} else {
+window.initDraggableFab();
 }
 window.generateNextNoTiketServis = function(targetDateIso) {
 let yy, mm, dd;
@@ -26388,55 +26538,112 @@ elGridClosing.innerHTML = `
 }
 const elBodyRekap = document.getElementById('bodyRekapKategori');
 if (elBodyRekap) {
-elBodyRekap.innerHTML = Object.keys(rekapMap).map(k => `
+const sortedKatKeys = Object.keys(rekapMap).sort((a, b) => {
+const diffCuan = Number(rekapMap[b].cuan || 0) - Number(rekapMap[a].cuan || 0);
+if (diffCuan !== 0) return diffCuan;
+return Number(rekapMap[b].count || 0) - Number(rekapMap[a].count || 0);
+});
+elBodyRekap.innerHTML = sortedKatKeys.map(k => {
+const row = rekapMap[k];
+const pctCuan = rCuanTotal > 0 ? ((Number(row.cuan || 0) / rCuanTotal) * 100) : 0;
+const avgPerTrx = Number(row.count || 0) > 0 ? Math.round(Number(row.cuan || 0) / Number(row.count || 1)) : 0;
+const barWidth = Math.max(0, Math.min(100, pctCuan));
+return `
                     <tr>
                         <td><b>${k}</b></td>
-                        <td style="text-align:center;">${rekapMap[k].count} TRX</td>
-                        <td class="text-kredit">${window.formatRp(rekapMap[k].omset)}</td>
-                        <td class="text-debit">${window.formatRp(rekapMap[k].modal)}</td>
-                        <td class="text-cuan"><b>${window.formatRp(rekapMap[k].cuan)}</b></td>
+                        <td style="text-align:center;">${row.count} TRX</td>
+                        <td style="text-align:right;" class="text-kredit">${window.formatRp(row.omset)}</td>
+                        <td style="text-align:right;" class="text-debit">${window.formatRp(row.modal)}</td>
+                        <td style="text-align:right;" class="text-cuan"><b>${window.formatRp(row.cuan)}</b></td>
+                        <td style="text-align:right;">
+                            <div style="font-size:11px; font-weight:800; color:#0F172A;">${pctCuan.toFixed(1)}% <span style="font-size:9.5px; color:#64748B; font-weight:700;">• ${window.formatRp(avgPerTrx)}/trx</span></div>
+                            <div style="width:100%; max-width:110px; height:4px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin-left:auto; margin-top:3px;">
+                                <div style="width:${barWidth.toFixed(1)}%; height:100%; background:#059669; border-radius:999px;"></div>
+                            </div>
+                        </td>
                     </tr>
-                `).join('');
+                `;
+}).join('');
 }
 const elFootRekap = document.getElementById('footRekapKategori');
 if (elFootRekap) {
+const avgTotalPerTrx = rTotalTrx > 0 ? Math.round(rCuanTotal / rTotalTrx) : 0;
 elFootRekap.innerHTML = `
                     <tr style="background:#FEF3C7; font-weight:900; border-top:2px solid #F59E0B;">
                         <td><b>TOTAL KESELURUHAN (${meta.mode === 'MONTHLY' ? 'BULANAN' : (meta.mode === 'WEEKLY' ? '7 HARI' : 'HARIAN')})</b></td>
                         <td style="text-align:center;"><b>${rTotalTrx} TRX</b></td>
-                        <td class="text-kredit"><b>${window.formatRp(rTotalOmset)}</b></td>
-                        <td class="text-debit"><b>${window.formatRp(rTotalModal)}</b></td>
-                        <td class="text-cuan"><b>${window.formatRp(rCuanTotal)}</b></td>
+                        <td style="text-align:right;" class="text-kredit"><b>${window.formatRp(rTotalOmset)}</b></td>
+                        <td style="text-align:right;" class="text-debit"><b>${window.formatRp(rTotalModal)}</b></td>
+                        <td style="text-align:right;" class="text-cuan"><b>${window.formatRp(rCuanTotal)}</b></td>
+                        <td style="text-align:right;"><b>100%</b> <span style="font-size:9.5px; color:#92400E;">• ${window.formatRp(avgTotalPerTrx)}/trx</span></td>
                     </tr>
                 `;
 }
 };
+window.bukaJurnalTanggalDariLaporan = function(isoDate) {
+if (!isoDate) return;
+const modeEl = document.getElementById('jurnalFilterMode');
+const dateEl = document.getElementById('jurnalDatePicker');
+const katEl = document.getElementById('jurnalFilterKat');
+const masukEl = document.getElementById('jurnalFilterMasuk');
+const keluarEl = document.getElementById('jurnalFilterKeluar');
+const searchEl = document.getElementById('jurnalSearchInput');
+if (modeEl) modeEl.value = 'DAILY';
+if (dateEl) dateEl.value = isoDate;
+if (katEl) katEl.value = '';
+if (masukEl) masukEl.value = '';
+if (keluarEl) keluarEl.value = '';
+if (searchEl) searchEl.value = '';
+if (typeof window.activateMainTabById === 'function') {
+window.activateMainTabById('tab-kasir');
+}
+if (typeof window.toggleFilterJurnalDate === 'function') {
+window.toggleFilterJurnalDate('DAILY');
+} else {
+window.renderAll();
+}
+const tglLabel = typeof window.formatTanggalDDMMYY === 'function' ? window.formatTanggalDDMMYY(isoDate) : isoDate;
+window.showToast(`📅 Membuka Jurnal Harian tanggal ${tglLabel}`, 'success');
+};
 window.renderRekapHarianSektorTab = function() {
 const targetMonth = document.getElementById('rekapSektorMonthPicker')?.value || window.getCurrentMonthIso();
 const [yStr, mStr] = targetMonth.split('-');
-const daysInMonth = new Date(parseInt(yStr), parseInt(mStr), 0).getDate();
+const yNum = parseInt(yStr, 10);
+const mNum = parseInt(mStr, 10);
+const daysInMonth = new Date(yNum, mNum, 0).getDate();
+const prevDateObj = new Date(yNum, mNum - 2, 1);
+const prevMonth = `${prevDateObj.getFullYear()}-${String(prevDateObj.getMonth() + 1).padStart(2, '0')}`;
+const namaBulanShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const prevMonthLabel = namaBulanShort[prevDateObj.getMonth()] || prevMonth;
+const isCurrentMonth = (targetMonth === window.getCurrentMonthIso());
+const hariShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const hariFull = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
 let profitAtm = 0, profitKonter = 0, profitService = 0;
+let prevProfitTotal = 0, prevOmsetTotal = 0, prevCustTotal = 0, prevTrxTotal = 0;
+const prevActiveDaysSet = new Set();
 let dailyMap = {};
 for (let d = 1; d <= daysInMonth; d++) {
 dailyMap[`${yStr}-${mStr}-${String(d).padStart(2, '0')}`] = { omset: 0, profit: 0, cust: 0, trx: 0 };
 }
-window.transaksiJurnal.forEach(t => {
-if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT' || window.isTransaksiPindahSaldo(t) || window.isTransaksiMutasiCabang(t)) return;
-if (t.isoDate?.startsWith(targetMonth)) {
+(window.transaksiJurnal || []).forEach(t => {
+if (!t || t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT' || window.isTransaksiPindahSaldo(t) || window.isTransaksiMutasiCabang(t)) return;
+const iso = t.isoDate || '';
 const countWeight = Number(t.archivedCount || 1);
+if (iso.startsWith(targetMonth)) {
 if (window.isTransaksiPelunasanPiutang(t)) {
 const cuanPiutang = Number(t.cuan || 0);
 if (cuanPiutang > 0) {
-const pRef = window.piutangList.find(p => (t.idPiutangRef && p.id == t.idPiutangRef) || (p.nama && (t.ket || '').toUpperCase().includes(p.nama.toUpperCase())));
+const pRef = (window.piutangList || []).find(p => (t.idPiutangRef && p.id == t.idPiutangRef) || (p.nama && (t.ket || '').toUpperCase().includes(p.nama.toUpperCase())));
 const katAsli = (t.kat && t.kat !== 'PIUTANG') ? t.kat : ((pRef && pRef.kategori && pRef.kategori !== 'PIUTANG') ? pRef.kategori : 'TOPUP');
 if (window.katAtm.includes(katAsli)) profitAtm += cuanPiutang;
 else if (window.katKonter.includes(katAsli)) profitKonter += cuanPiutang;
 else if (window.katService.includes(katAsli)) profitService += cuanPiutang;
-if (dailyMap[t.isoDate]) dailyMap[t.isoDate].profit += cuanPiutang;
+if (dailyMap[iso]) dailyMap[iso].profit += cuanPiutang;
 }
-if (dailyMap[t.isoDate]) {
-dailyMap[t.isoDate].trx += countWeight;
-if (t.isNewCustomer !== false) dailyMap[t.isoDate].cust += countWeight;
+if (dailyMap[iso]) {
+dailyMap[iso].trx += countWeight;
+if (t.isNewCustomer !== false) dailyMap[iso].cust += countWeight;
 }
 return;
 }
@@ -26444,35 +26651,273 @@ const cuan = Number(t.cuan || 0);
 if (window.katAtm.includes(t.kat)) profitAtm += cuan;
 if (window.katKonter.includes(t.kat)) profitKonter += cuan;
 if (window.katService.includes(t.kat)) profitService += cuan;
-if (dailyMap[t.isoDate]) {
-dailyMap[t.isoDate].omset += Number(t.hargaJual || 0);
-dailyMap[t.isoDate].profit += cuan;
-dailyMap[t.isoDate].trx += countWeight;
-if (t.isNewCustomer !== false) dailyMap[t.isoDate].cust += countWeight;
+if (dailyMap[iso]) {
+dailyMap[iso].omset += Number(t.hargaJual || 0);
+dailyMap[iso].profit += cuan;
+dailyMap[iso].trx += countWeight;
+if (t.isNewCustomer !== false) dailyMap[iso].cust += countWeight;
 }
+} else if (iso.startsWith(prevMonth)) {
+prevActiveDaysSet.add(iso);
+if (window.isTransaksiPelunasanPiutang(t)) {
+const cuanPiutang = Number(t.cuan || 0);
+if (cuanPiutang > 0) prevProfitTotal += cuanPiutang;
+prevTrxTotal += countWeight;
+if (t.isNewCustomer !== false) prevCustTotal += countWeight;
+return;
+}
+prevOmsetTotal += Number(t.hargaJual || 0);
+prevProfitTotal += Number(t.cuan || 0);
+prevTrxTotal += countWeight;
+if (t.isNewCustomer !== false) prevCustTotal += countWeight;
 }
 });
-const tot = profitAtm + profitKonter + profitService;
-document.getElementById('bodyRekapProfitKelompok').innerHTML = `
-                <tr><td><b>ATM LINK</b></td><td style="text-align:right;">${window.formatRp(profitAtm)}</td><td style="text-align:center;">${tot > 0 ? ((profitAtm/tot)*100).toFixed(1) : 0}%</td></tr>
-                <tr><td><b>KONTER</b></td><td style="text-align:right;">${window.formatRp(profitKonter)}</td><td style="text-align:center;">${tot > 0 ? ((profitKonter/tot)*100).toFixed(1) : 0}%</td></tr>
-                <tr><td><b>SERVICE</b></td><td style="text-align:right;">${window.formatRp(profitService)}</td><td style="text-align:center;">${tot > 0 ? ((profitService/tot)*100).toFixed(1) : 0}%</td></tr>
-            `;
-const bBulananHari = document.getElementById('bodyRekapBulananPerHari');
-const fBulananHari = document.getElementById('footRekapBulananPerHari');
-if (bBulananHari) {
-let totOmsetBln = 0, totProfitBln = 0, totCustBln = 0, totTrxBln = 0;
+
+let opsBulanIni = 0, opsCountBulanIni = 0;
+(window.operasionalList || []).forEach(op => {
+if (!op) return;
+const d = op.isoDate || op.tgl || '';
+if (!d.startsWith(targetMonth)) return;
+if (window.isPinjamanSementaraOperasional && window.isPinjamanSementaraOperasional(op)) return;
+opsBulanIni += Number(op.nominal || 0);
+opsCountBulanIni++;
+});
+
 const dayKeys = Object.keys(dailyMap).sort();
-bBulananHari.innerHTML = dayKeys.map(tgl => {
+let totOmsetBln = 0, totProfitBln = 0, totCustBln = 0, totTrxBln = 0;
+let activeDaysCount = 0;
+let bestDayKey = null, bestDayProfit = -Infinity;
+let worstDayKey = null, worstDayProfit = Infinity;
+const weekdayStats = Array.from({ length: 7 }, () => ({ days: 0, profit: 0, cust: 0, trx: 0, omset: 0 }));
+
+dayKeys.forEach(tgl => {
 const row = dailyMap[tgl];
 totOmsetBln += row.omset;
 totProfitBln += row.profit;
 totCustBln += row.cust;
 totTrxBln += row.trx;
-const isEmpty = row.trx === 0 && row.profit === 0;
+const isActive = (row.trx > 0 || row.profit !== 0 || row.omset > 0);
+if (isActive) {
+activeDaysCount++;
+if (row.profit > bestDayProfit) {
+bestDayProfit = row.profit;
+bestDayKey = tgl;
+}
+if (row.profit < worstDayProfit) {
+worstDayProfit = row.profit;
+worstDayKey = tgl;
+}
+const [yy, mm, dd] = tgl.split('-').map(Number);
+const dow = new Date(yy, mm - 1, dd).getDay();
+weekdayStats[dow].days += 1;
+weekdayStats[dow].profit += row.profit;
+weekdayStats[dow].cust += row.cust;
+weekdayStats[dow].trx += row.trx;
+weekdayStats[dow].omset += row.omset;
+}
+});
+
+const tot = profitAtm + profitKonter + profitService;
+const denomDays = Math.max(1, activeDaysCount);
+const avgOmsetHr = activeDaysCount > 0 ? Math.round(totOmsetBln / denomDays) : 0;
+const avgProfitHr = activeDaysCount > 0 ? Math.round(totProfitBln / denomDays) : 0;
+const avgCustHr = activeDaysCount > 0 ? (totCustBln / denomDays) : 0;
+const avgTrxHr = activeDaysCount > 0 ? (totTrxBln / denomDays) : 0;
+const avgProfitPerCust = totCustBln > 0 ? Math.round(totProfitBln / totCustBln) : 0;
+const avgTrxPerCust = totCustBln > 0 ? (totTrxBln / totCustBln) : 0;
+const avgProfitAtmHr = activeDaysCount > 0 ? Math.round(profitAtm / denomDays) : 0;
+const avgProfitKonterHr = activeDaysCount > 0 ? Math.round(profitKonter / denomDays) : 0;
+const avgProfitServiceHr = activeDaysCount > 0 ? Math.round(profitService / denomDays) : 0;
+const labaBersihBln = totProfitBln - opsBulanIni;
+const proyeksiProfitAkhirBln = activeDaysCount > 0 ? Math.round(avgProfitHr * daysInMonth) : 0;
+
+const prevActiveCount = prevActiveDaysSet.size;
+const prevAvgProfitHr = prevActiveCount > 0 ? Math.round(prevProfitTotal / prevActiveCount) : 0;
+const elMoMBadge = document.getElementById('badgeRekapSektorMoM');
+if (elMoMBadge) {
+const compareCurr = isCurrentMonth ? avgProfitHr : totProfitBln;
+const comparePrev = isCurrentMonth ? prevAvgProfitHr : prevProfitTotal;
+if (comparePrev > 0 && activeDaysCount > 0) {
+const pctDiff = ((compareCurr - comparePrev) / comparePrev) * 100;
+const isUp = pctDiff >= 0;
+elMoMBadge.style.display = 'inline-flex';
+elMoMBadge.style.background = isUp ? '#DCFCE7' : '#FEE2E2';
+elMoMBadge.style.color = isUp ? '#166534' : '#991B1B';
+elMoMBadge.style.border = `1px solid ${isUp ? '#86EFAC' : '#FCA5A5'}`;
+elMoMBadge.innerText = `${isUp ? '▲' : '▼'} ${isUp ? '+' : ''}${pctDiff.toFixed(1)}% vs ${isCurrentMonth ? 'Rata2 ' : ''}${prevMonthLabel}`;
+elMoMBadge.title = isCurrentMonth
+? `Perbandingan Rata-Rata Profit/Hari (${window.formatRp(avgProfitHr)}) vs Rata-Rata ${prevMonthLabel} (${window.formatRp(prevAvgProfitHr)})`
+: `Perbandingan Total Profit (${window.formatRp(totProfitBln)}) vs Total ${prevMonthLabel} (${window.formatRp(prevProfitTotal)})`;
+} else {
+elMoMBadge.style.display = 'none';
+}
+}
+
+const renderSektorRow = (label, val, avgHr, barColor) => {
+const pct = tot > 0 ? ((val / tot) * 100) : 0;
 return `
-                        <tr style="${isEmpty ? 'opacity:0.55;' : ''}">
-                            <td style="text-align:left;"><b>${window.formatTanggalDDMMYY(tgl)}</b></td>
+                <tr>
+                    <td><b>${label}</b></td>
+                    <td style="text-align:right;">
+                        <div style="font-weight:800;">${window.formatRp(val)}</div>
+                        <div style="font-size:9.5px; color:#64748B; font-weight:600;">Rata2 ${window.formatRp(avgHr)}/hr</div>
+                    </td>
+                    <td style="text-align:center;">
+                        <div style="font-weight:800; font-size:11px;">${pct.toFixed(1)}%</div>
+                        <div style="width:52px; height:4px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin:3px auto 0;">
+                            <div style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%; height:100%; background:${barColor}; border-radius:999px;"></div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+};
+const elBodyKelompok = document.getElementById('bodyRekapProfitKelompok');
+if (elBodyKelompok) {
+elBodyKelompok.innerHTML =
+renderSektorRow('ATM LINK', profitAtm, avgProfitAtmHr, '#059669') +
+renderSektorRow('KONTER', profitKonter, avgProfitKonterHr, '#0284C7') +
+renderSektorRow('SERVICE', profitService, avgProfitServiceHr, '#9333EA');
+}
+const elFootKelompok = document.getElementById('footRekapProfitKelompok');
+if (elFootKelompok) {
+elFootKelompok.innerHTML = `
+                <tr style="background:#ECFDF5; font-weight:900; border-top:2px solid #059669;">
+                    <td style="text-align:left; color:#065F46;">TOTAL PROFIT</td>
+                    <td style="text-align:right; color:#065F46;">
+                        <div>${window.formatRp(tot)}</div>
+                        <div style="font-size:9.5px; color:#047857; font-weight:700;">Rata2 ${window.formatRp(avgProfitHr)}/hr</div>
+                    </td>
+                    <td style="text-align:center; color:#065F46;">100%</td>
+                </tr>
+            `;
+}
+
+const elBadgeAktif = document.getElementById('badgeRekapHariAktif');
+if (elBadgeAktif) {
+elBadgeAktif.innerText = `${activeDaysCount} / ${daysInMonth} Hari Aktif`;
+}
+
+const elRataBox = document.getElementById('bodyRekapRataRataBulanan');
+if (elRataBox) {
+const proyeksiHtml = (isCurrentMonth && activeDaysCount > 0 && activeDaysCount < daysInMonth) ? `
+                <div style="margin-top:8px; padding:7px 9px; border-radius:8px; background:#EFF6FF; border:1px solid #BFDBFE; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <div>
+                        <div style="font-size:10px; font-weight:800; color:#1E40AF;">🎯 Estimasi Profit Akhir Bulan</div>
+                        <div style="font-size:9px; color:#3B82F6; font-weight:600;">Jika ritme ${window.formatRp(avgProfitHr)}/hr stabil (${daysInMonth} hr)</div>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:900; color:#1E3A8A; white-space:nowrap;">${window.formatRp(proyeksiProfitAkhirBln)}</div>
+                </div>
+            ` : '';
+elRataBox.innerHTML = `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:9px; padding:8px 10px;">
+                        <div style="font-size:9.5px; font-weight:800; color:#92400E;">RATA2 PROFIT / HARI</div>
+                        <div style="font-size:14px; font-weight:900; color:#B45309; margin-top:2px;">${window.formatRp(avgProfitHr)}</div>
+                        <div style="font-size:9px; color:#A16207; font-weight:700; margin-top:1px;">${window.formatRp(avgProfitPerCust)} / customer</div>
+                    </div>
+                    <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:9px; padding:8px 10px;">
+                        <div style="font-size:9.5px; font-weight:800; color:#166534;">RATA2 OMSET / HARI</div>
+                        <div style="font-size:14px; font-weight:900; color:#15803D; margin-top:2px;">${window.formatRp(avgOmsetHr)}</div>
+                        <div style="font-size:9px; color:#15803D; font-weight:700; margin-top:1px;">Total: ${window.formatRp(totOmsetBln)}</div>
+                    </div>
+                    <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:9px; padding:8px 10px;">
+                        <div style="font-size:9.5px; font-weight:800; color:#334155;">RATA2 CUSTOMER / HR</div>
+                        <div style="font-size:14px; font-weight:900; color:#0F172A; margin-top:2px;">${avgCustHr.toFixed(1)} <span style="font-size:10px; font-weight:700;">ORG</span></div>
+                        <div style="font-size:9px; color:#64748B; font-weight:700; margin-top:1px;">Total: ${totCustBln} org</div>
+                    </div>
+                    <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:9px; padding:8px 10px;">
+                        <div style="font-size:9.5px; font-weight:800; color:#334155;">RATA2 TRANSAKSI / HR</div>
+                        <div style="font-size:14px; font-weight:900; color:#0F172A; margin-top:2px;">${avgTrxHr.toFixed(1)} <span style="font-size:10px; font-weight:700;">TRX</span></div>
+                        <div style="font-size:9px; color:#64748B; font-weight:700; margin-top:1px;">${avgTrxPerCust.toFixed(2)} trx / org</div>
+                    </div>
+                </div>
+                ${proyeksiHtml}
+                <div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:10.5px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:3px; color:#475569;">
+                        <span>Cuan Kotor Bulan Ini:</span>
+                        <b style="color:#D97706;">${window.formatRp(totProfitBln)}</b>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px; padding-bottom:5px; border-bottom:1px dashed #CBD5E1; color:#475569;">
+                        <span>Operasional (${opsCountBulanIni}x):</span>
+                        <b style="color:#DC2626;">-${window.formatRp(opsBulanIni)}</b>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <b style="color:#065F46;">💰 Laba Bersih Bulan Ini:</b>
+                        <b style="font-size:12.5px; color:${labaBersihBln >= 0 ? '#047857' : '#DC2626'};">${window.formatRp(labaBersihBln)}</b>
+                    </div>
+                </div>
+            `;
+}
+
+const elPolaHari = document.getElementById('bodyRekapPolaHariMingguan');
+if (elPolaHari) {
+const orderDow = [1, 2, 3, 4, 5, 6, 0];
+const rowsDow = orderDow.map(dow => {
+const st = weekdayStats[dow];
+const avgP = st.days > 0 ? Math.round(st.profit / st.days) : 0;
+const avgC = st.days > 0 ? (st.cust / st.days) : 0;
+return { dow, name: hariFull[dow], days: st.days, avgP, avgC };
+});
+const maxAvgP = Math.max(1, ...rowsDow.map(r => r.avgP));
+const topDow = rowsDow.reduce((best, r) => (r.days > 0 && r.avgP > best.avgP ? r : best), { dow: -1, avgP: -1 });
+if (activeDaysCount === 0) {
+elPolaHari.innerHTML = `<div style="text-align:center; font-size:11px; color:#94A3B8; padding:8px;">Belum ada transaksi di bulan ini.</div>`;
+} else {
+elPolaHari.innerHTML = rowsDow.map(r => {
+const pctBar = r.days > 0 ? Math.max(4, Math.min(100, Math.round((r.avgP / maxAvgP) * 100))) : 0;
+const isTop = (r.dow === topDow.dow && r.days > 0);
+return `
+                        <div style="margin-bottom:6px; padding:${isTop ? '5px 7px' : '2px 2px'}; border-radius:7px; ${isTop ? 'background:#FFFBEB; border:1px solid #FDE68A;' : ''}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; margin-bottom:2px;">
+                                <span style="font-weight:800; color:${r.days > 0 ? '#0F172A' : '#94A3B8'};">
+                                    ${r.name} ${isTop ? '<span style="font-size:9px; background:#F59E0B; color:#FFF; padding:1px 5px; border-radius:999px; margin-left:3px;">👑 TERAMAI</span>' : ''}
+                                </span>
+                                <span style="font-weight:800; color:${r.days > 0 ? '#047857' : '#94A3B8'};">
+                                    ${r.days > 0 ? `${window.formatRp(r.avgP)} <span style="font-size:9.5px; color:#64748B; font-weight:700;">• ${r.avgC.toFixed(0)} org</span>` : '-'}
+                                </span>
+                            </div>
+                            <div style="width:100%; height:5px; background:#E2E8F0; border-radius:999px; overflow:hidden;">
+                                <div style="width:${pctBar}%; height:100%; background:${isTop ? '#F59E0B' : '#10B981'}; border-radius:999px;"></div>
+                            </div>
+                        </div>
+                    `;
+}).join('');
+}
+}
+
+const elHighLow = document.getElementById('badgeRekapHighLowHari');
+if (elHighLow) {
+if (activeDaysCount > 0 && bestDayKey) {
+const highHtml = `<span onclick="window.bukaJurnalTanggalDariLaporan('${bestDayKey}')" style="cursor:pointer; font-size:9.5px; font-weight:800; background:#DCFCE7; color:#166534; border:1px solid #86EFAC; padding:2px 7px; border-radius:999px;" title="Klik untuk buka Jurnal hari tertinggi">🔥 Tertinggi ${bestDayKey.slice(8, 10)}/${bestDayKey.slice(5, 7)}: ${window.formatRp(bestDayProfit)}</span>`;
+const lowHtml = (activeDaysCount > 1 && worstDayKey && worstDayKey !== bestDayKey)
+? `<span onclick="window.bukaJurnalTanggalDariLaporan('${worstDayKey}')" style="cursor:pointer; font-size:9.5px; font-weight:800; background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; padding:2px 7px; border-radius:999px;" title="Klik untuk buka Jurnal hari tersepi">📉 Tersepi ${worstDayKey.slice(8, 10)}/${worstDayKey.slice(5, 7)}: ${window.formatRp(worstDayProfit)}</span>`
+: '';
+elHighLow.innerHTML = highHtml + lowHtml;
+} else {
+elHighLow.innerHTML = '';
+}
+}
+
+const bBulananHari = document.getElementById('bodyRekapBulananPerHari');
+const fBulananHari = document.getElementById('footRekapBulananPerHari');
+if (bBulananHari) {
+bBulananHari.innerHTML = dayKeys.map(tgl => {
+const row = dailyMap[tgl];
+const isEmpty = row.trx === 0 && row.profit === 0;
+const isBest = (!isEmpty && tgl === bestDayKey);
+const isWorst = (!isEmpty && activeDaysCount > 1 && tgl === worstDayKey && tgl !== bestDayKey);
+const [yy, mm, dd] = tgl.split('-').map(Number);
+const dowName = hariShort[new Date(yy, mm - 1, dd).getDay()] || '';
+const rowBg = isBest ? 'background:#F0FDF4;' : (isWorst ? 'background:#FFF7ED;' : '');
+const markBadge = isBest
+? `<span style="font-size:9px; background:#16A34A; color:#FFF; padding:1px 4px; border-radius:4px; margin-left:4px; font-weight:800;">🔥</span>`
+: (isWorst ? `<span style="font-size:9px; background:#EA580C; color:#FFF; padding:1px 4px; border-radius:4px; margin-left:4px; font-weight:800;">📉</span>` : '');
+return `
+                        <tr onclick="window.bukaJurnalTanggalDariLaporan('${tgl}')" title="Klik untuk melihat transaksi tanggal ${window.formatTanggalDDMMYY(tgl)} di Jurnal" style="cursor:pointer; ${isEmpty ? 'opacity:0.5;' : ''} ${rowBg}">
+                            <td style="text-align:left; white-space:nowrap;">
+                                <span style="display:inline-block; width:26px; font-size:9.5px; font-weight:800; color:${dowName === 'Min' ? '#DC2626' : '#64748B'};">${dowName}</span>
+                                <b>${window.formatTanggalDDMMYY(tgl)}</b>${markBadge}
+                            </td>
                             <td style="text-align:right;" class="text-kredit">${window.formatRp(row.omset)}</td>
                             <td style="text-align:right;" class="text-cuan"><b>${window.formatRp(row.profit)}</b></td>
                             <td style="text-align:center;">${row.cust} ORG</td>
@@ -26489,10 +26934,17 @@ fBulananHari.innerHTML = `
                             <td style="text-align:center;"><b>${totCustBln} ORG</b></td>
                             <td style="text-align:center;"><b>${totTrxBln} TRX</b></td>
                         </tr>
+                        <tr style="background:#FFFBEB; font-weight:800; border-top:1px dashed #F59E0B; color:#92400E;">
+                            <td style="text-align:left;">RATA-RATA / HARI AKTIF (${activeDaysCount} Hr)</td>
+                            <td style="text-align:right; color:#15803D;"><b>${window.formatRp(avgOmsetHr)}</b></td>
+                            <td style="text-align:right; color:#B45309;"><b>${window.formatRp(avgProfitHr)}</b></td>
+                            <td style="text-align:center;"><b>${avgCustHr.toFixed(1)} ORG</b></td>
+                            <td style="text-align:center;"><b>${avgTrxHr.toFixed(1)} TRX</b></td>
+                        </tr>
                     `;
 }
 }
-}
+};
 window.showToast = function(msg, type = 'success') {
 let toast = document.getElementById('appGlobalToast');
 if (!toast) {
