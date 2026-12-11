@@ -3855,7 +3855,7 @@ background: rgba(124, 58, 237, 0.18);
 border-color: #7C3AED;
 }
 </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -4854,7 +4854,16 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#FAF5FF; border:1.5px solid #D8B4FE; border-radius:8px; padding:12px; margin-bottom:14px;">
 <div style="margin-bottom:8px;">
 <b style="font-size:12px; color:#6B21A8; display:block; margin-bottom:2px;">🛠️ Paket Pindahan / Migrasi Pembukuan Service (Ke Web &amp; Firebase Baru)</b>
-<p style="font-size:10.5px; color:#581C87; margin:0; line-height:1.4;">Export khusus seluruh data Service (Tiket Aktif/Arsip/Cancel, Stok Sparepart &amp; Eks-Cancel, Riwayat Transaksi Service, Piutang Service, &amp; Ringkasan Kas Service) beserta panduan logika lengkap siap paste ke project AI Studio yang baru.</p>
+<p style="font-size:10.5px; color:#581C87; margin:0; line-height:1.4;">Export khusus seluruh data Service terupdate: <b>Semua Tiket Aktif/Kurang Bayar &amp; Stok Sparepart Ready/Eks-Cancel</b> + <b>Transaksi, Arsip Lunas, &amp; Cancel</b> sesuai rentang tanggal di bawah (cocok untuk tombol <b>Import Migrasi</b> maupun <b>Restore File Lokal</b>).</p>
+</div>
+<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; background:#FFFFFF; border:1px solid #E9D5FF; border-radius:7px; padding:7px 9px;">
+<span style="font-size:10.5px; font-weight:800; color:#6B21A8;">📅 Rentang Riwayat Service:</span>
+<select id="exportServicePeriodMode" class="date-picker-input" onchange="const dEl=document.getElementById('exportServiceStartDate'); if(dEl) dEl.style.display=(this.value==='CUSTOM_DATE'?'inline-block':'none');" style="font-size:11px; padding:4px 8px; font-weight:700;">
+<option value="THIS_MONTH" selected>🗓️ Mulai Tgl 1 Bulan Ini + Semua Tiket &amp; Part Aktif</option>
+<option value="ALL">🌐 Semua Riwayat Service (Dari Awal)</option>
+<option value="CUSTOM_DATE">📆 Pilih Tanggal Mulai Sendiri...</option>
+</select>
+<input type="date" id="exportServiceStartDate" class="date-picker-input" style="display:none; font-size:11px; padding:4px 8px;">
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:6px;">
 <button type="button" class="btn" style="background:#7C3AED; width:auto; font-size:11px; font-weight:800; padding:7px 12px; margin:0;" onclick="window.exportDataServiceJSON()">📦 Export Data Service (.JSON)</button>
@@ -32655,36 +32664,136 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
         window.exportDataServiceJSON = function() {
             const cabangCode = window.ACTIVE_CABANG === '2' ? 'ZENCELL2' : 'ZENCELL1';
             const cabangName = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
-            const tiketList = Array.isArray(window.tiketServisList) ? window.tiketServisList : [];
-            const spList = Array.isArray(window.sparepartList) ? window.sparepartList : [];
-            const tiketIds = new Set(tiketList.map(t => String(t?.id || '')));
-            const spIds = new Set(spList.map(s => String(s?.id || '')));
+            const mode = document.getElementById('exportServicePeriodMode')?.value || 'THIS_MONTH';
+            const currMonth = window.getCurrentMonthIso();
+            let startIso = '';
+            let periodLabel = 'SEMUA';
+            if (mode === 'THIS_MONTH') {
+                startIso = `${currMonth}-01`;
+                periodLabel = `MULAI_${startIso}`;
+            } else if (mode === 'CUSTOM_DATE') {
+                startIso = document.getElementById('exportServiceStartDate')?.value || `${currMonth}-01`;
+                periodLabel = `MULAI_${startIso}`;
+            }
 
-            const transaksiServiceList = (window.transaksiJurnal || []).filter(t => {
+            const allTiket = Array.isArray(window.tiketServisList) ? window.tiketServisList : [];
+            const allSp = Array.isArray(window.sparepartList) ? window.sparepartList : [];
+            const allTrx = Array.isArray(window.transaksiJurnal) ? window.transaksiJurnal : [];
+            const allPiutang = Array.isArray(window.piutangList) ? window.piutangList : [];
+
+            const getMatchedTrxForTicket = (tk) => {
+                if (!tk) return [];
+                const spLinked = allSp.find(s => s && s.idTiketRef == tk.id);
+                const noSrv = (tk.noServis || '').trim().toUpperCase();
+                return allTrx.filter(trx => {
+                    if (!trx || trx.isPencatatanUtangAwal || window.isTransaksiPindahSaldo(trx)) return false;
+                    if (trx.idTiketRef && trx.idTiketRef == tk.id) return true;
+                    if (spLinked && trx.idSparepartRef && trx.idSparepartRef == spLinked.id) return true;
+                    const ketTrx = (trx.ket || '').trim().toUpperCase();
+                    return Boolean(noSrv && ketTrx.includes(noSrv));
+                });
+            };
+
+            // 1. Pilih Tiket Servis yang relevan & terupdate
+            const includedTiketIdSet = new Set();
+            const includedTrxIdSet = new Set();
+            const includedSpIdSet = new Set();
+            const tiketExportList = [];
+
+            allTiket.forEach(t => {
+                if (!t) return;
+                const matchedTrx = getMatchedTrxForTicket(t);
+                const stUp = String(t.status || '').toUpperCase();
+                const isCancel = stUp.includes('CANCEL') || stUp.includes('BATAL');
+                const isLunas = Boolean(!isCancel && (t.isSettledInKasir || stUp === 'LUNAS' || stUp === 'SELESAI & LUNAS' || stUp === 'SELESAI'));
+                const isAktifOrKurang = !isCancel && !isLunas;
+
+                const latestTrxIso = matchedTrx.reduce((mx, x) => ((x.isoDate || '') > mx ? (x.isoDate || '') : mx), '');
+                const refDate = isLunas
+                    ? (latestTrxIso || t.tglLunas || t.isoDate || '')
+                    : (isCancel ? (t.tglCancel || t.isoDate || '') : (t.isoDate || ''));
+
+                const inPeriod = !startIso || (refDate && refDate >= startIso) || ((t.isoDate || '') >= startIso);
+
+                // Tiket aktif / belum lunas / kurang bayar SELALU ikut dibawa walaupun masuk bulan lalu
+                if (isAktifOrKurang || inPeriod) {
+                    const cloneTk = { ...t };
+                    if (isLunas && matchedTrx.length > 0) {
+                        cloneTk.isSettledInKasir = true;
+                        cloneTk.tglLunas = latestTrxIso || cloneTk.tglLunas || cloneTk.isoDate || '';
+                    }
+                    tiketExportList.push(cloneTk);
+                    includedTiketIdSet.add(String(t.id));
+                    // Pastikan semua transaksi pelunasan/cicilan tiket yang dibawa ikut terbawa 100% agar status LUNAS tidak pernah berubah!
+                    matchedTrx.forEach(mx => includedTrxIdSet.add(String(mx.id)));
+                }
+            });
+
+            // 2. Pilih Sparepart: semua stok aktif/ready/eks-cancel/belum selesai SELALU ikut + semua part yg terhubung ke tiket yg diexport + part dalam rentang tanggal
+            const spExportList = [];
+            allSp.forEach(s => {
+                if (!s) return;
+                const stUp = String(s.status || '').toUpperCase();
+                const isAktifPart = !stUp.includes('SELESAI') && !stUp.includes('TERPAKAI') && !stUp.includes('LUNAS');
+                const linkedToIncludedTiket = Boolean(s.idTiketRef && includedTiketIdSet.has(String(s.idTiketRef)));
+                const spDate = s.isoDate || s.tgl || '';
+                const inPeriod = !startIso || (spDate && spDate >= startIso);
+                if (isAktifPart || linkedToIncludedTiket || inPeriod) {
+                    spExportList.push({ ...s });
+                    includedSpIdSet.add(String(s.id));
+                }
+            });
+
+            // 3. Pilih Transaksi khusus SERVICE (baik yg terhubung ke tiket yg dibawa, atau kategori SERVICE sejak startIso)
+            const transaksiServiceList = allTrx.filter(t => {
                 if (!t || t.isPencatatanUtangAwal || window.isTransaksiPindahSaldo(t)) return false;
+                if (includedTrxIdSet.has(String(t.id))) return true;
+                const inPeriod = !startIso || ((t.isoDate || '') >= startIso);
+                if (!inPeriod) return false;
                 if ((t.kat || '').toUpperCase() === 'SERVICE') return true;
-                if (t.idTiketRef && tiketIds.has(String(t.idTiketRef))) return true;
-                if (t.idSparepartRef && spIds.has(String(t.idSparepartRef))) return true;
+                if (t.idTiketRef && includedTiketIdSet.has(String(t.idTiketRef))) return true;
+                if (t.idSparepartRef && includedSpIdSet.has(String(t.idSparepartRef))) return true;
                 if (window.isTransaksiPelunasanPiutang && window.isTransaksiPelunasanPiutang(t)) {
                     const katAsli = window.resolveKategoriAsliPelunasan ? window.resolveKategoriAsliPelunasan(t) : '';
                     if (katAsli === 'SERVICE') return true;
                 }
                 return false;
-            }).map(t => ({
-                ...t,
-                resolvedPetugas: (window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(t) : (t.petugasServis || '')) || ''
-            }));
-
-            const piutangServiceList = (window.piutangList || []).filter(p => {
-                if (!p) return false;
-                if ((p.kategori || '').toUpperCase() === 'SERVICE') return true;
-                if (p.idTiketRef && tiketIds.has(String(p.idTiketRef))) return true;
-                const ketUp = `${p.ket || ''} ${p.catatan || ''}`.toUpperCase();
-                return ketUp.includes('SRV-') || ketUp.includes('SERVICE');
+            }).map(t => {
+                const resolvedPtg = (window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(t) : (t.petugasServis || '')) || '';
+                return {
+                    ...t,
+                    petugasServis: t.petugasServis || resolvedPtg,
+                    resolvedPetugas: resolvedPtg
+                };
             });
 
+            // 4. Pilih Piutang khusus SERVICE (semua yang belum lunas + yang dalam periode)
+            const piutangServiceList = allPiutang.filter(p => {
+                if (!p) return false;
+                const ketUp = `${p.ket || ''} ${p.catatan || ''}`.toUpperCase();
+                const isSrvPiutang = ((p.kategori || '').toUpperCase() === 'SERVICE')
+                    || Boolean(p.idTiketRef && includedTiketIdSet.has(String(p.idTiketRef)))
+                    || ketUp.includes('SRV-')
+                    || ketUp.includes('SERVICE');
+                if (!isSrvPiutang) return false;
+                const isBelumLunas = String(p.status || '').toUpperCase() !== 'LUNAS';
+                const pDate = p.isoDate || p.tgl || '';
+                return isBelumLunas || !startIso || (pDate && pDate >= startIso);
+            });
+
+            // 5. VLOOKUP khusus SERVICE saja
+            const serviceVlookupOnly = {};
+            if (window.masterVlookup && typeof window.masterVlookup === 'object') {
+                Object.keys(window.masterVlookup).forEach(k => {
+                    const rule = window.masterVlookup[k];
+                    if (rule && String(rule.kat || '').toUpperCase() === 'SERVICE') {
+                        serviceVlookupOnly[k] = { ...rule };
+                    }
+                });
+            }
+
             let tiketAktif = 0, tiketLunas = 0, tiketCancel = 0;
-            tiketList.forEach(t => {
+            tiketExportList.forEach(t => {
                 const st = String(t?.status || '').toUpperCase();
                 if (st.includes('CANCEL') || st.includes('BATAL')) tiketCancel++;
                 else if (t?.isSettledInKasir || st === 'LUNAS' || st === 'SELESAI & LUNAS' || st === 'SELESAI') tiketLunas++;
@@ -32692,7 +32801,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             });
 
             let spAktifCount = 0, spAktifModal = 0;
-            spList.forEach(s => {
+            spExportList.forEach(s => {
                 const st = String(s?.status || '').toUpperCase();
                 if (!st.includes('SELESAI') && !st.includes('TERPAKAI') && !st.includes('LUNAS')) {
                     spAktifCount++;
@@ -32716,14 +32825,19 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 cabang: window.ACTIVE_CABANG || '1',
                 exportDate: new Date().toISOString(),
                 exportBy: sessionStorage.getItem('zencell_user') || 'Owner',
+                filterPeriodeMode: mode,
+                filterStartIso: startIso || 'ALL',
                 pengaturanToko: window.pengaturanToko || {},
+                daftarKaryawan: Array.isArray(window.daftarKaryawan) ? window.daftarKaryawan : [],
+                masterVlookup: serviceVlookupOnly,
                 teknisiList: ['OWNER', 'ZIYAD'],
                 ringkasanMigrasi: {
-                    totalTiket: tiketList.length,
+                    filterStartIso: startIso || 'ALL',
+                    totalTiket: tiketExportList.length,
                     tiketAktif,
                     tiketLunas,
                     tiketCancel,
-                    totalSparepartRecord: spList.length,
+                    totalSparepartRecord: spExportList.length,
                     sparepartAktifCount: spAktifCount,
                     sparepartAktifNominal: spAktifModal,
                     totalTransaksiService: transaksiServiceList.length,
@@ -32736,25 +32850,34 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     saldoKasServiceTerakhir: Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['KAS SERVICE']) || 0),
                     saldoSparepartTerakhir: Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['SPAREPART']) || 0)
                 },
-                tiketServisList: tiketList,
-                sparepartList: spList,
+                // Kompatibel 100% dengan tombol "Restore File Lokal" DAN tombol "Import Migrasi Data Service"
+                transaksiJurnal: transaksiServiceList,
                 transaksiServiceList,
-                piutangServiceList
+                tiketServisList: tiketExportList,
+                sparepartList: spExportList,
+                piutangList: piutangServiceList,
+                piutangServiceList,
+                stokOpnameItems: [],
+                riwayatBelanjaStok: [],
+                operasionalList: [],
+                setoranOwnerList: [],
+                antreanKirimanStokList: [],
+                riwayatCekLaciList: []
             };
 
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const dl = document.createElement('a');
             dl.href = url;
-            dl.setAttribute('download', `MIGRASI_SERVICE_${cabangCode}_${window.getTodayIso()}.json`);
+            dl.setAttribute('download', `MIGRASI_SERVICE_${cabangCode}_${periodLabel}_${window.getTodayIso()}.json`);
             document.body.appendChild(dl);
             dl.click();
             dl.remove();
             setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service (${tiketList.length} tiket, ${spList.length} sparepart, ${transaksiServiceList.length} trx service)`);
-            window.showSettingBanner(`🛠️ File migrasi khusus Service berhasil diunduh! (${tiketList.length} Tiket, ${spList.length} Sparepart, ${transaksiServiceList.length} Transaksi Service)`);
-            window.showToast(`🛠️ Export Data Service (${tiketList.length} tiket & ${spList.length} part) berhasil!`, 'success');
+            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service [${periodLabel}] (${tiketAktif} aktif, ${tiketLunas} lunas, ${tiketCancel} cancel, ${spExportList.length} part, ${transaksiServiceList.length} trx)`);
+            window.showSettingBanner(`🛠️ Export Service [${startIso ? 'Mulai ' + startIso : 'Semua'}] berhasil! (${tiketAktif} Aktif, ${tiketLunas} Lunas, ${tiketCancel} Cancel, ${spAktifCount} Stok Part Aktif, ${transaksiServiceList.length} Transaksi Service)`);
+            window.showToast(`🛠️ Export Service (${tiketAktif} aktif, ${tiketLunas} lunas, ${transaksiServiceList.length} trx) berhasil!`, 'success');
         };
 
         window.copyBlueprintServicePrompt = async function() {
