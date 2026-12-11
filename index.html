@@ -3855,7 +3855,7 @@ background: rgba(124, 58, 237, 0.18);
 border-color: #7C3AED;
 }
 </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -4849,6 +4849,17 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <b style="font-size:11.5px; color:#0F172A; display:block; margin-bottom:4px;">Import Database (.JSON)</b>
 <p style="font-size:10.5px; color:#64748B; margin-bottom:8px;">Pulihkan data dari file cadangan .JSON</p>
 <button type="button" class="btn" style="background:#16A34A; font-size:11px;" onclick="document.getElementById('fileRestoreJson').click()">📥 Restore File Lokal</button>
+</div>
+</div>
+<div style="background:#FAF5FF; border:1.5px solid #D8B4FE; border-radius:8px; padding:12px; margin-bottom:14px;">
+<div style="margin-bottom:8px;">
+<b style="font-size:12px; color:#6B21A8; display:block; margin-bottom:2px;">🛠️ Paket Pindahan / Migrasi Pembukuan Service (Ke Web &amp; Firebase Baru)</b>
+<p style="font-size:10.5px; color:#581C87; margin:0; line-height:1.4;">Export khusus seluruh data Service (Tiket Aktif/Arsip/Cancel, Stok Sparepart &amp; Eks-Cancel, Riwayat Transaksi Service, Piutang Service, &amp; Ringkasan Kas Service) beserta panduan logika lengkap siap paste ke project AI Studio yang baru.</p>
+</div>
+<div style="display:flex; flex-wrap:wrap; gap:6px;">
+<button type="button" class="btn" style="background:#7C3AED; width:auto; font-size:11px; font-weight:800; padding:7px 12px; margin:0;" onclick="window.exportDataServiceJSON()">📦 Export Data Service (.JSON)</button>
+<button type="button" class="btn" style="background:#0284C7; width:auto; font-size:11px; font-weight:800; padding:7px 12px; margin:0;" onclick="window.copyBlueprintServicePrompt()">📋 Copy Prompt Blueprint Service</button>
+<button type="button" class="btn" style="background:#334155; width:auto; font-size:11px; font-weight:800; padding:7px 12px; margin:0;" onclick="window.downloadBlueprintServiceTxt()">📄 Download Blueprint (.TXT)</button>
 </div>
 </div>
 <div style="border-top:1px dashed #CBD5E1; padding-top:12px; text-align:right;">
@@ -32584,6 +32595,203 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             window.catatLogAktivitas('BACKUP JSON', `Mengunduh file cadangan database lengkap (${cabangName}) mencakup seluruh 17 modul data`);
             window.showSettingBanner(`📥 File backup database JSON lengkap (${cabangName}) berhasil diunduh ke perangkat!`);
             window.showToast(`📥 File backup JSON ${cabangName} berhasil diunduh!`, "success");
+        };
+
+        window.getBlueprintServicePromptText = function() {
+            const namaToko = (window.pengaturanToko && window.pengaturanToko.namaToko) || 'ZEN CELL SERVICE';
+            const alamatToko = (window.pengaturanToko && window.pengaturanToko.alamat) || '';
+            const waToko = (window.pengaturanToko && window.pengaturanToko.wa) || '';
+            return [
+`Buatkan aplikasi web khusus **Pembukuan & Manajemen Service HP** untuk "${namaToko}" yang berdiri sendiri dengan database **Firebase baru** (terpisah 100% dari POS Kasir Zencell 1 & 2, sehingga kasir bisa membuka web POS dan web Service di 2 tab browser secara bersamaan).`,
+``,
+`### 1. Identitas & Tampilan`,
+`- Nama Konter/Workshop: ${namaToko}${alamatToko ? ' | Alamat: ' + alamatToko : ''}${waToko ? ' | WA: ' + waToko : ''}`,
+`- Desain modern, bersih, cepat dipakai kasir & teknisi, **responsif penuh** untuk Monitor PC 24" (lebar lega sampai ~1860px), Monitor Kasir 20", Tablet/iPad (portrait & landscape), dan HP.`,
+`- Tema terang (dan opsi dark mode), dengan navigasi yang simpel tanpa banyak scroll ke bawah.`,
+``,
+`### 2. Sistem Login & Hak Akses`,
+`- Login PIN/akun sederhana untuk **OWNER** (akses penuh) dan **TEKNISI / KASIR** (termasuk teknisi **ZIYAD**).`,
+`- **Aturan Kunci Petugas**: Saat tiket atau transaksi servis sudah dipilih petugas pengerjaannya (**OWNER** atau **ZIYAD**), akun non-Owner tidak bisa mengganti petugasnya — hanya **OWNER** yang bisa mengubah petugas, menghapus tiket/transaksi, atau input stok sparepart kategori khusus (\`EX_SERVICE\` & \`DATA_LAMA\`).`,
+``,
+`### 3. Alur Penerimaan & Manajemen Tiket Servis`,
+`- Nomor tiket otomatis berdasarkan tanggal diterima: format \`SRV-YYMMDD-XXX\` (bisa diedit manual bila perlu).`,
+`- Field tiket: Tanggal Diterima (\`isoDate\`), No Tiket (\`noServis\`), Nama Pelanggan (\`nama\`), No HP/WA (\`noHp\`), Tipe Perangkat (\`tipeHp\`), SN/IMEI opsional (\`serialNum\`), Kelengkapan default \`UNIT SAJA\` (\`kelengkapan\`), Keluhan/Kerusakan (\`keluhan\`), Estimasi Biaya (\`estBiaya\`, boleh Rp0/kosong — di nota & WA otomatis tertulis *"PERLU CEK DULU / MENUNGGU KONFIRMASI"*), DP (\`dpNom\` sebagai catatan info nota), Ketentuan Garansi default \`Garansi servis 7 Hari.\` (\`garansi\`), dan Wajib Pilih Petugas (\`petugas\`: \`OWNER\` atau \`ZIYAD\`).`,
+`- Tab/Filter Tiket rapi: **Antrean Aktif (Proses / Menunggu Part / Kurang Bayar)**, **Arsip Selesai & Lunas**, dan **Arsip Cancel**, lengkap dengan pencarian cepat (nama/HP/no tiket/tipe HP) serta filter tanggal/bulan.`,
+`- **Kunci Finansial Tiket Lunas**: Jika tiket sudah status \`SELESAI & LUNAS\`, kolom biaya & sparepart dikunci saat edit tiket (hanya info pelanggan/WA/unit/keluhan/garansi yang bisa diubah) agar pembukuan tidak berubah mendadak.`,
+``,
+`### 4. Manajemen Modal & Stok Sparepart (5 Kategori)`,
+`- Kategori perputaran sparepart: \`STOK_READY\` (Stok Ready Laci Teknisi), \`EKS_CANCEL\` (Stok Eks-Service Cancel), \`EX_SERVICE\` (Copotan/Sisa Ex-Service — khusus Owner), \`DATA_LAMA\` (Migrasi Data Lama — khusus Owner), dan \`TALANGAN\` (Beli Dadakan Khusus Tiket).`,
+`- Pemasangan sparepart bisa dilakukan **saat terima tiket** maupun **susulan** lewat tombol pasang/beli part di tiket.`,
+`- Dua opsi sumber part saat dipasang ke tiket:`,
+`  1. **Ambil dari Stok Ready / Eks-Cancel**: Memakai stok yang sudah ada di konter (**TIDAK memotong saldo kas lagi**).`,
+`  2. **Beli Sparepart Dadakan Baru**: Memotong saldo kas/bank yang dipilih dan menambah nilai aset akun \`SPAREPART\`.`,
+`- **Alur Cancel Servis yang Terlanjur Beli Part**: Saat tiket dibatalkan, berikan 2 pilihan jelas: (a) **Retur ke Toko Sparepart** (uang kembali utuh ke kas asal & data part dihapus), atau (b) **Simpan jadi Stok Eks-Cancel** (tetap jadi aset sparepart ready untuk dipakai unit lain nanti).`,
+``,
+`### 5. Pembayaran, Cicil / Kurang Bayar, & Kas Service Mandiri`,
+`- Pembayaran servis mendukung **Lunas Penuh**, **Kurang Bayar / Cicil** (uang masuk ke kas sesuai nominal yang dibayar hari ini, tiket tetap tampil berstatus \`KURANG BAYAR\` dengan info sisa tagihan sampai dilunasi), dan **Split Payment** (misal sebagian Cash Laci Service, sebagian Transfer Bank/QRIS).`,
+`- Sediakan manajemen **Kas & Rekening Service Mandiri** (misal: \`KAS SERVICE\`, \`LACI SERVICE\`, \`BCA / BANK SERVICE\`, \`SPAREPART\`, \`PIUTANG SERVICE\`), lengkap dengan Saldo Awal, Transfer Antar Akun, Biaya Operasional Workshop, Setoran Profit Owner, dan Koreksi Saldo.`,
+`- Hitung otomatis **Cuan Bersih Servis = Harga Jual - Modal Sparepart** per tiket & per transaksi.`,
+``,
+`### 6. Nota Thermal & Notifikasi WhatsApp`,
+`- **Cetak Nota Penerimaan** & **Cetak Nota Lunas/Garansi** (ramah printer thermal 58mm/80mm & print browser).`,
+`- **Kirim WhatsApp 1-Klik**: (a) Kirim info tanda terima servis (otomatis menampilkan estimasi atau *"PERLU CEK DULU / MENUNGGU KONFIRMASI"* jika estimasi Rp0), (b) Kirim notifikasi **HP Selesai & Siap Diambil** beserta rincian biaya & garansi.`,
+``,
+`### 7. Laporan Performa Teknisi & Pembukuan Service`,
+`- **Rekap Performa & Bagi Hasil Teknisi**: Filter Harian / Bulanan / Semua, menampilkan jumlah unit selesai, total omset, total modal sparepart, dan **Total Cuan dipisah per teknisi (OWNER vs ZIYAD)** + rata-rata cuan per unit.`,
+`- **Pembukuan & Laba Bersih Service** (tampilan 2 sisi rapi di desktop): Rekap Harian dalam 1 bulan (sembunyikan hari kosong Rp0 secara default + tombol tampilkan), rata-rata harian (omset, profit, unit/hari), proyeksi akhir bulan, dan Laba Bersih setelah dikurangi Operasional Workshop.`,
+``,
+`### 8. Fitur Wajib: Import Migrasi Data dari POS Zencell (.JSON)`,
+`- Sediakan menu **Pengaturan ➔ Import Data Migrasi Service (.JSON)** yang bisa langsung membaca file hasil export \`MIGRASI_SERVICE_*.json\` (\`schemaVersion: "SERVICE_MIGRATION_V1"\`) dengan struktur:`,
+`  - \`tiketServisList\`: array tiket (\`id, noServis, isoDate, waktu, nama, noHp, tipeHp, serialNum, kelengkapan, keluhan, estBiaya, dpNom, garansi, petugas, perluSparepart, namaPart, modalPart, sumberKasPart, statusPart, status, isSettledInKasir, updatedAt\`)`,
+`  - \`sparepartList\`: array sparepart (\`id, isoDate, waktu, jenisPart, namaUnit, namaAsliStok, qty, modal, sumber, status, idTiketRef, updatedAt\`)`,
+`  - \`transaksiServiceList\`: array transaksi servis (\`id, isoDate, waktu, kat, ket, hargaJual, hargaModal, cuan, akunMasuk1, akunKeluar1, isSplit, petugasServis, resolvedPetugas, idTiketRef, idSparepartRef\`)`,
+`  - \`piutangServiceList\`: array piutang servis aktif/arsip`,
+`  - \`pengaturanToko\`: info nama/alamat/WA toko`,
+`  - \`ringkasanMigrasi\`: angka kontrol untuk verifikasi otomatis setelah import berhasil.`,
+`- Saat file JSON di-import, tampilkan preview jumlah tiket, sparepart, dan transaksi terlebih dahulu sebelum tombol **Konfirmasi Import ke Firebase Baru** diklik.`
+            ].join('\n');
+        };
+
+        window.exportDataServiceJSON = function() {
+            const cabangCode = window.ACTIVE_CABANG === '2' ? 'ZENCELL2' : 'ZENCELL1';
+            const cabangName = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
+            const tiketList = Array.isArray(window.tiketServisList) ? window.tiketServisList : [];
+            const spList = Array.isArray(window.sparepartList) ? window.sparepartList : [];
+            const tiketIds = new Set(tiketList.map(t => String(t?.id || '')));
+            const spIds = new Set(spList.map(s => String(s?.id || '')));
+
+            const transaksiServiceList = (window.transaksiJurnal || []).filter(t => {
+                if (!t || t.isPencatatanUtangAwal || window.isTransaksiPindahSaldo(t)) return false;
+                if ((t.kat || '').toUpperCase() === 'SERVICE') return true;
+                if (t.idTiketRef && tiketIds.has(String(t.idTiketRef))) return true;
+                if (t.idSparepartRef && spIds.has(String(t.idSparepartRef))) return true;
+                if (window.isTransaksiPelunasanPiutang && window.isTransaksiPelunasanPiutang(t)) {
+                    const katAsli = window.resolveKategoriAsliPelunasan ? window.resolveKategoriAsliPelunasan(t) : '';
+                    if (katAsli === 'SERVICE') return true;
+                }
+                return false;
+            }).map(t => ({
+                ...t,
+                resolvedPetugas: (window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(t) : (t.petugasServis || '')) || ''
+            }));
+
+            const piutangServiceList = (window.piutangList || []).filter(p => {
+                if (!p) return false;
+                if ((p.kategori || '').toUpperCase() === 'SERVICE') return true;
+                if (p.idTiketRef && tiketIds.has(String(p.idTiketRef))) return true;
+                const ketUp = `${p.ket || ''} ${p.catatan || ''}`.toUpperCase();
+                return ketUp.includes('SRV-') || ketUp.includes('SERVICE');
+            });
+
+            let tiketAktif = 0, tiketLunas = 0, tiketCancel = 0;
+            tiketList.forEach(t => {
+                const st = String(t?.status || '').toUpperCase();
+                if (st.includes('CANCEL') || st.includes('BATAL')) tiketCancel++;
+                else if (t?.isSettledInKasir || st === 'LUNAS' || st === 'SELESAI & LUNAS' || st === 'SELESAI') tiketLunas++;
+                else tiketAktif++;
+            });
+
+            let spAktifCount = 0, spAktifModal = 0;
+            spList.forEach(s => {
+                const st = String(s?.status || '').toUpperCase();
+                if (!st.includes('SELESAI') && !st.includes('TERPAKAI') && !st.includes('LUNAS')) {
+                    spAktifCount++;
+                    spAktifModal += Number(s?.modal || 0);
+                }
+            });
+
+            let totalOmset = 0, totalModal = 0, totalCuan = 0, cuanOwner = 0, cuanZiyad = 0;
+            transaksiServiceList.forEach(t => {
+                totalOmset += Number(t.hargaJual || 0);
+                totalModal += Number(t.hargaModal || 0);
+                const c = Number(t.cuan || 0);
+                totalCuan += c;
+                if (t.resolvedPetugas === 'OWNER') cuanOwner += c;
+                else if (t.resolvedPetugas === 'ZIYAD') cuanZiyad += c;
+            });
+
+            const payload = {
+                schemaVersion: 'SERVICE_MIGRATION_V1',
+                sourceApp: cabangName,
+                cabang: window.ACTIVE_CABANG || '1',
+                exportDate: new Date().toISOString(),
+                exportBy: sessionStorage.getItem('zencell_user') || 'Owner',
+                pengaturanToko: window.pengaturanToko || {},
+                teknisiList: ['OWNER', 'ZIYAD'],
+                ringkasanMigrasi: {
+                    totalTiket: tiketList.length,
+                    tiketAktif,
+                    tiketLunas,
+                    tiketCancel,
+                    totalSparepartRecord: spList.length,
+                    sparepartAktifCount: spAktifCount,
+                    sparepartAktifNominal: spAktifModal,
+                    totalTransaksiService: transaksiServiceList.length,
+                    totalOmsetService: totalOmset,
+                    totalModalService: totalModal,
+                    totalCuanService: totalCuan,
+                    cuanOwner,
+                    cuanZiyad,
+                    totalPiutangService: piutangServiceList.length,
+                    saldoKasServiceTerakhir: Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['KAS SERVICE']) || 0),
+                    saldoSparepartTerakhir: Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['SPAREPART']) || 0)
+                },
+                tiketServisList: tiketList,
+                sparepartList: spList,
+                transaksiServiceList,
+                piutangServiceList
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const dl = document.createElement('a');
+            dl.href = url;
+            dl.setAttribute('download', `MIGRASI_SERVICE_${cabangCode}_${window.getTodayIso()}.json`);
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service (${tiketList.length} tiket, ${spList.length} sparepart, ${transaksiServiceList.length} trx service)`);
+            window.showSettingBanner(`🛠️ File migrasi khusus Service berhasil diunduh! (${tiketList.length} Tiket, ${spList.length} Sparepart, ${transaksiServiceList.length} Transaksi Service)`);
+            window.showToast(`🛠️ Export Data Service (${tiketList.length} tiket & ${spList.length} part) berhasil!`, 'success');
+        };
+
+        window.copyBlueprintServicePrompt = async function() {
+            const text = window.getBlueprintServicePromptText();
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                window.showSettingBanner('📋 Blueprint Logika Service berhasil disalin! Tinggal paste di chat pertama project AI Studio baru.');
+                window.showToast('📋 Blueprint Logika Service berhasil disalin ke clipboard!', 'success');
+            } catch (err) {
+                window.downloadBlueprintServiceTxt();
+            }
+        };
+
+        window.downloadBlueprintServiceTxt = function() {
+            const text = window.getBlueprintServicePromptText();
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const dl = document.createElement('a');
+            dl.href = url;
+            dl.setAttribute('download', `BLUEPRINT_LOGIKA_SERVICE_${window.getTodayIso()}.txt`);
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+            window.showSettingBanner('📄 File BLUEPRINT_LOGIKA_SERVICE.txt berhasil diunduh — siap dibuka & dicopy ke project baru!');
+            window.showToast('📄 File Blueprint Logika Service (.TXT) berhasil diunduh!', 'success');
         };
 
         window.tawarkanBackupSetelahLaporanShift = function(sumberAksi) {
