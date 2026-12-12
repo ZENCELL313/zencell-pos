@@ -2761,6 +2761,118 @@ background: #E2E8F0;
 color: #1E293B;
 border-color: #CBD5E1;
 }
+.nota-card.gadai-biru {
+border: 1.5px solid #1D4ED8;
+background: #FFFFFF;
+}
+.nota-card.gadai-biru .nota-header {
+border-bottom: 2px solid #1D4ED8;
+}
+.nota-card.gadai-biru .nota-title h2 {
+color: #1E3A8A;
+}
+.nota-card.gadai-biru .nota-lembar-badge {
+background: #DBEAFE;
+color: #1D4ED8;
+border-color: #93C5FD;
+}
+.nota-card.gadai-biru .no-servis-box {
+border-color: #1D4ED8;
+background: #EFF6FF;
+}
+.nota-card.gadai-biru .no-servis-box span {
+color: #1D4ED8;
+}
+.nota-card.gadai-biru .no-servis-box b {
+color: #1E3A8A;
+}
+.nota-card.gadai-biru .nota-section-title {
+color: #1E40AF;
+border-bottom-color: #BFDBFE;
+}
+.nota-card.gadai-biru .nota-bottom-banner {
+background: #1D4ED8;
+color: #FFFFFF;
+}
+.nota-card.gadai-arsip {
+border: 1.5px solid #1E293B;
+background: #F8FAFC;
+}
+.nota-card.gadai-arsip .nota-header {
+border-bottom: 2px solid #1E293B;
+}
+.nota-card.gadai-arsip .nota-title h2 {
+color: #0F172A;
+}
+.nota-card.gadai-arsip .nota-lembar-badge {
+background: #E2E8F0;
+color: #0F172A;
+border-color: #CBD5E1;
+}
+.nota-card.gadai-arsip .no-servis-box {
+border-color: #1E293B;
+background: #F1F5F9;
+}
+.nota-card.gadai-arsip .no-servis-box span {
+color: #334155;
+}
+.nota-card.gadai-arsip .no-servis-box b {
+color: #0F172A;
+}
+.nota-card.gadai-arsip .nota-bottom-banner {
+background: #1E293B;
+color: #FFFFFF;
+}
+.gadai-nom-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 8.5px;
+margin-top: 2px;
+}
+.gadai-nom-table td {
+padding: 1.5px 0;
+color: #1E293B;
+}
+.gadai-nom-table td:last-child {
+text-align: right;
+font-weight: 800;
+}
+.gadai-nom-total-row td {
+border-top: 1px dashed #93C5FD;
+padding-top: 3px;
+font-size: 9.5px;
+color: #1E3A8A;
+font-weight: 900;
+}
+.gadai-klausul-ol {
+margin: 1px 0 0 11px;
+padding: 0;
+font-size: 7.4px;
+line-height: 1.24;
+color: #334155;
+}
+.gadai-klausul-ol li {
+margin-bottom: 1px;
+}
+.gadai-sign-2col {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+align-items: end;
+text-align: center;
+font-size: 7.5px;
+color: #334155;
+}
+.gadai-sign-col {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: flex-end;
+position: relative;
+}
+.gadai-sign-space {
+height: 22px;
+}
 .nota-title p {
 font-size: 8.5px;
 color: #475569;
@@ -8290,7 +8402,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <div class="row-2">
 <div class="form-group">
 <label style="color:var(--primary); font-weight:bold;">📅 Tanggal Utang</label>
-<input type="date" id="pTanggal" class="form-control" required style="font-weight:bold; border-color:var(--primary); background-color:var(--primary-light);">
+<input type="date" id="pTanggal" class="form-control" required onchange="syncJatuhTempoGadai()" style="font-weight:bold; border-color:var(--primary); background-color:var(--primary-light);">
 </div>
 <div class="form-group">
 <label>🕒 Jam</label>
@@ -8319,28 +8431,66 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <select id="pSumber" class="form-control" required onchange="onPiutangSumberChange(this.value)"></select>
 </div>
 </div>
-<div id="boxInputGadaiPiutang" style="display:none; background:linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border:1.5px solid #0284C7; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:8px; border-bottom:1px dashed #7DD3FC; padding-bottom:5px;">
-<span style="font-size:11.5px; font-weight:800; color:#0369A1;">🔒 DATA BARANG JAMINAN &amp; TAKSIRAN GADAI</span>
-<span style="font-size:9.5px; font-weight:700; background:#0284C7; color:#FFF; padding:1.5px 7px; border-radius:999px;">Wajib Diisi Saat Gadai</span>
+<div id="boxInputGadaiPiutang" style="display:none; background:linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border:1.5px solid #1D4ED8; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:8px; border-bottom:1px dashed #93C5FD; padding-bottom:5px;">
+<span style="font-size:11.5px; font-weight:800; color:#1E3A8A;">🔒 DATA BARANG JAMINAN &amp; NOTA GADAI RINGAN</span>
+<span style="font-size:9.5px; font-weight:800; background:#1D4ED8; color:#FFF; padding:1.5px 7px; border-radius:999px;">Maks. Pinjaman Rp5.000.000</span>
 </div>
 <div class="row-2">
 <div class="form-group" style="margin-bottom:6px;">
-<label style="color:#0369A1; font-weight:800;">📱 Nama / Tipe Barang Jaminan *</label>
+<label style="color:#1E40AF; font-weight:800;">📱 Nama / Tipe Barang Jaminan *</label>
 <input type="text" id="pGadaiBarang" class="form-control" placeholder="Cth: HP VIVO Y12 3/32 BIRU" autocomplete="off" oninput="onGadaiInputUpdate()">
 </div>
 <div class="form-group" style="margin-bottom:6px;">
-<label style="color:#0369A1; font-weight:800;">💎 Nilai Taksiran Pasar / Second (Rp) *</label>
+<label style="color:#1E40AF; font-weight:800;">💎 Nilai Taksiran Pasar / Second (Rp) *</label>
 <input type="text" id="pGadaiTaksiranDisplay" class="form-control" placeholder="Cth: 800.000" inputmode="decimal" pattern="[0-9.]*" oninput="formatNominal(this, 'pGadaiTaksiran'); onGadaiInputUpdate();">
 <input type="hidden" id="pGadaiTaksiran" value="0">
 </div>
 </div>
 <div class="form-group" style="margin-bottom:6px;">
-<label style="color:#0369A1; font-weight:700;">🔑 Kondisi / Kelengkapan / PIN Kunci Layar (Opsional)</label>
-<input type="text" id="pGadaiKelengkapan" class="form-control" placeholder="Cth: BATANGAN TANPA DUS, KONDISI MULUS, PIN 123456 / POLA L" autocomplete="off" oninput="onGadaiInputUpdate()">
+<label style="color:#1E40AF; font-weight:700;">🔑 Kondisi / Kelengkapan / IMEI / PIN Layar (Opsional)</label>
+<input type="text" id="pGadaiKelengkapan" class="form-control" placeholder="Cth: UNIT + CHARGER, MULUS, TANPA DUS, PIN 123456" autocomplete="off" oninput="onGadaiInputUpdate()">
+</div>
+<div class="row-2">
+<div class="form-group" style="margin-bottom:6px;">
+<label style="color:#1E40AF; font-weight:700;">🪪 No. KTP / NIK Penggadai (Opsional)</label>
+<input type="text" id="pGadaiNik" class="form-control" placeholder="Cth: 3208XXXXXXXXXXXX" inputmode="numeric" autocomplete="off">
+</div>
+<div class="form-group" style="margin-bottom:6px;">
+<label style="color:#1E40AF; font-weight:700;">📅 Tenor &amp; Tanggal Jatuh Tempo</label>
+<div style="display:grid; grid-template-columns: 1fr 1.25fr; gap:5px;">
+<select id="pGadaiTenor" class="form-control" onchange="syncJatuhTempoGadai()" style="padding-left:6px; padding-right:4px; font-weight:700;">
+<option value="15">15 Hari</option>
+<option value="30">30 Hari</option>
+<option value="7">7 Hari</option>
+<option value="CUSTOM">Custom</option>
+</select>
+<input type="date" id="pGadaiJatuhTempo" class="form-control" onchange="document.getElementById('pGadaiTenor').value='CUSTOM';" style="font-weight:700;">
+</div>
+</div>
+</div>
+<div style="background:#FFFFFF; border:1.5px solid #60A5FA; border-radius:8px; padding:8px 10px; margin-bottom:7px;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:5px;">
+<span style="font-size:10.5px; font-weight:800; color:#1E40AF;">🎟️ BIAYA REGISTRASI AWAL (AUTO-MASUK JURNAL TRANSAKSI)</span>
+<span style="font-size:9px; font-weight:800; background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:1px 6px; border-radius:999px;">Otomatis Tercatat Cuan Hari Ini</span>
+</div>
+<div class="row-2" style="margin-bottom:4px;">
+<div class="form-group" style="margin-bottom:0;">
+<label style="color:#15803D; font-weight:800; font-size:11px;">Nominal Biaya Registrasi (Rp)</label>
+<input type="text" id="pGadaiBiayaRegDisplay" class="form-control" placeholder="0" inputmode="decimal" pattern="[0-9.]*" oninput="formatNominal(this, 'pGadaiBiayaReg'); onBiayaRegGadaiManualInput();" style="font-weight:800; color:#15803D; border-color:#86EFAC;">
+<input type="hidden" id="pGadaiBiayaReg" value="0">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label style="color:#1E40AF; font-weight:800; font-size:11px;">Uang Registrasi Masuk Ke Akun</label>
+<select id="pGadaiAkunReg" class="form-control" style="font-weight:800;"></select>
+</div>
+</div>
+<div style="font-size:9.5px; color:#475569; line-height:1.35;">
+⚡ <b>Tier Otomatis:</b> Pinjaman ≤Rp500rb = <b>Rp5.000</b> • Rp500rb–Rp1jt = <b>Rp10.000</b> • Rp1jt–Rp5jt = <b>Rp15.000</b> <span style="color:#64748B;">(Bisa diubah manual / isi 0 jika gratis)</span>.
+</div>
 </div>
 <div id="pGadaiRasioBar" style="background:#FFFFFF; border:1px solid #BAE6FD; border-radius:7px; padding:6px 9px; font-size:10.5px; line-height:1.4; color:#0F172A;">
-💡 Isi <b>Nilai Taksiran Barang</b> &amp; <b>Pokok Pinjaman</b> untuk melihat batas aman gadai (Rekomendasi maksimal pinjaman ≤ 70% dari nilai taksiran).
+💡 Isi <b>Nilai Taksiran Barang</b> &amp; <b>Pokok Pinjaman</b> untuk melihat batas aman gadai (Rekomendasi maksimal pinjaman ≤ 70% dari nilai taksiran &amp; batas maks. Rp5.000.000).
 </div>
 </div>
 <div class="row-2" style="grid-template-columns: 3fr 1fr;">
@@ -9658,10 +9808,13 @@ if (!p || p.kategori !== 'GADAI') return '';
 const brg = (p.gadaiBarang || '').trim();
 const taksiran = Number(p.gadaiTaksiran || 0);
 const kelengkapan = (p.gadaiKelengkapan || '').trim();
-if (!brg && taksiran <= 0) return '';
+const jtIso = (p.gadaiJatuhTempo || '').trim();
+const biayaReg = Number(p.gadaiBiayaReg || 0);
+const akunReg = p.gadaiAkunReg || 'LACI';
+if (!brg && taksiran <= 0 && !jtIso && biayaReg <= 0) return '';
 const pokok = Number(p.pokokAwal || p.sisa || 0);
 const rasio = taksiran > 0 ? Math.round((pokok / taksiran) * 100) : 0;
-let badgeStyle = 'background:#ECFDF5; color:#047857; border:1px solid #6EE7B7;';
+let badgeStyle = 'background:#EFF6FF; color:#1E40AF; border:1px solid #93C5FD;';
 let statusTxt = 'Aman';
 if (rasio > 85) {
 badgeStyle = 'background:#FEF2F2; color:#B91C1C; border:1px solid #FCA5A5;';
@@ -9670,10 +9823,14 @@ statusTxt = 'Rawan';
 badgeStyle = 'background:#FFFBEB; color:#B45309; border:1px solid #FCD34D;';
 statusTxt = 'Waspada';
 }
+const extraParts = [];
+if (jtIso) extraParts.push(`📅 JT: <b>${window.formatTanggalDDMMYY(jtIso)}</b>`);
+if (biayaReg > 0) extraParts.push(`🎟️ Reg: <b>${window.formatRp(biayaReg)}</b> ➔ ${akunReg}`);
 return `
-                <div style="margin-top:3px; padding:2.5px 6px; border-radius:5px; font-size:9.5px; line-height:1.25; ${badgeStyle}">
+                <div style="margin-top:3px; padding:3px 6px; border-radius:5px; font-size:9.5px; line-height:1.3; ${badgeStyle}">
                     🔒 <b>Jaminan:</b> ${brg || '-'} ${kelengkapan ? `<span style="opacity:0.85;">(${kelengkapan})</span>` : ''}
                     ${taksiran > 0 ? `<br>💎 <b>Taksiran:</b> ${window.formatRp(taksiran)} <span style="font-weight:800;">(${rasio}% • ${statusTxt})</span>` : ''}
+                    ${extraParts.length > 0 ? `<br>${extraParts.join(' • ')}` : ''}
                 </div>
             `;
 };
@@ -9689,7 +9846,11 @@ const restText = tagMatch[2] ? tagMatch[2].trim() : '';
 let bgTag = 'rgba(2, 132, 199, 0.12)';
 let colorTag = '#0284C7';
 let borderTag = 'rgba(2, 132, 199, 0.25)';
-if (tag.includes('PELUNASAN')) {
+if (tag.includes('REGISTRASI GADAI')) {
+bgTag = 'rgba(29, 78, 216, 0.12)';
+colorTag = '#1D4ED8';
+borderTag = 'rgba(29, 78, 216, 0.32)';
+} else if (tag.includes('PELUNASAN')) {
 bgTag = 'rgba(79, 70, 229, 0.12)';
 colorTag = '#4F46E5';
 borderTag = 'rgba(79, 70, 229, 0.3)';
@@ -14557,6 +14718,204 @@ printArea.innerHTML = `
             `;
 window.triggerPrintAfterImagesReady(printArea, () => { printArea.style.display = 'none'; });
 }
+window.cetakNotaGadaiA5 = function(piutangId) {
+const p = (window.piutangList || []).find(item => String(item.id) === String(piutangId));
+if (!p) {
+window.showToast("Data gadai tidak ditemukan!", "error");
+return;
+}
+const toko = window.pengaturanToko || {};
+const storeName = toko.namaToko || 'ZENCELL 1';
+const storeAddr = toko.alamatToko || 'Nanggerang, Jalaksana, Kuningan, Jabar';
+const storeKontak = toko.kontakToko ? ` • ${toko.kontakToko}` : '';
+const storeLogo = toko.logoUrl ? `<img src="${toko.logoUrl}" class="nota-logo-img" alt="Logo">` : '';
+const petugasName = (sessionStorage.getItem('zencell_user') || 'ADMIN').toUpperCase();
+const isoBase = p.isoDate || window.getTodayIso();
+const noSbg = p.gadaiNoSbg || `GD-${String(isoBase).replace(/-/g, '').slice(2)}-${String(p.id || Date.now()).slice(-4)}`;
+const isLunas = p.status === 'LUNAS' || Number(p.sisa || 0) <= 0;
+const pokokAwal = Number(p.pokokAwal || p.sisa || 0);
+const tagihanJual = Math.max(pokokAwal, Number(p.tagihanJual || pokokAwal));
+const biayaAdminPenitipan = Math.max(0, tagihanJual - pokokAwal);
+const biayaReg = Number(p.gadaiBiayaReg || 0);
+const akunReg = p.gadaiAkunReg || 'LACI';
+const taksiran = Number(p.gadaiTaksiran || 0);
+const barangJaminan = (p.gadaiBarang || p.catatan || '-').trim();
+const kelengkapan = (p.gadaiKelengkapan || '-').trim();
+const nikPenggadai = (p.gadaiNik || '-').trim();
+const tglGadaiStr = window.formatTanggalDDMMYY(isoBase) + (p.waktu ? ` (${p.waktu})` : '');
+const tglJtStr = p.gadaiJatuhTempo ? window.formatTanggalDDMMYY(p.gadaiJatuhTempo) : '-';
+const tenorLabel = p.gadaiTenor && p.gadaiTenor !== 'CUSTOM' ? ` (${p.gadaiTenor} Hari)` : '';
+const statusBadgeHtml = isLunas
+? `<span style="background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:1px 6px; border-radius:4px; font-weight:900; font-size:8px;">✅ LUNAS / TEBUS${p.tglLunas ? ' ' + window.formatTanggalDDMMYY(p.tglLunas) : ''}</span>`
+: `<span style="background:#DBEAFE; color:#1D4ED8; border:1px solid #93C5FD; padding:1px 6px; border-radius:4px; font-weight:900; font-size:8px;">🔒 AKTIF • JT: ${tglJtStr}${tenorLabel}</span>`;
+const capUrl = window.getActiveCapStempelUrl ? window.getActiveCapStempelUrl() : '';
+const capHtml = capUrl ? `<img src="${capUrl}" class="nota-cap-img" alt="" style="opacity:0.42; top:6px;">` : '';
+const buildNominalTableHtml = () => `
+<table class="gadai-nom-table">
+<tr><td>Pokok Pinjaman Diterima</td><td>${window.formatRp(pokokAwal)}</td></tr>
+${biayaReg > 0 ? `<tr><td>Biaya Registrasi Awal <span style="color:#15803D; font-weight:700;">(Lunas di Awal)</span></td><td style="color:#15803D;">${window.formatRp(biayaReg)}</td></tr>` : ''}
+<tr><td>Biaya Admin &amp; Jasa Penitipan <span style="color:#64748B;">(Saat Tebus)</span></td><td>${window.formatRp(biayaAdminPenitipan)}</td></tr>
+<tr class="gadai-nom-total-row"><td>TOTAL TEBUSAN SAAT PELUNASAN</td><td>${window.formatRp(tagihanJual)}</td></tr>
+</table>
+`;
+const klausulHtml = `
+<ol class="gadai-klausul-ol">
+<li>Penggadai menjamin barang jaminan milik sah pribadi &amp; bukan hasil tindak pidana.</li>
+<li>Konter menjaga barang sebaik mungkin; tidak menanggung kerusakan bawaan, data hilang, atau force majeure.</li>
+<li>Penebusan / pengambilan barang wajib membawa Nota SBG asli ini &amp; identitas penggadai.</li>
+<li>Perpanjangan tempo sebelum jatuh tempo cukup melunasi Biaya Admin &amp; Jasa Penitipan.</li>
+<li>Lewat jatuh tempo + tenggang 7 hari setelah konfirmasi WA tanpa kabar, penggadai memberi kuasa jual kepada konter untuk pelunasan kewajiban.</li>
+</ol>
+`;
+window.setPrintPageMode('NOTA_A5');
+const pReport = document.getElementById('printAreaReport');
+const pLunas = document.getElementById('printAreaNotaLunasService');
+if (pReport) pReport.style.display = 'none';
+if (pLunas) pLunas.style.display = 'none';
+const printArea = document.getElementById('printAreaServiceNota');
+printArea.style.display = 'block';
+printArea.innerHTML = `
+<div class="nota-a5-sheet">
+<!-- BELAHAN KIRI: LEMBAR NASABAH (ALA PEGADAIAN BIRU) -->
+<div class="nota-half kiri">
+<span class="nota-cut-badge">✂</span>
+<div class="nota-card gadai-biru">
+<div class="nota-header">
+<div class="nota-brand-wrap">
+${storeLogo}
+<div class="nota-title">
+<div class="nota-title-top">
+<h2>${storeName}</h2>
+<span class="nota-lembar-badge">LEMBAR NASABAH</span>
+</div>
+<p>${storeAddr}${storeKontak}</p>
+</div>
+</div>
+<div class="no-servis-box">
+<span>NO. SBG</span>
+<b>${noSbg}</b>
+</div>
+</div>
+<div class="nota-body">
+<div class="nota-section">
+<div class="nota-section-title">
+<span>👤 IDENTITAS PENGGADAI</span>
+<span style="font-size:7.8px; color:#1D4ED8; font-weight:800;">SURAT BUKTI GADAI (SBG)</span>
+</div>
+<div class="nota-section-content" style="font-size:8.5px; line-height:1.3;">
+<b>${p.nama || '-'}</b> ${p.noHp ? `• WA: <b>${p.noHp}</b>` : ''}<br>
+<span>NIK / KTP: <b>${nikPenggadai}</b> • Tgl Gadai: <b>${tglGadaiStr}</b></span>
+<div style="margin-top:2px;">${statusBadgeHtml}</div>
+</div>
+</div>
+<div class="nota-section">
+<div class="nota-section-title"><span>🔒 BARANG JAMINAN (TITIPAN)</span></div>
+<div class="nota-section-content" style="font-size:8.5px; line-height:1.3;">
+<b>${barangJaminan}</b><br>
+<span>Kelengkapan / Kondisi: <b>${kelengkapan}</b></span>
+${taksiran > 0 ? `<br><span>Nilai Taksiran Pasar: <b>${window.formatRp(taksiran)}</b></span>` : ''}
+</div>
+</div>
+<div class="nota-section">
+<div class="nota-section-title"><span>💰 RINCIAN PINJAMAN &amp; PENEBUSAN</span></div>
+${buildNominalTableHtml()}
+</div>
+<div class="nota-section">
+<div class="nota-section-title"><span>📋 KETENTUAN &amp; PERSETUJUAN GADAI</span></div>
+${klausulHtml}
+</div>
+</div>
+<div class="nota-footer">
+<div class="gadai-sign-2col">
+<div class="gadai-sign-col">
+<span>Penggadai / Nasabah</span>
+<div class="gadai-sign-space"></div>
+<b>( ${p.nama || '.......................'} )</b>
+</div>
+<div class="gadai-sign-col">
+<span>Petugas Konter</span>
+${capHtml}
+<div class="gadai-sign-space"></div>
+<b>( ${petugasName} )</b>
+</div>
+</div>
+<div class="nota-bottom-banner">SIMPAN NOTA INI SEBAGAI BUKTI SAH PENGAMBILAN BARANG JAMINAN</div>
+</div>
+</div>
+</div>
+<!-- BELAHAN KANAN: ARSIP KONTER -->
+<div class="nota-half kanan">
+<div class="nota-card gadai-arsip">
+<div class="nota-header">
+<div class="nota-brand-wrap">
+${storeLogo}
+<div class="nota-title">
+<div class="nota-title-top">
+<h2>ARSIP GADAI</h2>
+<span class="nota-lembar-badge">${storeName}</span>
+</div>
+<p>${storeAddr}${storeKontak}</p>
+</div>
+</div>
+<div class="no-servis-box">
+<span>NO. SBG</span>
+<b>${noSbg}</b>
+</div>
+</div>
+<div class="nota-body">
+<div class="nota-section">
+<div class="nota-section-title">
+<span>👤 DATA NASABAH</span>
+<span style="font-size:7.8px; color:#475569; font-weight:800;">LEMBAR ARSIP KONTER</span>
+</div>
+<div class="nota-section-content" style="font-size:8.5px; line-height:1.3;">
+<b>${p.nama || '-'}</b> ${p.noHp ? `• WA: <b>${p.noHp}</b>` : ''}<br>
+<span>NIK / KTP: <b>${nikPenggadai}</b> • Tgl: <b>${tglGadaiStr}</b></span>
+<div style="margin-top:2px;">${statusBadgeHtml}</div>
+</div>
+</div>
+<div class="nota-section">
+<div class="nota-section-title"><span>🔒 BARANG JAMINAN &amp; CHECKLIST</span></div>
+<div class="nota-section-content" style="font-size:8.5px; line-height:1.3;">
+<b>${barangJaminan}</b><br>
+<span>Kelengkapan / PIN: <b>${kelengkapan}</b></span><br>
+<span>Taksiran: <b>${taksiran > 0 ? window.formatRp(taksiran) : '-'}</b> • Dana Keluar: <b>${p.sumber || 'LACI'}</b>${biayaReg > 0 ? ` • Reg ➔ <b>${akunReg}</b>` : ''}</span>
+</div>
+</div>
+<div class="nota-section">
+<div class="nota-section-title"><span>💰 RINCIAN PINJAMAN &amp; PENEBUSAN</span></div>
+${buildNominalTableHtml()}
+</div>
+<div class="nota-section">
+<div class="nota-section-title"><span>📝 CATATAN &amp; PERNYATAAN PENGGADAI</span></div>
+<div class="nota-section-content" style="font-size:7.6px; line-height:1.28; color:#334155;">
+Saya telah menerima uang pinjaman sesuai nominal di atas dan menyetujui seluruh syarat &amp; ketentuan gadai serta pemberian kuasa jual apabila melewati jatuh tempo + masa tenggang 7 hari.<br>
+<span style="display:block; margin-top:3px; color:#475569;">Catatan Tambahan: <b>${p.catatan || '-'}</b></span>
+</div>
+</div>
+</div>
+<div class="nota-footer">
+<div class="gadai-sign-2col">
+<div class="gadai-sign-col">
+<span>Ttd. Penggadai (Terima Uang)</span>
+<div class="gadai-sign-space"></div>
+<b>( ${p.nama || '.......................'} )</b>
+</div>
+<div class="gadai-sign-col">
+<span>Petugas Konter</span>
+${capHtml}
+<div class="gadai-sign-space"></div>
+<b>( ${petugasName} )</b>
+</div>
+</div>
+<div class="nota-bottom-banner">ARSIP INTERNAL KONTER — SIMPAN BERSAMA BARANG JAMINAN</div>
+</div>
+</div>
+</div>
+</div>
+`;
+window.triggerPrintAfterImagesReady(printArea, () => { printArea.style.display = 'none'; });
+};
 window.buildNotaLunasServiceA5Html = function(opts) {
 const p = window.pengaturanToko || {};
 const nc = window.getNotaConfig().servisLunas;
@@ -14980,6 +15339,11 @@ if (document.getElementById('pGadaiBarang')) document.getElementById('pGadaiBara
 if (document.getElementById('pGadaiTaksiran')) document.getElementById('pGadaiTaksiran').value = '0';
 if (document.getElementById('pGadaiTaksiranDisplay')) document.getElementById('pGadaiTaksiranDisplay').value = '';
 if (document.getElementById('pGadaiKelengkapan')) document.getElementById('pGadaiKelengkapan').value = '';
+if (document.getElementById('pGadaiNik')) document.getElementById('pGadaiNik').value = '';
+if (document.getElementById('pGadaiTenor')) document.getElementById('pGadaiTenor').value = '15';
+if (document.getElementById('pGadaiBiayaReg')) document.getElementById('pGadaiBiayaReg').value = '0';
+if (document.getElementById('pGadaiBiayaRegDisplay')) document.getElementById('pGadaiBiayaRegDisplay').value = '';
+window._manualEditBiayaRegGadai = false;
 if (window.toggleBoxInputGadaiPiutang) window.toggleBoxInputGadaiPiutang(false);
 const pTglEl = document.getElementById('pTanggal');
 if (pTglEl) pTglEl.value = window.getTodayIso();
@@ -14989,6 +15353,8 @@ const now = new Date();
 pWaktuEl.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 if (window.initDropdowns) window.initDropdowns();
+if (window.populateAkunRegGadaiDropdown) window.populateAkunRegGadaiDropdown('LACI');
+if (window.syncJatuhTempoGadai) window.syncJatuhTempoGadai();
 if (window.onPiutangKatChange) window.onPiutangKatChange(document.getElementById('pKat')?.value || 'TOPUP');
 if (window.updateDatalistStokPiutang) window.updateDatalistStokPiutang('');
 if (window.updateDatalistNamaPengutang) window.updateDatalistNamaPengutang();
@@ -15133,6 +15499,15 @@ const taksiranVal = Number(p.gadaiTaksiran || 0);
 if (document.getElementById('pGadaiTaksiran')) document.getElementById('pGadaiTaksiran').value = taksiranVal;
 if (document.getElementById('pGadaiTaksiranDisplay')) document.getElementById('pGadaiTaksiranDisplay').value = taksiranVal > 0 ? taksiranVal.toLocaleString('id-ID') : '';
 if (document.getElementById('pGadaiKelengkapan')) document.getElementById('pGadaiKelengkapan').value = p.gadaiKelengkapan || '';
+if (document.getElementById('pGadaiNik')) document.getElementById('pGadaiNik').value = p.gadaiNik || '';
+if (document.getElementById('pGadaiTenor')) document.getElementById('pGadaiTenor').value = p.gadaiTenor || (p.gadaiJatuhTempo ? 'CUSTOM' : '15');
+if (document.getElementById('pGadaiJatuhTempo')) document.getElementById('pGadaiJatuhTempo').value = p.gadaiJatuhTempo || '';
+const biayaRegVal = Number(p.gadaiBiayaReg || 0);
+if (document.getElementById('pGadaiBiayaReg')) document.getElementById('pGadaiBiayaReg').value = biayaRegVal;
+if (document.getElementById('pGadaiBiayaRegDisplay')) document.getElementById('pGadaiBiayaRegDisplay').value = biayaRegVal > 0 ? biayaRegVal.toLocaleString('id-ID') : '';
+if (window.populateAkunRegGadaiDropdown) window.populateAkunRegGadaiDropdown(p.gadaiAkunReg || 'LACI');
+window._manualEditBiayaRegGadai = true;
+if (!p.gadaiJatuhTempo && window.syncJatuhTempoGadai) window.syncJatuhTempoGadai();
 const pokokModal = Number(p.pokokAwal || p.sisa || 0);
 const tagihanJual = Math.max(pokokModal, Number(p.tagihanJual || pokokModal));
 document.getElementById('pNom').value = pokokModal;
@@ -15177,6 +15552,48 @@ seen.add(cleanK);
 }
 dList.innerHTML = opts.join('');
 };
+window.GADAI_MAX_PINJAMAN = 5000000;
+window._manualEditBiayaRegGadai = false;
+window.hitungBiayaRegGadaiOtomatis = function(pinjaman) {
+const nom = Number(pinjaman || 0);
+if (nom <= 0) return 0;
+if (nom <= 500000) return 5000;
+if (nom <= 1000000) return 10000;
+return 15000;
+};
+window.populateAkunRegGadaiDropdown = function(selectedVal) {
+const sel = document.getElementById('pGadaiAkunReg');
+if (!sel) return;
+const nonLiquid = new Set(['VOUCHER', 'SP', 'ACC', 'SPAREPART', 'PIUTANG']);
+const liquidAkuns = (window.saldoList || ['LACI']).filter(s => !nonLiquid.has(String(s).toUpperCase()));
+const optsList = liquidAkuns.length > 0 ? liquidAkuns : ['LACI'];
+sel.innerHTML = optsList.map(a => `<option value="${a}">${a}</option>`).join('');
+if (selectedVal && optsList.includes(selectedVal)) {
+sel.value = selectedVal;
+} else if (optsList.includes('LACI')) {
+sel.value = 'LACI';
+}
+};
+window.syncJatuhTempoGadai = function() {
+const tenorEl = document.getElementById('pGadaiTenor');
+const jtEl = document.getElementById('pGadaiJatuhTempo');
+const tglEl = document.getElementById('pTanggal');
+if (!tenorEl || !jtEl) return;
+const tenorVal = tenorEl.value;
+if (tenorVal === 'CUSTOM') return;
+const hari = parseInt(tenorVal, 10) || 15;
+const baseIso = (tglEl && tglEl.value) ? tglEl.value : window.getTodayIso();
+const parts = baseIso.split('-').map(Number);
+if (parts.length !== 3 || parts.some(isNaN)) return;
+const dt = new Date(parts[0], parts[1] - 1, parts[2] + hari);
+const y = dt.getFullYear();
+const m = String(dt.getMonth() + 1).padStart(2, '0');
+const d = String(dt.getDate()).padStart(2, '0');
+jtEl.value = `${y}-${m}-${d}`;
+};
+window.onBiayaRegGadaiManualInput = function() {
+window._manualEditBiayaRegGadai = true;
+};
 window.toggleBoxInputGadaiPiutang = function(isGadai) {
 const box = document.getElementById('boxInputGadaiPiutang');
 const lblKet = document.getElementById('lblPiutangKet');
@@ -15185,10 +15602,17 @@ const lblPokok = document.getElementById('lblPiutangPokokModal');
 const lblTagih = document.getElementById('lblPiutangTagihanJual');
 if (box) box.style.display = isGadai ? 'block' : 'none';
 if (isGadai) {
-if (lblKet) lblKet.innerHTML = '📝 Catatan Tambahan / Kesepakatan Jatuh Tempo (Opsional)';
-if (pKetEl) pKetEl.placeholder = 'Cth: JANJI TEBUS 7 HARI / TIDAK BOLEH TELAT...';
-if (lblPokok) lblPokok.innerHTML = '💵 Uang Pinjaman Gadai Diberikan (Rp) *';
-if (lblTagih) lblTagih.innerHTML = '💰 Total Tebusan + Jasa Gadai (Rp)';
+if (lblKet) lblKet.innerHTML = '📝 Catatan Tambahan / Kesepakatan Gadai (Opsional)';
+if (pKetEl) pKetEl.placeholder = 'Cth: JANJI TEBUS 15 HARI / BISA PERPANJANG...';
+if (lblPokok) lblPokok.innerHTML = '💵 Uang Pinjaman Gadai Diberikan (Rp • Maks 5Jt) *';
+if (lblTagih) lblTagih.innerHTML = '💰 Total Tebusan (Pokok + Biaya Admin &amp; Penitipan)';
+if (window.populateAkunRegGadaiDropdown) {
+const curAcc = document.getElementById('pGadaiAkunReg')?.value || 'LACI';
+window.populateAkunRegGadaiDropdown(curAcc);
+}
+if (!document.getElementById('pGadaiJatuhTempo')?.value && window.syncJatuhTempoGadai) {
+window.syncJatuhTempoGadai();
+}
 } else {
 if (lblPokok) lblPokok.innerHTML = 'Pokok Modal Utang (Rp) *';
 if (lblTagih) lblTagih.innerHTML = 'Tagihan Harga Jual (Rp)';
@@ -15203,29 +15627,43 @@ const taksiran = parseFloat(document.getElementById('pGadaiTaksiran')?.value) ||
 const pinjaman = parseFloat(document.getElementById('pNom')?.value) || 0;
 const tebusanRaw = parseFloat(document.getElementById('pTagihanJual')?.value) || 0;
 const tebusan = tebusanRaw > 0 ? tebusanRaw : pinjaman;
+if (!window._manualEditBiayaRegGadai) {
+const autoReg = window.hitungBiayaRegGadaiOtomatis(pinjaman);
+const regHidden = document.getElementById('pGadaiBiayaReg');
+const regDisp = document.getElementById('pGadaiBiayaRegDisplay');
+if (regHidden) regHidden.value = autoReg;
+if (regDisp) regDisp.value = autoReg > 0 ? autoReg.toLocaleString('id-ID') : '';
+}
+if (pinjaman > window.GADAI_MAX_PINJAMAN) {
+bar.style.background = '#FEF2F2';
+bar.style.borderColor = '#DC2626';
+bar.style.color = '#991B1B';
+bar.innerHTML = `🚫 <b>MELEBIHI BATAS GADAI RINGAN:</b> Pinjaman <b>${window.formatRp(pinjaman)}</b> melebihi batas maksimal <b>${window.formatRp(window.GADAI_MAX_PINJAMAN)}</b>. Mohon turunkan nominal agar cash flow konter tetap aman!`;
+return;
+}
 if (taksiran <= 0) {
 bar.style.background = '#FFFFFF';
 bar.style.borderColor = '#BAE6FD';
 bar.style.color = '#0F172A';
-bar.innerHTML = `💡 Isi <b>Nilai Taksiran Barang</b> &amp; <b>Uang Pinjaman</b> untuk melihat persentase keamanan gadai (Batas aman pinjaman ≤ 70% dari nilai taksiran).`;
+bar.innerHTML = `💡 Isi <b>Nilai Taksiran Barang</b> &amp; <b>Uang Pinjaman</b> untuk melihat persentase keamanan gadai (Batas aman pinjaman ≤ 70% dari nilai taksiran &amp; maks. Rp5.000.000).`;
 return;
 }
 const maxAman70 = Math.floor((taksiran * 0.7) / 5000) * 5000;
 const rasio = pinjaman > 0 ? Math.round((pinjaman / taksiran) * 100) : 0;
 const selisihSafety = taksiran - pinjaman;
-const jasaGadai = Math.max(0, tebusan - pinjaman);
+const biayaAdminPenitipan = Math.max(0, tebusan - pinjaman);
 if (pinjaman <= 0) {
 bar.style.background = '#F0FDF4';
 bar.style.borderColor = '#86EFAC';
 bar.style.color = '#065F46';
-bar.innerHTML = `💎 Nilai Taksiran <b>${brg || 'Barang'}</b>: <b>${window.formatRp(taksiran)}</b> • Rekomendasi Maksimal Pinjaman Aman (70%): <b style="color:#047857;">${window.formatRp(maxAman70)}</b>`;
+bar.innerHTML = `💎 Nilai Taksiran <b>${brg || 'Barang'}</b>: <b>${window.formatRp(taksiran)}</b> • Rekomendasi Maksimal Pinjaman Aman (70%): <b style="color:#047857;">${window.formatRp(Math.min(maxAman70, window.GADAI_MAX_PINJAMAN))}</b>`;
 return;
 }
 if (rasio <= 70) {
 bar.style.background = '#ECFDF5';
 bar.style.borderColor = '#10B981';
 bar.style.color = '#065F46';
-bar.innerHTML = `🟢 <b>GADAI AMAN (${rasio}% dari Taksiran):</b> Pinjaman <b>${window.formatRp(pinjaman)}</b> masih di bawah batas aman 70% (${window.formatRp(maxAman70)}). Cadangan nilai barang: <b>+${window.formatRp(selisihSafety)}</b>${jasaGadai > 0 ? ` • Jasa Gadai: <b>+${window.formatRp(jasaGadai)}</b>` : ''}.`;
+bar.innerHTML = `🟢 <b>GADAI AMAN (${rasio}% dari Taksiran):</b> Pinjaman <b>${window.formatRp(pinjaman)}</b> masih di bawah batas aman 70% (${window.formatRp(maxAman70)}). Cadangan nilai barang: <b>+${window.formatRp(selisihSafety)}</b>${biayaAdminPenitipan > 0 ? ` • Biaya Admin &amp; Penitipan: <b>+${window.formatRp(biayaAdminPenitipan)}</b>` : ''}.`;
 } else if (rasio <= 85) {
 bar.style.background = '#FFFBEB';
 bar.style.borderColor = '#F59E0B';
@@ -15249,6 +15687,8 @@ if (lblKet) lblKet.innerHTML = `📦 Pilih Barang Stok <b>${kat}</b> yang Diutan
 if (pKetEl) pKetEl.placeholder = `KETIK / PILIH NAMA BARANG STOK ${kat}...`;
 } else if (kat === 'GADAI') {
 if (pSumberEl) pSumberEl.value = 'LACI';
+if (window.populateAkunRegGadaiDropdown) window.populateAkunRegGadaiDropdown(document.getElementById('pGadaiAkunReg')?.value || 'LACI');
+if (window.syncJatuhTempoGadai) window.syncJatuhTempoGadai();
 window.onGadaiInputUpdate();
 } else if (['TRANSFER', 'TARIK TUNAI', 'EDC'].includes(kat)) {
 if (pSumberEl && (['VOUCHER', 'SP', 'ACC', 'TIDAK POTONG SALDO'].includes(pSumberEl.value) || !pSumberEl.value)) {
@@ -20957,6 +21397,11 @@ const stokIdRefInput = document.getElementById('pStokIdRef')?.value || '';
 const gadaiBarangInput = (document.getElementById('pGadaiBarang')?.value || '').trim().toUpperCase();
 const gadaiTaksiranInput = parseFloat(document.getElementById('pGadaiTaksiran')?.value) || 0;
 const gadaiKelengkapanInput = (document.getElementById('pGadaiKelengkapan')?.value || '').trim().toUpperCase();
+const gadaiNikInput = (document.getElementById('pGadaiNik')?.value || '').trim();
+const gadaiTenorInput = (document.getElementById('pGadaiTenor')?.value || '15').trim();
+const gadaiJatuhTempoInput = (document.getElementById('pGadaiJatuhTempo')?.value || '').trim();
+const gadaiBiayaRegInput = Math.max(0, parseFloat(document.getElementById('pGadaiBiayaReg')?.value) || 0);
+const gadaiAkunRegInput = (document.getElementById('pGadaiAkunReg')?.value || 'LACI').trim();
 if (!rawNama || !sumber) return window.showToast("Lengkapi nama pengutang dan sumber akun/stok!", "error");
 const activeUser = (sessionStorage.getItem('zencell_user') || '').toUpperCase();
 if (activeUser !== 'OWNER' && sumber === 'TIDAK POTONG SALDO') {
@@ -20970,6 +21415,10 @@ return window.showToast("⚠️ Untuk kategori GADAI, wajib mengisi Nama / Tipe 
 if (gadaiTaksiranInput <= 0) {
 document.getElementById('pGadaiTaksiranDisplay')?.focus();
 return window.showToast("⚠️ Untuk kategori GADAI, wajib mengisi Nilai Taksiran Harga Barang (Rp)!", "error");
+}
+if (nom > (window.GADAI_MAX_PINJAMAN || 5000000)) {
+document.getElementById('pNomDisplay')?.focus();
+return window.showToast("🚫 Maksimal pinjaman gadai ringan adalah Rp 5.000.000 demi keamanan cash flow konter!", "error");
 }
 }
 let nama = rawNama;
@@ -21068,6 +21517,14 @@ p.catatan = ket;
 p.gadaiBarang = kat === 'GADAI' ? gadaiBarangInput : '';
 p.gadaiTaksiran = kat === 'GADAI' ? gadaiTaksiranInput : 0;
 p.gadaiKelengkapan = kat === 'GADAI' ? gadaiKelengkapanInput : '';
+p.gadaiNik = kat === 'GADAI' ? gadaiNikInput : '';
+p.gadaiTenor = kat === 'GADAI' ? gadaiTenorInput : '';
+p.gadaiJatuhTempo = kat === 'GADAI' ? gadaiJatuhTempoInput : '';
+p.gadaiBiayaReg = kat === 'GADAI' ? gadaiBiayaRegInput : 0;
+p.gadaiAkunReg = kat === 'GADAI' ? gadaiAkunRegInput : '';
+if (kat === 'GADAI' && !p.gadaiNoSbg) {
+p.gadaiNoSbg = `GD-${String(isoDate).replace(/-/g, '').slice(2)}-${String(p.id).slice(-4)}`;
+}
 p.updatedAt = nowTs;
 window.markLocalEntityEdited('piutang', p);
 let initTrx = (window.transaksiJurnal || []).find(t => (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT') && (t.idPiutangRef == p.id || t.id === 'trx_init_piutang_' + p.id));
@@ -21118,7 +21575,54 @@ updatedAt: nowTs
 window.transaksiJurnal.unshift(newInitTrx);
 window.markLocalEntityEdited('transaksi', newInitTrx);
 }
-window.catatLogAktivitas('EDIT PIUTANG', `Mengubah data piutang a.n ${nama} (${ket}) • Modal: ${window.formatRp(nom)} | Tagihan: ${window.formatRp(tagihanJual)} dari ${sumber}`);
+const existingRegTrx = (window.transaksiJurnal || []).find(t => t && (t.id === 'trx_reg_gadai_' + p.id || (t.isBiayaRegGadai && String(t.idGadaiRegPiutangRef) === String(p.id))));
+if (kat === 'GADAI' && gadaiBiayaRegInput > 0 && gadaiAkunRegInput) {
+const regKetEdit = `[REGISTRASI GADAI] ${nama} (${gadaiBarangInput || ket})`;
+if (existingRegTrx) {
+existingRegTrx.idGadaiRegPiutangRef = p.id;
+existingRegTrx.isBiayaRegGadai = true;
+existingRegTrx.waktu = waktu;
+existingRegTrx.isoDate = isoDate;
+existingRegTrx.ket = regKetEdit;
+existingRegTrx.kat = 'GADAI';
+existingRegTrx.hargaJual = gadaiBiayaRegInput;
+existingRegTrx.akunMasuk1 = gadaiAkunRegInput;
+existingRegTrx.jualSplit1 = gadaiBiayaRegInput;
+existingRegTrx.hargaModal = 0;
+existingRegTrx.akunKeluar1 = '';
+existingRegTrx.modalSplit1 = 0;
+existingRegTrx.cuan = gadaiBiayaRegInput;
+existingRegTrx.updatedAt = nowTs;
+window.markLocalEntityEdited('transaksi', existingRegTrx);
+} else {
+const newRegTrxEdit = {
+id: 'trx_reg_gadai_' + p.id,
+idGadaiRegPiutangRef: p.id,
+isBiayaRegGadai: true,
+waktu,
+isoDate,
+ket: regKetEdit,
+qty: 1,
+kat: 'GADAI',
+isNewCustomer: true,
+hargaJual: gadaiBiayaRegInput,
+akunMasuk1: gadaiAkunRegInput,
+jualSplit1: gadaiBiayaRegInput,
+hargaModal: 0,
+akunKeluar1: '',
+modalSplit1: 0,
+cuan: gadaiBiayaRegInput,
+isSplit: false,
+updatedAt: nowTs
+};
+window.transaksiJurnal.unshift(newRegTrxEdit);
+window.markLocalEntityEdited('transaksi', newRegTrxEdit);
+}
+} else if (existingRegTrx) {
+window.markLocalEntityDeleted('transaksi', existingRegTrx.id);
+window.transaksiJurnal = (window.transaksiJurnal || []).filter(t => t && t.id !== existingRegTrx.id);
+}
+window.catatLogAktivitas('EDIT PIUTANG', `Mengubah data piutang a.n ${nama} (${ket}) • Modal: ${window.formatRp(nom)} | Tagihan: ${window.formatRp(tagihanJual)} dari ${sumber}${kat === 'GADAI' && gadaiBiayaRegInput > 0 ? ` | Reg: ${window.formatRp(gadaiBiayaRegInput)} ➔ ${gadaiAkunRegInput}` : ''}`);
 window.closeModalInputPiutang();
 window.saveMultipleFirebaseNodes({
 piutang: window.piutangList,
@@ -21142,6 +21646,7 @@ if (!window._expandedPiutangGroups) window._expandedPiutangGroups = {};
 window._expandedPiutangGroups[nama] = true;
 }
 const idUnik = window.getNextUniqueTs();
+const gadaiNoSbgNew = kat === 'GADAI' ? `GD-${String(isoDate).replace(/-/g, '').slice(2)}-${String(idUnik).slice(-4)}` : '';
 const newPiutang = {
 id: idUnik,
 isoDate,
@@ -21162,6 +21667,12 @@ catatan: ket,
 gadaiBarang: kat === 'GADAI' ? gadaiBarangInput : '',
 gadaiTaksiran: kat === 'GADAI' ? gadaiTaksiranInput : 0,
 gadaiKelengkapan: kat === 'GADAI' ? gadaiKelengkapanInput : '',
+gadaiNik: kat === 'GADAI' ? gadaiNikInput : '',
+gadaiTenor: kat === 'GADAI' ? gadaiTenorInput : '',
+gadaiJatuhTempo: kat === 'GADAI' ? gadaiJatuhTempoInput : '',
+gadaiBiayaReg: kat === 'GADAI' ? gadaiBiayaRegInput : 0,
+gadaiAkunReg: kat === 'GADAI' ? gadaiAkunRegInput : '',
+gadaiNoSbg: gadaiNoSbgNew,
 status: 'BELUM LUNAS',
 riwayatCicilan: [],
 updatedAt: idUnik
@@ -21193,13 +21704,40 @@ updatedAt: idUnik
 };
 window.transaksiJurnal.unshift(newInitTrx);
 window.markLocalEntityEdited('transaksi', newInitTrx);
+let regRecordedText = '';
+if (kat === 'GADAI' && gadaiBiayaRegInput > 0 && gadaiAkunRegInput) {
+const regTs = window.getNextUniqueTs();
+const newRegTrx = {
+id: 'trx_reg_gadai_' + idUnik,
+idGadaiRegPiutangRef: idUnik,
+isBiayaRegGadai: true,
+waktu,
+isoDate,
+ket: `[REGISTRASI GADAI] ${nama} (${gadaiBarangInput || ket})`,
+qty: 1,
+kat: 'GADAI',
+isNewCustomer: true,
+hargaJual: gadaiBiayaRegInput,
+akunMasuk1: gadaiAkunRegInput,
+jualSplit1: gadaiBiayaRegInput,
+hargaModal: 0,
+akunKeluar1: '',
+modalSplit1: 0,
+cuan: gadaiBiayaRegInput,
+isSplit: false,
+updatedAt: regTs
+};
+window.transaksiJurnal.unshift(newRegTrx);
+window.markLocalEntityEdited('transaksi', newRegTrx);
+regRecordedText = ` + Biaya Reg ${window.formatRp(gadaiBiayaRegInput)} otomatis masuk ${gadaiAkunRegInput} (Jurnal Transaksi)`;
+}
 const isTanpaPotong = sumber === 'TIDAK POTONG SALDO';
 const isPotongStok = akunStokFisik.includes(sumber);
 window.catatLogAktivitas('UTANG BARU', isTanpaPotong
 ? `Mencatat utang atas nama ${nama} sebesar ${window.formatRp(nom)} (Pindah Data / Tanpa Potong Saldo)`
 : (isPotongStok
 ? `Mencatat utang stok [${sumber}] ${namaBarangStok} (${qty} Pcs) a.n ${nama} • Modal: ${window.formatRp(nom)} | Tagihan: ${window.formatRp(tagihanJual)}`
-: `Mencatat utang atas nama ${nama} sebesar ${window.formatRp(nom)} (Tagihan: ${window.formatRp(tagihanJual)}) dari ${sumber}`));
+: `Mencatat ${kat === 'GADAI' ? 'gadai' : 'utang'} atas nama ${nama} sebesar ${window.formatRp(nom)} (Tagihan: ${window.formatRp(tagihanJual)}) dari ${sumber}${regRecordedText}`));
 window.closeModalInputPiutang();
 window.saveMultipleFirebaseNodes({
 piutang: window.piutangList,
@@ -21210,18 +21748,27 @@ window.showToast(isTanpaPotong
 ? "✅ Data piutang berhasil dicatat (Tanpa potong saldo kas/bank)!"
 : (isPotongStok
 ? `✅ Utang ${namaBarangStok} (${qty} Pcs) dicatat! Stok ${sumber} otomatis berkurang & pindah ke Saldo PIUTANG.`
-: `✅ Utang baru berhasil dicatat & saldo ${sumber} dipotong!`), "success");
+: `✅ ${kat === 'GADAI' ? 'Gadai' : 'Utang'} baru berhasil dicatat & saldo ${sumber} dipotong!${regRecordedText}`), "success");
+if (kat === 'GADAI') {
+setTimeout(() => {
+if (confirm(`🖨️ Gadai a.n. ${nama} (${gadaiNoSbgNew}) sudah tercatat!\n\nIngin langsung cetak Surat Bukti Gadai (Nota A5) sekarang?`)) {
+window.cetakNotaGadaiA5(idUnik);
+}
+}, 220);
+}
 }
 window.hapusPiutang = function(id) {
 const p = window.piutangList.find(item => item.id === id);
 if (confirm("Hapus piutang ini?")) {
 window.markLocalEntityDeleted('piutang', id);
 (window.transaksiJurnal || []).forEach(t => {
-if (t.idPiutangRef === id) window.markLocalEntityDeleted('transaksi', t.id);
+if (t.idPiutangRef === id || String(t.idGadaiRegPiutangRef) === String(id) || t.id === 'trx_reg_gadai_' + id) {
+window.markLocalEntityDeleted('transaksi', t.id);
+}
 });
 if (p) window.catatLogAktivitas('HAPUS UTANG', `Menghapus catatan piutang atas nama ${p.nama}`);
 window.piutangList = window.piutangList.filter(p => p.id !== id);
-window.transaksiJurnal = window.transaksiJurnal.filter(t => t.idPiutangRef !== id);
+window.transaksiJurnal = window.transaksiJurnal.filter(t => t.idPiutangRef !== id && String(t.idGadaiRegPiutangRef) !== String(id) && t.id !== 'trx_reg_gadai_' + id);
 window.saveMultipleFirebaseNodes({
 piutang: window.piutangList,
 transaksi: window.transaksiJurnal
@@ -21422,6 +21969,11 @@ ${badgeGadai}
 <td style="text-align:center;">${badgeUmur}</td>
 <td>
 <div class="aksi-icon-group">
+${p.kategori === 'GADAI' ? `
+<button type="button" class="btn-aksi-icon aksi-print" onclick="window.cetakNotaGadaiA5(${p.id})" title="Cetak Surat Bukti Gadai (Nota A5)" aria-label="Cetak Nota Gadai">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+</button>
+` : ''}
 ${!isLunas ? `
 <button type="button" class="btn-aksi-icon aksi-pay" onclick="window.closeModalRekapanLanjutanPiutang(); bukaKasirUntukPiutang(${p.id});" title="Bayar Khusus Pinjaman Nota Ini di Kasir">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line><path d="M16 15h2"></path></svg>
@@ -25471,6 +26023,15 @@ return `
                             <td style="text-align:center;">${statusCellHtml}</td>
                             <td>
                                 <div class="aksi-icon-group">
+                                    ${p.kategori === 'GADAI' ? `
+                                        <button type="button" class="btn-aksi-icon aksi-print" onclick="window.cetakNotaGadaiA5(${p.id})" title="Cetak Surat Bukti Gadai (Nota A5)" aria-label="Cetak Nota Gadai">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                                <rect x="6" y="14" width="12" height="8"></rect>
+                                            </svg>
+                                        </button>
+                                    ` : ''}
                                     ${!isLunas ? `
                                         <button type="button" class="btn-aksi-icon aksi-pay" onclick="bukaKasirUntukPiutang(${p.id})" title="Buka Kasir & Catat Pelunasan / Cicilan" aria-label="Lunasi Piutang">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -25736,6 +26297,15 @@ return `
                             </td>
                             <td>
                                 <div class="aksi-icon-group">
+                                    ${p.kategori === 'GADAI' ? `
+                                        <button type="button" class="btn-aksi-icon aksi-print" onclick="window.cetakNotaGadaiA5(${p.id})" title="Cetak Surat Bukti Gadai (Nota A5)" aria-label="Cetak Nota Gadai">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                                <rect x="6" y="14" width="12" height="8"></rect>
+                                            </svg>
+                                        </button>
+                                    ` : ''}
                                     <button type="button" class="btn-aksi-icon aksi-delete" onclick="hapusPiutang(${p.id})" title="Hapus Riwayat Piutang Lunas" aria-label="Hapus Piutang Lunas">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="3 6 5 6 21 6"></polyline>
