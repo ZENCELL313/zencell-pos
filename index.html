@@ -407,11 +407,12 @@ margin: 0 auto;
 transition: background-color 0.25s ease, color 0.25s ease, padding-left 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding-right 0.26s cubic-bezier(0.22, 1, 0.36, 1); 
 }
 input[type="text"], textarea, select { text-transform: none; }
+html { height: 100%; }
 #loginOverlay {
-position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; min-height: 100vh;
 background: radial-gradient(circle at 20% 20%, #064E3B 0%, #0F172A 55%, #020617 100%);
 display: flex; justify-content: center; align-items: center; z-index: 99999;
-overflow: hidden; padding: 16px;
+overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px;
 }
 #loginLiveCanvas {
 position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -464,6 +465,31 @@ backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
 color: #F8FAFC; width: 100%; max-width: 400px; padding: 24px 22px 20px; border-radius: 24px;
 box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 25px rgba(16, 185, 129, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.18);
 text-align: center; border: 1px solid rgba(255, 255, 255, 0.14);
+margin: auto;
+}
+@media (max-width: 767px) {
+.login-aurora-blob {
+filter: none !important;
+animation: none !important;
+opacity: 0.35;
+}
+.login-aurora-blob.blob-1 {
+background: radial-gradient(circle, rgba(16, 185, 129, 0.55) 0%, rgba(16, 185, 129, 0) 70%) !important;
+}
+.login-aurora-blob.blob-2 {
+background: radial-gradient(circle, rgba(2, 132, 199, 0.55) 0%, rgba(2, 132, 199, 0) 70%) !important;
+}
+.login-aurora-blob.blob-3 {
+display: none !important;
+}
+.login-cyber-grid {
+display: none !important;
+}
+.login-card {
+background: rgba(15, 23, 42, 0.94) !important;
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+}
 }
 .login-logo-ring {
 width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%;
@@ -3980,7 +4006,7 @@ background: rgba(124, 58, 237, 0.18);
 border-color: #7C3AED;
 }
 </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -16130,7 +16156,14 @@ tick: 0
 window.initLoginLiveBackground = function() {
 const canvas = document.getElementById('loginLiveCanvas');
 if (!canvas) return;
+const uaStr = (navigator.userAgent || '');
+const isLegacyAndroid = /Android\s+[4-9]\b/i.test(uaStr);
+if (isLegacyAndroid) {
+canvas.style.display = 'none';
+return;
+}
 const ctx = canvas.getContext('2d');
+if (!ctx) return;
 let w = canvas.width = window.innerWidth;
 let h = canvas.height = window.innerHeight;
 const posIcons = ['📱', '💳', '⚡', '🛠️', '💰', '📶', '🧾', '🔋'];
@@ -16138,7 +16171,10 @@ const st = window._loginBgState;
 function buildSceneElements() {
 w = canvas.width = window.innerWidth;
 h = canvas.height = window.innerHeight;
-const count = Math.min(42, Math.max(20, Math.floor((w * h) / 28000)));
+const isMobileVw = w <= 767;
+const count = isMobileVw
+? Math.min(16, Math.max(10, Math.floor((w * h) / 36000)))
+: Math.min(42, Math.max(20, Math.floor((w * h) / 28000)));
 st.particles = [];
 for (let i = 0; i < count; i++) {
 st.particles.push({
