@@ -3980,7 +3980,7 @@ background: rgba(124, 58, 237, 0.18);
 border-color: #7C3AED;
 }
 </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <div id="leftSaldoSidebar" class="left-sidebar">
@@ -4989,6 +4989,13 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <option value="CUSTOM_DATE">📆 Pilih Tanggal Mulai Sendiri...</option>
 </select>
 <input type="date" id="exportServiceStartDate" class="date-picker-input" style="display:none; font-size:11px; padding:4px 8px;">
+<div style="width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:5px; margin-top:2px; border-top:1px dashed #E9D5FF;">
+<span style="font-size:10.5px; font-weight:800; color:#1E40AF;">💸 Mode Kas &amp; Pindah Saldo:</span>
+<select id="exportServiceKasMode" class="date-picker-input" style="font-size:11px; padding:4px 8px; font-weight:700; max-width:100%;">
+<option value="INCLUDE_MUTASI_KAS_SERVICE" selected>🔄 Sertakan Pindah Saldo KAS SERVICE (LACI/Bank ➔ KAS SERVICE ikut terbawa)</option>
+<option value="DIRECT_KAS_SERVICE">🎯 Arahkan Cash LACI Konter Langsung ke KAS SERVICE (LACI Service Baru Bersih Rp0)</option>
+</select>
+</div>
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:6px;">
 <button type="button" class="btn" style="background:#7C3AED; width:auto; font-size:11px; font-weight:800; padding:7px 12px; margin:0;" onclick="window.exportDataServiceJSON()">📦 Export Data Service (.JSON)</button>
@@ -33248,6 +33255,8 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             const cabangCode = window.ACTIVE_CABANG === '2' ? 'ZENCELL2' : 'ZENCELL1';
             const cabangName = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
             const mode = document.getElementById('exportServicePeriodMode')?.value || 'THIS_MONTH';
+            const kasMode = document.getElementById('exportServiceKasMode')?.value || 'INCLUDE_MUTASI_KAS_SERVICE';
+            const directLaciToKasSrv = kasMode === 'DIRECT_KAS_SERVICE';
             const currMonth = window.getCurrentMonthIso();
             let startIso = '';
             let periodLabel = 'SEMUA';
@@ -33258,6 +33267,19 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 startIso = document.getElementById('exportServiceStartDate')?.value || `${currMonth}-01`;
                 periodLabel = `MULAI_${startIso}`;
             }
+
+            const normAkun = (a) => {
+                const raw = String(a || '').trim();
+                const up = raw.toUpperCase();
+                if (!up) return '';
+                if (up === 'NOBU') return 'KAS SERVICE';
+                return raw;
+            };
+            const mapAkunExport = (a) => {
+                const n = normAkun(a);
+                if (directLaciToKasSrv && n.toUpperCase() === 'LACI') return 'KAS SERVICE';
+                return n;
+            };
 
             const allTiket = Array.isArray(window.tiketServisList) ? window.tiketServisList : [];
             const allSp = Array.isArray(window.sparepartList) ? window.sparepartList : [];
@@ -33301,6 +33323,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 // Tiket aktif / belum lunas / kurang bayar SELALU ikut dibawa walaupun masuk bulan lalu
                 if (isAktifOrKurang || inPeriod) {
                     const cloneTk = { ...t };
+                    if (cloneTk.sumberKasPart) cloneTk.sumberKasPart = mapAkunExport(cloneTk.sumberKasPart);
                     if (isLunas && matchedTrx.length > 0) {
                         cloneTk.isSettledInKasir = true;
                         cloneTk.tglLunas = latestTrxIso || cloneTk.tglLunas || cloneTk.isoDate || '';
@@ -33322,13 +33345,15 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 const spDate = s.isoDate || s.tgl || '';
                 const inPeriod = !startIso || (spDate && spDate >= startIso);
                 if (isAktifPart || linkedToIncludedTiket || inPeriod) {
-                    spExportList.push({ ...s });
+                    const cloneSp = { ...s };
+                    if (cloneSp.sumber) cloneSp.sumber = mapAkunExport(cloneSp.sumber);
+                    spExportList.push(cloneSp);
                     includedSpIdSet.add(String(s.id));
                 }
             });
 
-            // 3. Pilih Transaksi khusus SERVICE (baik yg terhubung ke tiket yg dibawa, atau kategori SERVICE sejak startIso)
-            const transaksiServiceList = allTrx.filter(t => {
+            // 3A. Pilih Transaksi khusus SERVICE (baik yg terhubung ke tiket yg dibawa, atau kategori SERVICE sejak startIso)
+            const pureServiceTrxList = allTrx.filter(t => {
                 if (!t || t.isPencatatanUtangAwal || window.isTransaksiPindahSaldo(t)) return false;
                 if (includedTrxIdSet.has(String(t.id))) return true;
                 const inPeriod = !startIso || ((t.isoDate || '') >= startIso);
@@ -33343,11 +33368,66 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 return false;
             }).map(t => {
                 const resolvedPtg = (window.resolvePetugasServisTrx ? window.resolvePetugasServisTrx(t) : (t.petugasServis || '')) || '';
+                const origMasuk1 = normAkun(t.akunMasuk1);
+                const origMasuk2 = normAkun(t.akunMasuk2);
+                const origKeluar1 = normAkun(t.akunKeluar1);
+                const origKeluar2 = normAkun(t.akunKeluar2);
+                const mappedM1 = mapAkunExport(origMasuk1);
+                const mappedM2 = mapAkunExport(origMasuk2);
+                const mappedK1 = mapAkunExport(origKeluar1);
+                const mappedK2 = mapAkunExport(origKeluar2);
+                const wasRemappedLaci = directLaciToKasSrv && (
+                    origMasuk1.toUpperCase() === 'LACI' || origMasuk2.toUpperCase() === 'LACI' ||
+                    origKeluar1.toUpperCase() === 'LACI' || origKeluar2.toUpperCase() === 'LACI'
+                );
                 return {
                     ...t,
+                    akunMasuk1: mappedM1,
+                    akunMasuk2: mappedM2,
+                    akunKeluar1: mappedK1,
+                    akunKeluar2: mappedK2,
+                    ...(wasRemappedLaci ? { asalAkunMigrasi: 'LACI' } : {}),
                     petugasServis: t.petugasServis || resolvedPtg,
                     resolvedPetugas: resolvedPtg
                 };
+            });
+
+            // 3B. Pilih Transaksi PINDAH SALDO yang melibatkan KAS SERVICE (misal LACI -> KAS SERVICE, Bank -> KAS SERVICE, KAS SERVICE -> Bank/LACI)
+            const mutasiKasServiceList = allTrx.filter(t => {
+                if (!t || !window.isTransaksiPindahSaldo(t)) return false;
+                const inPeriod = !startIso || ((t.isoDate || '') >= startIso);
+                if (!inPeriod) return false;
+                const m1 = normAkun(t.akunMasuk1).toUpperCase();
+                const m2 = normAkun(t.akunMasuk2).toUpperCase();
+                const k1 = normAkun(t.akunKeluar1).toUpperCase();
+                const k2 = normAkun(t.akunKeluar2).toUpperCase();
+                const involvesKasSrv = m1 === 'KAS SERVICE' || m2 === 'KAS SERVICE' || k1 === 'KAS SERVICE' || k2 === 'KAS SERVICE';
+                if (!involvesKasSrv) return false;
+                // Pada mode DIRECT_KAS_SERVICE, transaksi LACI sudah langsung diarahkan ke KAS SERVICE — lewati transfer LACI <-> KAS SERVICE agar tidak dobel hitung!
+                if (directLaciToKasSrv) {
+                    const isLaciKasSrvOnly = (m1 === 'KAS SERVICE' && k1 === 'LACI') || (m1 === 'LACI' && k1 === 'KAS SERVICE');
+                    if (isLaciKasSrvOnly) return false;
+                }
+                return true;
+            }).map(t => ({
+                ...t,
+                akunMasuk1: normAkun(t.akunMasuk1),
+                akunMasuk2: normAkun(t.akunMasuk2),
+                akunKeluar1: normAkun(t.akunKeluar1),
+                akunKeluar2: normAkun(t.akunKeluar2),
+                isPindahSaldo: true,
+                kat: t.kat || 'PINDAH_SALDO'
+            }));
+
+            // Gabungkan transaksi service + mutasi pindah saldo KAS SERVICE secara kronologis (terbaru di atas)
+            const transaksiServiceList = [...pureServiceTrxList, ...mutasiKasServiceList].sort((a, b) => {
+                const dA = String(a?.isoDate || '');
+                const dB = String(b?.isoDate || '');
+                if (dA !== dB) return dB.localeCompare(dA);
+                const wA = String(a?.waktu || '');
+                const wB = String(b?.waktu || '');
+                if (wA !== wB) return wB.localeCompare(wA);
+                return Number(b?.updatedAt || 0) - Number(a?.updatedAt || 0);
             });
 
             // 4. Pilih Piutang khusus SERVICE (semua yang belum lunas + yang dalam periode)
@@ -33393,13 +33473,19 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             });
 
             let totalOmset = 0, totalModal = 0, totalCuan = 0, cuanOwner = 0, cuanZiyad = 0;
-            transaksiServiceList.forEach(t => {
+            pureServiceTrxList.forEach(t => {
                 totalOmset += Number(t.hargaJual || 0);
                 totalModal += Number(t.hargaModal || 0);
                 const c = Number(t.cuan || 0);
                 totalCuan += c;
                 if (t.resolvedPetugas === 'OWNER') cuanOwner += c;
                 else if (t.resolvedPetugas === 'ZIYAD') cuanZiyad += c;
+            });
+
+            let totalPindahMasukKasSrv = 0, totalPindahKeluarKasSrv = 0;
+            mutasiKasServiceList.forEach(t => {
+                if (normAkun(t.akunMasuk1).toUpperCase() === 'KAS SERVICE') totalPindahMasukKasSrv += Number(t.jualSplit1 || t.hargaJual || 0);
+                if (normAkun(t.akunKeluar1).toUpperCase() === 'KAS SERVICE') totalPindahKeluarKasSrv += Number(t.modalSplit1 || t.hargaModal || 0);
             });
 
             const payload = {
@@ -33409,6 +33495,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 exportDate: new Date().toISOString(),
                 exportBy: sessionStorage.getItem('zencell_user') || 'Owner',
                 filterPeriodeMode: mode,
+                filterKasMode: kasMode,
                 filterStartIso: startIso || 'ALL',
                 pengaturanToko: window.pengaturanToko || {},
                 daftarKaryawan: Array.isArray(window.daftarKaryawan) ? window.daftarKaryawan : [],
@@ -33416,6 +33503,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 teknisiList: ['OWNER', 'ZIYAD'],
                 ringkasanMigrasi: {
                     filterStartIso: startIso || 'ALL',
+                    filterKasMode: kasMode,
                     totalTiket: tiketExportList.length,
                     tiketAktif,
                     tiketLunas,
@@ -33423,7 +33511,10 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     totalSparepartRecord: spExportList.length,
                     sparepartAktifCount: spAktifCount,
                     sparepartAktifNominal: spAktifModal,
-                    totalTransaksiService: transaksiServiceList.length,
+                    totalTransaksiService: pureServiceTrxList.length,
+                    totalMutasiKasService: mutasiKasServiceList.length,
+                    totalPindahMasukKasService: totalPindahMasukKasSrv,
+                    totalPindahKeluarKasService: totalPindahKeluarKasSrv,
                     totalOmsetService: totalOmset,
                     totalModalService: totalModal,
                     totalCuanService: totalCuan,
@@ -33436,6 +33527,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 // Kompatibel 100% dengan tombol "Restore File Lokal" DAN tombol "Import Migrasi Data Service"
                 transaksiJurnal: transaksiServiceList,
                 transaksiServiceList,
+                mutasiKasServiceList,
                 tiketServisList: tiketExportList,
                 sparepartList: spExportList,
                 piutangList: piutangServiceList,
@@ -33458,9 +33550,12 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             dl.remove();
             setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service [${periodLabel}] (${tiketAktif} aktif, ${tiketLunas} lunas, ${tiketCancel} cancel, ${spExportList.length} part, ${transaksiServiceList.length} trx)`);
-            window.showSettingBanner(`🛠️ Export Service [${startIso ? 'Mulai ' + startIso : 'Semua'}] berhasil! (${tiketAktif} Aktif, ${tiketLunas} Lunas, ${tiketCancel} Cancel, ${spAktifCount} Stok Part Aktif, ${transaksiServiceList.length} Transaksi Service)`);
-            window.showToast(`🛠️ Export Service (${tiketAktif} aktif, ${tiketLunas} lunas, ${transaksiServiceList.length} trx) berhasil!`, 'success');
+            const modeKasNote = directLaciToKasSrv
+                ? 'Mode: Cash LACI Konter ➔ langsung KAS SERVICE'
+                : `Termasuk ${mutasiKasServiceList.length} Pindah Saldo KAS SERVICE`;
+            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service [${periodLabel}] (${tiketAktif} aktif, ${tiketLunas} lunas, ${tiketCancel} cancel, ${spExportList.length} part, ${pureServiceTrxList.length} trx service, ${mutasiKasServiceList.length} mutasi KAS SERVICE)`);
+            window.showSettingBanner(`🛠️ Export Service [${startIso ? 'Mulai ' + startIso : 'Semua'}] berhasil! (${tiketAktif} Aktif, ${tiketLunas} Lunas, ${spAktifCount} Part Aktif, ${pureServiceTrxList.length} Trx Service • ${modeKasNote})`);
+            window.showToast(`🛠️ Export Service berhasil! (${pureServiceTrxList.length} trx service + ${mutasiKasServiceList.length} pindah saldo KAS SERVICE)`, 'success');
         };
 
         window.copyBlueprintServicePrompt = async function() {
