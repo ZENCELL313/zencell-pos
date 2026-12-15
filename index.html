@@ -7848,7 +7848,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <thead>
 <tr>
 <th>AKUN SALDO</th>
-<th>SALDO AWAL</th>
+<th id="thSaldoAwalMain">SALDO AWAL</th>
 <th>MASUK</th>
 <th>KELUAR</th>
 <th id="thSaldoAkhirMain">SALDO AKHIR</th>
@@ -17626,8 +17626,16 @@ document.getElementById('setorMonthPicker').style.display = mode === 'MONTHLY' ?
 window.renderAll();
 }
 window.toggleFilterSaldoDate = function(mode) {
-document.getElementById('saldoDatePicker').style.display = mode === 'DAILY' ? 'inline-block' : 'none';
-document.getElementById('saldoMonthPicker').style.display = mode === 'MONTHLY' ? 'inline-block' : 'none';
+const dEl = document.getElementById('saldoDatePicker');
+const mEl = document.getElementById('saldoMonthPicker');
+if (dEl) {
+dEl.style.display = mode === 'DAILY' ? 'inline-block' : 'none';
+if (mode === 'DAILY' && !dEl.value) dEl.value = window.getTodayIso();
+}
+if (mEl) {
+mEl.style.display = mode === 'MONTHLY' ? 'inline-block' : 'none';
+if (mode === 'MONTHLY' && !mEl.value) mEl.value = window.getCurrentMonthIso();
+}
 window.renderAll();
 }
 window.toggleFilterPiutangArsipDate = function(mode) {
@@ -26722,92 +26730,116 @@ return `
 }
 document.getElementById('topTotalPiutangVal').innerText = window.formatRp(totalPiutang);
 const saldoMode = document.getElementById('saldoFilterMode')?.value || 'ALL';
-const saldoDate = document.getElementById('saldoDatePicker')?.value || '';
-const saldoMonth = document.getElementById('saldoMonthPicker')?.value || '';
+const saldoDate = (document.getElementById('saldoDatePicker')?.value || '').trim() || window.getTodayIso();
+const saldoMonth = (document.getElementById('saldoMonthPicker')?.value || '').trim() || window.getCurrentMonthIso();
 const akunDataOtomatis = ['VOUCHER', 'SP', 'ACC', 'SPAREPART', 'PIUTANG'];
-let masukAkun = {}, keluarAkun = {};
-window.saldoList.forEach(s => { masukAkun[s] = 0; keluarAkun[s] = 0; });
+const masukAll = {}, keluarAll = {};
+const masukPeriode = {}, keluarPeriode = {};
+const masukAfter = {}, keluarAfter = {};
+window.saldoList.forEach(s => {
+masukAll[s] = 0; keluarAll[s] = 0;
+masukPeriode[s] = 0; keluarPeriode[s] = 0;
+masukAfter[s] = 0; keluarAfter[s] = 0;
+});
+const classifySaldoDate = (rawDate) => {
+const d = String(rawDate || '').trim().slice(0, 10);
+if (saldoMode === 'DAILY') {
+if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+if (d === saldoDate) return 'IN';
+if (d > saldoDate) return 'AFTER';
+}
+return 'BEFORE';
+}
+if (saldoMode === 'MONTHLY') {
+const ym = d.slice(0, 7);
+if (/^\d{4}-\d{2}$/.test(ym)) {
+if (ym === saldoMonth) return 'IN';
+if (ym > saldoMonth) return 'AFTER';
+}
+return 'BEFORE';
+}
+return 'IN';
+};
+const addMutasiSaldoMain = (akun, tipe, nominal, itemDate) => {
+const nom = Number(nominal || 0);
+if (!akun || !nom || masukAll[akun] === undefined) return;
+const bucket = classifySaldoDate(itemDate);
+if (tipe === 'MASUK') {
+masukAll[akun] += nom;
+if (bucket === 'IN') masukPeriode[akun] += nom;
+else if (bucket === 'AFTER') masukAfter[akun] += nom;
+} else {
+keluarAll[akun] += nom;
+if (bucket === 'IN') keluarPeriode[akun] += nom;
+else if (bucket === 'AFTER') keluarAfter[akun] += nom;
+}
+};
 window.transaksiJurnal.forEach(t => {
+if (!t) return;
 if ((t.isPindahSaldo || (t.ket && String(t.ket).includes('[PINDAH SALDO]'))) && (akunDataOtomatis.includes(t.akunMasuk1) || akunDataOtomatis.includes(t.akunKeluar1))) {
 return;
 }
 const itemDate = t.isoDate || '';
-if (saldoMode === 'DAILY' && itemDate !== saldoDate) return;
-if (saldoMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(saldoMonth))) return;
 if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT') {
 const hasValidParentPiutang = !t.idPiutangRef || (window.piutangList || []).some(p => String(p.id) === String(t.idPiutangRef));
 if (!hasValidParentPiutang) return;
-if (t.akunKeluar1 && keluarAkun[t.akunKeluar1] !== undefined) keluarAkun[t.akunKeluar1] += Number(t.modalSplit1 || t.hargaModal || 0);
+if (t.akunKeluar1) addMutasiSaldoMain(t.akunKeluar1, 'KELUAR', t.modalSplit1 || t.hargaModal || 0, itemDate);
 if (t.akunMasuk1) {
 if (t.akunMasuk1 === 'PIUTANG') {
-if (masukAkun['PIUTANG'] !== undefined) masukAkun['PIUTANG'] += Number(t.modalSplit1 || t.hargaModal || 0);
-} else if (masukAkun[t.akunMasuk1] !== undefined) {
-masukAkun[t.akunMasuk1] += Number(t.jualSplit1 || t.hargaJual || 0);
+addMutasiSaldoMain('PIUTANG', 'MASUK', t.modalSplit1 || t.hargaModal || 0, itemDate);
+} else {
+addMutasiSaldoMain(t.akunMasuk1, 'MASUK', t.jualSplit1 || t.hargaJual || 0, itemDate);
 }
 }
 return;
 }
 if (t.isSplit) {
-if (t.akunMasuk1 && masukAkun[t.akunMasuk1] !== undefined) masukAkun[t.akunMasuk1] += Number(t.jualSplit1 || 0);
-if (t.akunMasuk2 && masukAkun[t.akunMasuk2] !== undefined) masukAkun[t.akunMasuk2] += Number(t.jualSplit2 || 0);
-if (t.akunKeluar1 && keluarAkun[t.akunKeluar1] !== undefined) keluarAkun[t.akunKeluar1] += Number(t.modalSplit1 || 0);
-if (t.akunKeluar2 && keluarAkun[t.akunKeluar2] !== undefined) keluarAkun[t.akunKeluar2] += Number(t.modalSplit2 || 0);
+if (t.akunMasuk1) addMutasiSaldoMain(t.akunMasuk1, 'MASUK', t.jualSplit1 || 0, itemDate);
+if (t.akunMasuk2) addMutasiSaldoMain(t.akunMasuk2, 'MASUK', t.jualSplit2 || 0, itemDate);
+if (t.akunKeluar1) addMutasiSaldoMain(t.akunKeluar1, 'KELUAR', t.modalSplit1 || 0, itemDate);
+if (t.akunKeluar2) addMutasiSaldoMain(t.akunKeluar2, 'KELUAR', t.modalSplit2 || 0, itemDate);
 } else if (t.isReturAcc) {
 const nomKasRetur = Number(t.hargaJual || 0);
 if (t.akunMasuk1) {
-if (nomKasRetur >= 0 && masukAkun[t.akunMasuk1] !== undefined) {
-masukAkun[t.akunMasuk1] += nomKasRetur;
-} else if (nomKasRetur < 0 && keluarAkun[t.akunMasuk1] !== undefined) {
-keluarAkun[t.akunMasuk1] += Math.abs(nomKasRetur);
-}
+if (nomKasRetur >= 0) addMutasiSaldoMain(t.akunMasuk1, 'MASUK', nomKasRetur, itemDate);
+else addMutasiSaldoMain(t.akunMasuk1, 'KELUAR', Math.abs(nomKasRetur), itemDate);
 }
 const nomModalRetur = Number(t.hargaModal || 0);
 if (t.akunKeluar1) {
-if (nomModalRetur >= 0 && keluarAkun[t.akunKeluar1] !== undefined) {
-keluarAkun[t.akunKeluar1] += nomModalRetur;
-} else if (nomModalRetur < 0 && masukAkun[t.akunKeluar1] !== undefined) {
-masukAkun[t.akunKeluar1] += Math.abs(nomModalRetur);
-}
+if (nomModalRetur >= 0) addMutasiSaldoMain(t.akunKeluar1, 'KELUAR', nomModalRetur, itemDate);
+else addMutasiSaldoMain(t.akunKeluar1, 'MASUK', Math.abs(nomModalRetur), itemDate);
 }
 } else {
-if (t.akunMasuk1 && masukAkun[t.akunMasuk1] !== undefined) masukAkun[t.akunMasuk1] += Number(t.hargaJual || 0);
+if (t.akunMasuk1) addMutasiSaldoMain(t.akunMasuk1, 'MASUK', t.hargaJual || 0, itemDate);
 if (t.akunKeluar1) {
 if (t.akunKeluar1 === 'PIUTANG') {
-if (keluarAkun['PIUTANG'] !== undefined) keluarAkun['PIUTANG'] += Number(t.hargaModal || t.hargaJual || 0);
-} else if (keluarAkun[t.akunKeluar1] !== undefined) {
-keluarAkun[t.akunKeluar1] += Number(t.hargaModal || 0);
+addMutasiSaldoMain('PIUTANG', 'KELUAR', t.hargaModal || t.hargaJual || 0, itemDate);
+} else {
+addMutasiSaldoMain(t.akunKeluar1, 'KELUAR', t.hargaModal || 0, itemDate);
 }
 }
 }
 });
 window.piutangList?.forEach(p => {
-if (p.isSeedAwal) return;
-const hasInitJurnal = window.transaksiJurnal.some(t => t.isPencatatanUtangAwal && (t.id == p.id || t.idPiutangRef == p.id));
+if (!p || p.isSeedAwal) return;
+const hasInitJurnal = window.transaksiJurnal.some(t => t && t.isPencatatanUtangAwal && (t.id == p.id || t.idPiutangRef == p.id));
 if (!hasInitJurnal) {
-const itemDate = p.isoDate || '';
-if (saldoMode === 'DAILY' && itemDate !== saldoDate) return;
-if (saldoMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(saldoMonth))) return;
-if (masukAkun['PIUTANG'] !== undefined) {
-masukAkun['PIUTANG'] += Number(p.pokokAwal || p.sisa || 0);
-}
+addMutasiSaldoMain('PIUTANG', 'MASUK', p.pokokAwal || p.sisa || 0, p.isoDate || '');
 }
 });
 window.riwayatBelanjaStok?.forEach(r => {
-if (r.isSeedAwal) return;
+if (!r || r.isSeedAwal) return;
 const itemDate = r.isoDate || r.tgl || '';
-if (saldoMode === 'DAILY' && itemDate !== saldoDate) return;
-if (saldoMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(saldoMonth))) return;
-if (r.kat && masukAkun[r.kat] !== undefined) {
-masukAkun[r.kat] += Number(r.total || 0);
-}
+if (r.kat) addMutasiSaldoMain(r.kat, 'MASUK', r.total || 0, itemDate);
 if (r.sumberKas && !String(r.sumberKas).includes('TIDAK POTONG SALDO')) {
-if (keluarAkun[r.sumberKas] !== undefined) keluarAkun[r.sumberKas] += Number(r.total || 0);
+addMutasiSaldoMain(r.sumberKas, 'KELUAR', r.total || 0, itemDate);
 }
 });
 let totalSparepartStok = 0;
 let countSparepartAktif = 0;
 let totalModalSparepartAll = 0;
 window.sparepartList?.forEach(sp => {
+if (!sp) return;
 const modVal = Number(sp.modal || 0);
 totalModalSparepartAll += modVal;
 if (sp.status !== 'LUNAS') {
@@ -26815,10 +26847,10 @@ totalSparepartStok += modVal;
 countSparepartAktif++;
 }
 const itemDate = sp.isoDate || sp.tgl || '';
-if (saldoMode === 'DAILY' && itemDate !== saldoDate) return;
-if (saldoMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(saldoMonth))) return;
-if (sp.sumber && !String(sp.sumber).includes('TIDAK POTONG SALDO') && keluarAkun[sp.sumber] !== undefined) keluarAkun[sp.sumber] += modVal;
-if (masukAkun['SPAREPART'] !== undefined) masukAkun['SPAREPART'] += modVal;
+if (sp.sumber && !String(sp.sumber).includes('TIDAK POTONG SALDO')) {
+addMutasiSaldoMain(sp.sumber, 'KELUAR', modVal, itemDate);
+}
+addMutasiSaldoMain('SPAREPART', 'MASUK', modVal, itemDate);
 });
 const totalLunasSparepartAll = Math.max(0, totalModalSparepartAll - totalSparepartStok);
 const elTopSparepart = document.getElementById('topModalSparepartVal');
@@ -26831,6 +26863,7 @@ let totalOperasionalBelumDiganti = 0;
 let totalOperasionalAll = 0;
 let totalOperasionalLunasAll = 0;
 (window.operasionalList || []).forEach(op => {
+if (!op) return;
 const nom = Number(op.nominal || 0);
 totalOperasionalAll += nom;
 if (op.status === 'LUNAS DIGANTI') {
@@ -26839,69 +26872,80 @@ totalOperasionalLunasAll += nom;
 totalOperasionalBelumDiganti += nom;
 }
 const itemDate = op.isoDate || op.tgl || '';
-const matchExpenseDate = (saldoMode === 'ALL') || (saldoMode === 'DAILY' && itemDate === saldoDate) || (saldoMode === 'MONTHLY' && itemDate.startsWith(saldoMonth));
-if (matchExpenseDate) {
-if (keluarAkun[op.sumber] !== undefined) keluarAkun[op.sumber] += nom;
-if (masukAkun['OPERASIONAL'] !== undefined) masukAkun['OPERASIONAL'] += nom;
-}
+if (op.sumber) addMutasiSaldoMain(op.sumber, 'KELUAR', nom, itemDate);
+addMutasiSaldoMain('OPERASIONAL', 'MASUK', nom, itemDate);
 if (op.status === 'LUNAS DIGANTI') {
 const gantiDate = op.tglDiganti || op.isoDateGanti || itemDate;
-const matchGantiDate = (saldoMode === 'ALL') || (saldoMode === 'DAILY' && gantiDate === saldoDate) || (saldoMode === 'MONTHLY' && gantiDate.startsWith(saldoMonth));
-if (matchGantiDate) {
 const targetAkun = op.sumberDiganti || op.sumber || 'LACI';
-if (masukAkun[targetAkun] !== undefined) masukAkun[targetAkun] += nom;
-if (keluarAkun['OPERASIONAL'] !== undefined) keluarAkun['OPERASIONAL'] += nom;
-}
+addMutasiSaldoMain(targetAkun, 'MASUK', nom, gantiDate);
+addMutasiSaldoMain('OPERASIONAL', 'KELUAR', nom, gantiDate);
 }
 });
 window.setoranOwnerList?.forEach(s => {
+if (!s) return;
 const itemDate = s.isoDate || s.tgl || '';
-if (saldoMode === 'DAILY' && itemDate !== saldoDate) return;
-if (saldoMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(saldoMonth))) return;
-if (keluarAkun[s.sumber] !== undefined) keluarAkun[s.sumber] += Number(s.nominal || 0);
+if (s.sumber) addMutasiSaldoMain(s.sumber, 'KELUAR', s.nominal || 0, itemDate);
 });
-if (saldoMode === 'ALL') {
-masukAkun['VOUCHER'] = awalVoucher;
-keluarAkun['VOUCHER'] = terjualVoucher;
-masukAkun['SP'] = awalSp;
-keluarAkun['SP'] = terjualSp;
-masukAkun['ACC'] = awalAcc;
-keluarAkun['ACC'] = terjualAcc;
-masukAkun['SPAREPART'] = totalModalSparepartAll;
-keluarAkun['SPAREPART'] = totalLunasSparepartAll;
-masukAkun['PIUTANG'] = totalPokokPiutangAll;
-keluarAkun['PIUTANG'] = totalTerbayarPiutangAll;
-masukAkun['OPERASIONAL'] = totalOperasionalAll;
-keluarAkun['OPERASIONAL'] = totalOperasionalLunasAll;
-}
+const masukDisplayAll = Object.assign({}, masukAll, {
+VOUCHER: awalVoucher,
+SP: awalSp,
+ACC: awalAcc,
+SPAREPART: totalModalSparepartAll,
+PIUTANG: totalPokokPiutangAll,
+OPERASIONAL: totalOperasionalAll
+});
+const keluarDisplayAll = Object.assign({}, keluarAll, {
+VOUCHER: terjualVoucher,
+SP: terjualSp,
+ACC: terjualAcc,
+SPAREPART: totalLunasSparepartAll,
+PIUTANG: totalTerbayarPiutangAll,
+OPERASIONAL: totalOperasionalLunasAll
+});
 let totalKasCair = 0;
 let totalStokOpnameAkunVal = 0;
 const akunStokFisik = ['VOUCHER', 'SP', 'ACC'];
 const mapNilaiStokOpname = { VOUCHER: nVoucher, SP: nSp, ACC: nAcc };
-let totalPiutangVal = saldoMode === 'ALL'
-? (totalPiutang || 0)
-: Math.max(0, (masukAkun['PIUTANG'] || 0) - (keluarAkun['PIUTANG'] || 0));
-let totalSparepartVal = saldoMode === 'ALL'
-? (totalSparepartStok || 0)
-: Math.max(0, (masukAkun['SPAREPART'] || 0) - (keluarAkun['SPAREPART'] || 0));
-let totalOperasionalVal = saldoMode === 'ALL'
-? (totalOperasionalBelumDiganti || 0)
-: Math.max(0, (masukAkun['OPERASIONAL'] || 0) - (keluarAkun['OPERASIONAL'] || 0));
+let totalPiutangVal = 0;
+let totalSparepartVal = 0;
+let totalOperasionalVal = 0;
 let totalSaldoKeseluruhan = 0;
+const thSaldoAwalEl = document.getElementById('thSaldoAwalMain');
+if (thSaldoAwalEl) {
+thSaldoAwalEl.textContent = saldoMode === 'DAILY'
+? 'SALDO AWAL HARI'
+: (saldoMode === 'MONTHLY' ? 'SALDO AWAL BULAN' : 'SALDO AWAL');
+}
 document.getElementById('bodySaldo').innerHTML = window.saldoList.map(s => {
 const isAutoData = akunDataOtomatis.includes(s);
-const awal = isAutoData ? 0 : (window.masterSaldoAwal[s] || 0);
-let akhir = awal + (masukAkun[s] || 0) - (keluarAkun[s] || 0);
+const awalMaster = isAutoData ? 0 : Number((window.masterSaldoAwal && window.masterSaldoAwal[s]) || 0);
+let akhirAktual = awalMaster + (masukAll[s] || 0) - (keluarAll[s] || 0);
 if (s === 'PIUTANG') {
-akhir = totalPiutangVal;
+akhirAktual = Number(totalPiutang || 0);
 } else if (s === 'OPERASIONAL') {
-akhir = totalOperasionalVal;
+akhirAktual = Number(totalOperasionalBelumDiganti || 0);
 } else if (s === 'SPAREPART') {
-akhir = totalSparepartVal;
+akhirAktual = Number(totalSparepartStok || 0);
 } else if (akunStokFisik.includes(s)) {
-if (saldoMode === 'ALL') {
-akhir = mapNilaiStokOpname[s] !== undefined ? mapNilaiStokOpname[s] : Math.max(0, (masukAkun[s] || 0) - (keluarAkun[s] || 0));
+akhirAktual = mapNilaiStokOpname[s] !== undefined ? Number(mapNilaiStokOpname[s] || 0) : Math.max(0, (masukAll[s] || 0) - (keluarAll[s] || 0));
 }
+let awal = awalMaster;
+let masukRow = masukDisplayAll[s] || 0;
+let keluarRow = keluarDisplayAll[s] || 0;
+let akhir = akhirAktual;
+if (saldoMode !== 'ALL') {
+masukRow = masukPeriode[s] || 0;
+keluarRow = keluarPeriode[s] || 0;
+akhir = akhirAktual - (masukAfter[s] || 0) + (keluarAfter[s] || 0);
+awal = akhir - masukRow + keluarRow;
+}
+if (s === 'PIUTANG') {
+totalPiutangVal = akhir;
+} else if (s === 'OPERASIONAL') {
+totalOperasionalVal = akhir;
+} else if (s === 'SPAREPART') {
+totalSparepartVal = akhir;
+} else if (akunStokFisik.includes(s)) {
 totalStokOpnameAkunVal += akhir;
 } else {
 totalKasCair += akhir;
@@ -26928,15 +26972,16 @@ const cellClassMain = isCheckedMain ? 'saldo-clickable-cell saldo-checked-active
 const nomSpanClassMain = isCheckedMain
 ? 'saldo-checked-pill'
 : (isBelowLimit ? 'saldo-limit-blink' : 'saldo-nom-hitam');
-return `<tr data-mutasi-akun="${s}" class="${isBlinkRow ? 'mutasi-akun-blink-slow' : ''}"><td><b>${s}</b>${labelBadge}${blinkBadgeMain}</td><td>${window.formatRp(awal)}</td><td class="text-kredit">+${window.formatRp(masukAkun[s])}</td><td class="text-debit">-${window.formatRp(keluarAkun[s])}</td><td class="${cellClassMain}" onclick="window.toggleCheckSaldoAkun('${s}', event)" title="${isCheckedMain ? 'Sudah dicentang cocok (Klik untuk batal)' : 'Klik untuk tandai sudah dicocokkan dengan HP (soft green)'}"><span class="${nomSpanClassMain}" title="${minLimit > 0 ? 'Batas Minimal: ' + window.formatRp(minLimit) : ''}">${checkIconMain}${window.formatRp(akhir)}</span></td></tr>`;
+return `<tr data-mutasi-akun="${s}" class="${isBlinkRow ? 'mutasi-akun-blink-slow' : ''}"><td><b>${s}</b>${labelBadge}${blinkBadgeMain}</td><td>${window.formatRp(awal)}</td><td class="text-kredit">+${window.formatRp(masukRow)}</td><td class="text-debit">-${window.formatRp(keluarRow)}</td><td class="${cellClassMain}" onclick="window.toggleCheckSaldoAkun('${s}', event)" title="${isCheckedMain ? 'Sudah dicentang cocok (Klik untuk batal)' : 'Klik untuk tandai sudah dicocokkan dengan HP (soft green)'}"><span class="${nomSpanClassMain}" title="${minLimit > 0 ? 'Batas Minimal: ' + window.formatRp(minLimit) : ''}">${checkIconMain}${window.formatRp(akhir)}</span></td></tr>`;
 }).join('');
 const thSaldoAkhirEl = document.getElementById('thSaldoAkhirMain');
 if (thSaldoAkhirEl) {
 const checkedSetMain = (window.initCheckedSaldoAccounts ? window.initCheckedSaldoAccounts() : new Set());
 const checkedCountMain = checkedSetMain ? checkedSetMain.size : 0;
+const lblAkhirMode = saldoMode === 'DAILY' ? 'SALDO AKHIR HARI' : (saldoMode === 'MONTHLY' ? 'SALDO AKHIR BULAN' : 'SALDO AKHIR');
 thSaldoAkhirEl.innerHTML = `
                     <div style="display:flex; align-items:center; justify-content:flex-end; gap:4px;">
-                        <span title="Klik nominal saldo di bawah untuk menandai hijau saat cek fisik HP">SALDO AKHIR</span>
+                        <span title="Klik nominal saldo di bawah untuk menandai hijau saat cek fisik HP">${lblAkhirMode}</span>
                         ${checkedCountMain > 0 ? `<button type="button" onclick="window.resetCheckSemuaSaldo(event)" title="Reset ${checkedCountMain} tanda hijau" style="background:#EF4444; color:#FFF; border:none; border-radius:4px; font-size:9px; padding:1px 5px; font-weight:800; cursor:pointer; line-height:1.2;">✕ (${checkedCountMain})</button>` : ''}
                     </div>
                 `;
@@ -26962,20 +27007,20 @@ footSaldoEl.innerHTML = `
                         <td colspan="4" style="color:#B45309;">📦 STOK BARANG VOUCHER, SP & ACC (BELUM CAIR)</td>
                         <td style="color:#B45309; font-size:12px;"><b>${window.formatRp(totalStokOpnameAkunVal)}</b></td>
                     </tr>` : ''}
-                    ${totalSparepartVal > 0 ? `
+                    ${totalSparepartVal !== 0 ? `
                     <tr style="background:#F5F3FF; font-weight:700;">
                         <td colspan="4" style="color:#6D28D9;">🔧 STOK SPAREPART SERVIS (BELUM CAIR)</td>
                         <td style="color:#6D28D9; font-size:12px;"><b>${window.formatRp(totalSparepartVal)}</b></td>
                     </tr>` : ''}
-                    ${totalPiutangVal > 0 ? `
+                    ${totalPiutangVal !== 0 ? `
                     <tr style="background:#FEF2F2; font-weight:700;">
                         <td colspan="4" style="color:#B91C1C;">📑 PIUTANG PELANGGAN / TAGIHAN TEMPO (BELUM CAIR)</td>
                         <td class="text-debit" style="font-size:12px;"><b>${window.formatRp(totalPiutangVal)}</b></td>
                     </tr>` : ''}
-                    ${totalOperasionalBelumDiganti > 0 ? `
+                    ${totalOperasionalVal !== 0 ? `
                     <tr style="background:#FAF5FF; font-weight:700;">
                         <td colspan="4" style="color:#7C3AED;">🏢 TALANGAN BIAYA OPERASIONAL TOKO (BELUM DIGANTI OWNER)</td>
-                        <td style="color:#7C3AED; font-size:12px;"><b>${window.formatRp(totalOperasionalBelumDiganti)}</b></td>
+                        <td style="color:#7C3AED; font-size:12px;"><b>${window.formatRp(totalOperasionalVal)}</b></td>
                     </tr>` : ''}
                     <tr style="background:#ECFDF5; font-weight:900; font-size:13px; border-top:2px solid #059669;">
                         <td colspan="4" style="color:#065F46;">🏆 TOTAL KESELURUHAN SALDO (CAIR + STOK + PIUTANG + OPERASIONAL)</td>
@@ -27030,6 +27075,17 @@ if (t.akunMasuk1) addMutasiSb(t.akunMasuk1, 'MASUK', t.jualSplit1 || 0, d);
 if (t.akunMasuk2) addMutasiSb(t.akunMasuk2, 'MASUK', t.jualSplit2 || 0, d);
 if (t.akunKeluar1) addMutasiSb(t.akunKeluar1, 'KELUAR', t.modalSplit1 || 0, d);
 if (t.akunKeluar2) addMutasiSb(t.akunKeluar2, 'KELUAR', t.modalSplit2 || 0, d);
+} else if (t.isReturAcc) {
+const nomKasRetur = Number(t.hargaJual || 0);
+if (t.akunMasuk1) {
+if (nomKasRetur >= 0) addMutasiSb(t.akunMasuk1, 'MASUK', nomKasRetur, d);
+else addMutasiSb(t.akunMasuk1, 'KELUAR', Math.abs(nomKasRetur), d);
+}
+const nomModalRetur = Number(t.hargaModal || 0);
+if (t.akunKeluar1) {
+if (nomModalRetur >= 0) addMutasiSb(t.akunKeluar1, 'KELUAR', nomModalRetur, d);
+else addMutasiSb(t.akunKeluar1, 'MASUK', Math.abs(nomModalRetur), d);
+}
 } else {
 if (t.akunMasuk1) addMutasiSb(t.akunMasuk1, 'MASUK', t.hargaJual || 0, d);
 if (t.akunKeluar1) {
