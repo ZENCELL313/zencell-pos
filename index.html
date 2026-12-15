@@ -10323,6 +10323,75 @@ window._lastUniqueTs = now;
 }
 return window._lastUniqueTs;
 };
+window.getTransaksiChronoSortKey = function(t) {
+if (!t || typeof t !== 'object') return { isoDate: '', timeSec: -1, seqTs: 0 };
+let iso = String(t.isoDate || '').trim();
+let waktuRaw = String(t.waktu || '').trim();
+if (waktuRaw.includes('|')) {
+const sp = waktuRaw.split('|');
+waktuRaw = (sp[0] || '').trim();
+if (!iso && sp[1]) iso = sp[1].trim();
+}
+if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+const srcDate = `${iso} ${t.tgl || ''} ${t.waktu || ''}`;
+const mIso = srcDate.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+if (mIso) {
+iso = `${mIso[1]}-${String(mIso[2]).padStart(2, '0')}-${String(mIso[3]).padStart(2, '0')}`;
+} else {
+const mDmy = srcDate.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+if (mDmy) {
+const yyyy = mDmy[3].length === 2 ? ('20' + mDmy[3]) : mDmy[3];
+iso = `${yyyy}-${String(mDmy[2]).padStart(2, '0')}-${String(mDmy[1]).padStart(2, '0')}`;
+}
+}
+}
+let timeSec = -1;
+if (waktuRaw) {
+const normW = waktuRaw.replace(/\./g, ':');
+const hm = normW.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+if (hm) {
+const hh = Math.min(23, Math.max(0, Number(hm[1] || 0)));
+const mm = Math.min(59, Math.max(0, Number(hm[2] || 0)));
+const ss = Math.min(59, Math.max(0, Number(hm[3] || 0)));
+timeSec = (hh * 3600) + (mm * 60) + ss;
+}
+}
+let seqTs = 0;
+const idStr = String(t.id ?? '');
+const tsMatches = idStr.match(/\d{10,14}/g);
+if (tsMatches && tsMatches.length > 0) {
+seqTs = Number(tsMatches[tsMatches.length - 1]) || 0;
+} else if (/^\d+$/.test(idStr)) {
+seqTs = Number(idStr) || 0;
+} else {
+seqTs = Number(t.createdAt || t.updatedAt || 0) || 0;
+}
+if (!iso && seqTs > 1000000000000) {
+const dObj = new Date(seqTs);
+if (!isNaN(dObj.getTime())) {
+iso = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+if (timeSec < 0) timeSec = (dObj.getHours() * 3600) + (dObj.getMinutes() * 60) + dObj.getSeconds();
+}
+}
+return { isoDate: iso, timeSec, seqTs };
+};
+window.compareTransaksiNewestFirst = function(a, b) {
+const ka = window.getTransaksiChronoSortKey(a);
+const kb = window.getTransaksiChronoSortKey(b);
+if (ka.isoDate !== kb.isoDate) {
+return kb.isoDate.localeCompare(ka.isoDate);
+}
+if (ka.timeSec !== kb.timeSec) {
+return kb.timeSec - ka.timeSec;
+}
+if (ka.seqTs !== kb.seqTs) {
+return kb.seqTs - ka.seqTs;
+}
+return String(b?.id ?? '').localeCompare(String(a?.id ?? ''));
+};
+if (Array.isArray(window.transaksiJurnal) && window.transaksiJurnal.length > 1) {
+window.transaksiJurnal.sort(window.compareTransaksiNewestFirst);
+}
 const ENTITY_PROTECTION_TTL_MS = 15 * 60 * 1000; 
 const PROTECTED_COLLECTIONS = ['transaksi', 'tiketServis', 'sparepart', 'piutang', 'stok', 'riwayatBelanjaStok', 'operasional', 'setoran', 'stokHadiahAtm', 'riwayatTukarHadiah'];
 try {
@@ -10919,7 +10988,7 @@ return false;
 }
 return true;
 });
-window.transaksiJurnal = mergedTrx.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+window.transaksiJurnal = mergedTrx.sort(window.compareTransaksiNewestFirst);
 window.piutangList = mergeCloudCollection('piutang', data.piutang, needsResyncMap, lastResetTs);
 if (isZ2InitialSeedNeeded) {
 const existingPiutangIds = new Set(window.piutangList.map(p => String(p.id)));
@@ -25689,6 +25758,8 @@ if (fSortCuan === 'CUAN_DESC') {
 filteredTrx.sort((a, b) => Number(b.data.cuan || 0) - Number(a.data.cuan || 0));
 } else if (fSortCuan === 'CUAN_ASC') {
 filteredTrx.sort((a, b) => Number(a.data.cuan || 0) - Number(b.data.cuan || 0));
+} else if (typeof window.compareTransaksiNewestFirst === 'function') {
+filteredTrx.sort((a, b) => window.compareTransaksiNewestFirst(a.data, b.data));
 }
 const elBadgeJurnalCnt = document.getElementById('badgeJurnalRowCount');
 if (elBadgeJurnalCnt) {
@@ -35423,7 +35494,11 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                         window.daftarKaryawan = window.normalizeBranchKaryawanList ? window.normalizeBranchKaryawanList(d.daftarKaryawan, window.ACTIVE_CABANG) : d.daftarKaryawan;
                         try { localStorage.setItem('zencell_karyawan', JSON.stringify(window.daftarKaryawan)); } catch (_) {}
                     }
-                    if (Array.isArray(d.transaksiJurnal)) window.transaksiJurnal = d.transaksiJurnal;
+                    if (Array.isArray(d.transaksiJurnal)) {
+                        window.transaksiJurnal = typeof window.compareTransaksiNewestFirst === 'function'
+                            ? d.transaksiJurnal.slice().sort(window.compareTransaksiNewestFirst)
+                            : d.transaksiJurnal;
+                    }
                     if (Array.isArray(d.stokOpnameItems)) window.stokOpnameItems = d.stokOpnameItems;
                     if (d.masterVlookup && typeof d.masterVlookup === 'object') window.masterVlookup = d.masterVlookup;
                     if (Array.isArray(d.saldoList) && d.saldoList.length > 0) {
