@@ -5241,7 +5241,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <div class="val" id="cuanAtmVal">Rp0</div>
 </div>
 </div>
-<div id="topCardCuanKonter" class="summary-card kpi-c3" onclick="window.filterJurnalBySektorCuan('SEKTOR_KONTER')" title="Klik untuk memfilter Jurnal Harian: Semua Kategori KONTER (VOUCHER, KUOTA, PPOB, PULSA, ACC, SP, GAME, GADAI)" style="border-top: 3px solid #16A34A; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;">
+<div id="topCardCuanKonter" class="summary-card kpi-c3" onclick="window.filterJurnalBySektorCuan('SEKTOR_KONTER')" title="Klik untuk memfilter Jurnal Harian: Semua Kategori KONTER (VOUCHER, KUOTA, PPOB, PULSA, ACC, SP, GAME, GADAI, LAIN LAIN)" style="border-top: 3px solid #16A34A; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;">
 <div class="kpi-icon-box" title="Cuan Konter">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
 </div>
@@ -9453,7 +9453,7 @@ return String(str).trim().replace(/[\/.#$\[\]]/g, '-');
 }
 window.kategoriList = ['TOPUP', 'TRANSFER', 'TARIK TUNAI', 'EDC', 'VOUCHER', 'KUOTA', 'PPOB', 'PULSA', 'ACC', 'SP', 'GAME', 'GADAI', 'SERVICE', 'LAIN LAIN'];
 window.katAtm = ['TOPUP', 'TRANSFER', 'TARIK TUNAI', 'EDC'];
-window.katKonter = ['VOUCHER', 'KUOTA', 'PPOB', 'PULSA', 'ACC', 'SP', 'GAME', 'GADAI'];
+window.katKonter = ['VOUCHER', 'KUOTA', 'PPOB', 'PULSA', 'ACC', 'SP', 'GAME', 'GADAI', 'LAIN LAIN'];
 window.katService = ['SERVICE'];
 window.isTransaksiPindahSaldo = function(t) {
 if (!t) return false;
@@ -27856,7 +27856,7 @@ fKatEl.value = sektorKey;
 window.renderAll();
 const labelMap = {
 'SEKTOR_ATM': '🏧 KARTU CUAN ATM LINK (TOPUP, TRANSFER, TARIK TUNAI, EDC)',
-'SEKTOR_KONTER': '📱 KARTU CUAN KONTER (VOUCHER, KUOTA, PPOB, PULSA, ACC, SP, GAME, GADAI)',
+'SEKTOR_KONTER': '📱 KARTU CUAN KONTER (VOUCHER, KUOTA, PPOB, PULSA, ACC, SP, GAME, GADAI, LAIN LAIN)',
 'SEKTOR_SERVICE': '🛠️ KARTU CUAN SERVICE (SERVICE HP)'
 };
 window.showToast(`🔍 Filter Jurnal Aktif: ${labelMap[sektorKey] || sektorKey} (Klik kartu lagi untuk reset)`, "success");
