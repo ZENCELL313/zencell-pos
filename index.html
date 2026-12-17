@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.16-v3.2">
-<meta name="zencell-app-build-ts" content="202612161730">
+<meta name="zencell-app-version" content="2026.12.16-v3.3">
+<meta name="zencell-app-build-ts" content="202612170245">
 <script>
 (function() {
   try {
@@ -5196,7 +5196,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.16-v3.2</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.16-v3.3</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -5217,11 +5217,12 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 </select>
 <input type="date" id="exportServiceStartDate" class="date-picker-input" style="display:none; font-size:11px; padding:4px 8px;">
 <div style="width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:5px; margin-top:2px; border-top:1px dashed #E9D5FF;">
-<span style="font-size:10.5px; font-weight:800; color:#1E40AF;">💸 Mode Kas &amp; Pindah Saldo:</span>
+<span style="font-size:10.5px; font-weight:800; color:#1E40AF;">💸 Mode Akun Kas Service:</span>
 <select id="exportServiceKasMode" class="date-picker-input" style="font-size:11px; padding:4px 8px; font-weight:700; max-width:100%;">
-<option value="INCLUDE_MUTASI_KAS_SERVICE" selected>🔄 Sertakan Pindah Saldo KAS SERVICE (LACI/Bank ➔ KAS SERVICE ikut terbawa)</option>
-<option value="DIRECT_KAS_SERVICE">🎯 Arahkan Cash LACI Konter Langsung ke KAS SERVICE (LACI Service Baru Bersih Rp0)</option>
+<option value="KAS_SERVICE_TO_LACI" selected>✅ Ubah KAS SERVICE ➔ LACI (Untuk Pembukuan Service Baru — Hanya Akun LACI)</option>
+<option value="KEEP_KAS_SERVICE">📦 Pertahankan Nama Lama KAS SERVICE (Untuk Web Service Versi Lama)</option>
 </select>
+<small style="width:100%; font-size:9.8px; color:#475569; line-height:1.35;">💡 Semua akun <b>KAS SERVICE</b> otomatis diubah menjadi <b>LACI</b>, transfer dobel <code>LACI ↔ KAS SERVICE</code> &amp; mutasi lama NOBU otomatis dilewati agar tidak ngaco di web Service baru.</small>
 </div>
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -34160,7 +34161,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 ``,
 `### 5. Pembayaran, Cicil / Kurang Bayar, & Kas Service Mandiri`,
 `- Pembayaran servis mendukung **Lunas Penuh**, **Kurang Bayar / Cicil** (uang masuk ke kas sesuai nominal yang dibayar hari ini, tiket tetap tampil berstatus \`KURANG BAYAR\` dengan info sisa tagihan sampai dilunasi), dan **Split Payment** (misal sebagian Cash Laci Service, sebagian Transfer Bank/QRIS).`,
-`- Sediakan manajemen **Kas & Rekening Service Mandiri** (misal: \`KAS SERVICE\`, \`LACI SERVICE\`, \`BCA / BANK SERVICE\`, \`SPAREPART\`, \`PIUTANG SERVICE\`), lengkap dengan Saldo Awal, Transfer Antar Akun, Biaya Operasional Workshop, Setoran Profit Owner, dan Koreksi Saldo.`,
+`- Sediakan manajemen **Kas & Rekening Service Mandiri** dengan akun tunai utama bernama \`LACI\` (hasil pemetaan dari \`KAS SERVICE\` di POS Zencell), plus \`BCA / BRI / DANA / QRIS\`, \`SPAREPART\`, \`PIUTANG\`, lengkap dengan Saldo Awal, Transfer Antar Akun, Biaya Operasional Workshop, Setoran Profit Owner, dan Koreksi Saldo.`,
 `- Hitung otomatis **Cuan Bersih Servis = Harga Jual - Modal Sparepart** per tiket & per transaksi.`,
 ``,
 `### 6. Nota Thermal & Notifikasi WhatsApp`,
@@ -34187,8 +34188,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             const cabangCode = window.ACTIVE_CABANG === '2' ? 'ZENCELL2' : 'ZENCELL1';
             const cabangName = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
             const mode = document.getElementById('exportServicePeriodMode')?.value || 'THIS_MONTH';
-            const kasMode = document.getElementById('exportServiceKasMode')?.value || 'INCLUDE_MUTASI_KAS_SERVICE';
-            const directLaciToKasSrv = kasMode === 'DIRECT_KAS_SERVICE';
+            const kasMode = document.getElementById('exportServiceKasMode')?.value || 'KAS_SERVICE_TO_LACI';
+            const mapToLaciMode = kasMode !== 'KEEP_KAS_SERVICE';
+            const targetPrimaryCashAcc = mapToLaciMode ? 'LACI' : 'KAS SERVICE';
             const currMonth = window.getCurrentMonthIso();
             let startIso = '';
             let periodLabel = 'SEMUA';
@@ -34209,8 +34211,21 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             };
             const mapAkunExport = (a) => {
                 const n = normAkun(a);
-                if (directLaciToKasSrv && n.toUpperCase() === 'LACI') return 'KAS SERVICE';
+                if (!n) return '';
+                if (mapToLaciMode && n.toUpperCase() === 'KAS SERVICE') return 'LACI';
                 return n;
+            };
+            const isLegacyNobuOrArsip = (t) => {
+                if (!t) return true;
+                if (t.isArsipRingkasan) return true;
+                const ketUp = String(t.ket || '').toUpperCase();
+                return ketUp.includes('[RINGKASAN ARSIP]') || ketUp.includes('NOBU');
+            };
+            const isSparepartAktif = (stRaw) => {
+                const stUp = String(stRaw || '').trim().toUpperCase();
+                if (!stUp) return true;
+                if (stUp.includes('BELUM')) return true;
+                return !stUp.includes('SELESAI') && !stUp.includes('TERPAKAI') && stUp !== 'LUNAS';
             };
 
             const allTiket = Array.isArray(window.tiketServisList) ? window.tiketServisList : [];
@@ -34267,12 +34282,11 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 }
             });
 
-            // 2. Pilih Sparepart: semua stok aktif/ready/eks-cancel/belum selesai SELALU ikut + semua part yg terhubung ke tiket yg diexport + part dalam rentang tanggal
+            // 2. Pilih Sparepart: semua stok aktif/ready/eks-cancel/belum lunas SELALU ikut + semua part yg terhubung ke tiket yg diexport + part dalam rentang tanggal
             const spExportList = [];
             allSp.forEach(s => {
                 if (!s) return;
-                const stUp = String(s.status || '').toUpperCase();
-                const isAktifPart = !stUp.includes('SELESAI') && !stUp.includes('TERPAKAI') && !stUp.includes('LUNAS');
+                const isAktifPart = isSparepartAktif(s.status);
                 const linkedToIncludedTiket = Boolean(s.idTiketRef && includedTiketIdSet.has(String(s.idTiketRef)));
                 const spDate = s.isoDate || s.tgl || '';
                 const inPeriod = !startIso || (spDate && spDate >= startIso);
@@ -34308,9 +34322,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 const mappedM2 = mapAkunExport(origMasuk2);
                 const mappedK1 = mapAkunExport(origKeluar1);
                 const mappedK2 = mapAkunExport(origKeluar2);
-                const wasRemappedLaci = directLaciToKasSrv && (
-                    origMasuk1.toUpperCase() === 'LACI' || origMasuk2.toUpperCase() === 'LACI' ||
-                    origKeluar1.toUpperCase() === 'LACI' || origKeluar2.toUpperCase() === 'LACI'
+                const wasRemappedFromKasSrv = mapToLaciMode && (
+                    origMasuk1.toUpperCase() === 'KAS SERVICE' || origMasuk2.toUpperCase() === 'KAS SERVICE' ||
+                    origKeluar1.toUpperCase() === 'KAS SERVICE' || origKeluar2.toUpperCase() === 'KAS SERVICE'
                 );
                 return {
                     ...t,
@@ -34318,40 +34332,56 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     akunMasuk2: mappedM2,
                     akunKeluar1: mappedK1,
                     akunKeluar2: mappedK2,
-                    ...(wasRemappedLaci ? { asalAkunMigrasi: 'LACI' } : {}),
+                    ...(wasRemappedFromKasSrv ? { asalAkunMigrasi: 'KAS SERVICE' } : {}),
                     petugasServis: t.petugasServis || resolvedPtg,
                     resolvedPetugas: resolvedPtg
                 };
             });
 
-            // 3B. Pilih Transaksi PINDAH SALDO yang melibatkan KAS SERVICE (misal LACI -> KAS SERVICE, Bank -> KAS SERVICE, KAS SERVICE -> Bank/LACI)
-            const mutasiKasServiceList = allTrx.filter(t => {
-                if (!t || !window.isTransaksiPindahSaldo(t)) return false;
+            // 3B. Pilih Transaksi PINDAH SALDO yang melibatkan KAS SERVICE (buang mutasi lama NOBU EDC & lewati LACI <-> KAS SERVICE yang akan jadi LACI -> LACI!)
+            let skippedLegacyNobuCount = 0;
+            let skippedSelfTransferCount = 0;
+            const mutasiKasServiceList = [];
+            allTrx.forEach(t => {
+                if (!t || !window.isTransaksiPindahSaldo(t)) return;
                 const inPeriod = !startIso || ((t.isoDate || '') >= startIso);
-                if (!inPeriod) return false;
-                const m1 = normAkun(t.akunMasuk1).toUpperCase();
-                const m2 = normAkun(t.akunMasuk2).toUpperCase();
-                const k1 = normAkun(t.akunKeluar1).toUpperCase();
-                const k2 = normAkun(t.akunKeluar2).toUpperCase();
-                const involvesKasSrv = m1 === 'KAS SERVICE' || m2 === 'KAS SERVICE' || k1 === 'KAS SERVICE' || k2 === 'KAS SERVICE';
-                if (!involvesKasSrv) return false;
-                // Pada mode DIRECT_KAS_SERVICE, transaksi LACI sudah langsung diarahkan ke KAS SERVICE — lewati transfer LACI <-> KAS SERVICE agar tidak dobel hitung!
-                if (directLaciToKasSrv) {
-                    const isLaciKasSrvOnly = (m1 === 'KAS SERVICE' && k1 === 'LACI') || (m1 === 'LACI' && k1 === 'KAS SERVICE');
-                    if (isLaciKasSrvOnly) return false;
+                if (!inPeriod) return;
+                const origM1 = normAkun(t.akunMasuk1);
+                const origM2 = normAkun(t.akunMasuk2);
+                const origK1 = normAkun(t.akunKeluar1);
+                const origK2 = normAkun(t.akunKeluar2);
+                const involvesKasSrv = origM1.toUpperCase() === 'KAS SERVICE' || origM2.toUpperCase() === 'KAS SERVICE'
+                    || origK1.toUpperCase() === 'KAS SERVICE' || origK2.toUpperCase() === 'KAS SERVICE';
+                if (!involvesKasSrv) return;
+                if (isLegacyNobuOrArsip(t)) {
+                    skippedLegacyNobuCount++;
+                    return;
                 }
-                return true;
-            }).map(t => ({
-                ...t,
-                akunMasuk1: normAkun(t.akunMasuk1),
-                akunMasuk2: normAkun(t.akunMasuk2),
-                akunKeluar1: normAkun(t.akunKeluar1),
-                akunKeluar2: normAkun(t.akunKeluar2),
-                isPindahSaldo: true,
-                kat: t.kat || 'PINDAH_SALDO'
-            }));
+                const mappedM1 = mapAkunExport(origM1);
+                const mappedM2 = mapAkunExport(origM2);
+                const mappedK1 = mapAkunExport(origK1);
+                const mappedK2 = mapAkunExport(origK2);
+                // Pada mode KAS_SERVICE_TO_LACI, transfer LACI <-> KAS SERVICE otomatis dilewati agar tidak menjadi transfer aneh LACI -> LACI
+                if (!mappedM2 && !mappedK2 && mappedM1 && mappedK1 && mappedM1.toUpperCase() === mappedK1.toUpperCase()) {
+                    skippedSelfTransferCount++;
+                    return;
+                }
+                const cleanKet = mapToLaciMode
+                    ? String(t.ket || `[PINDAH SALDO] ${mappedK1} ➔ ${mappedM1}`).replace(/\bKAS\s+SERVICE\b/gi, 'LACI')
+                    : (t.ket || `[PINDAH SALDO] ${mappedK1} ➔ ${mappedM1}`);
+                mutasiKasServiceList.push({
+                    ...t,
+                    ket: cleanKet,
+                    akunMasuk1: mappedM1,
+                    akunMasuk2: mappedM2,
+                    akunKeluar1: mappedK1,
+                    akunKeluar2: mappedK2,
+                    isPindahSaldo: true,
+                    kat: t.kat || 'PINDAH_SALDO'
+                });
+            });
 
-            // Gabungkan transaksi service + mutasi pindah saldo KAS SERVICE secara kronologis (terbaru di atas)
+            // Gabungkan transaksi service + mutasi pindah saldo secara kronologis (terbaru di atas)
             const transaksiServiceList = [...pureServiceTrxList, ...mutasiKasServiceList].sort((a, b) => {
                 const dA = String(a?.isoDate || '');
                 const dB = String(b?.isoDate || '');
@@ -34362,7 +34392,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 return Number(b?.updatedAt || 0) - Number(a?.updatedAt || 0);
             });
 
-            // 4. Pilih Piutang khusus SERVICE (semua yang belum lunas + yang dalam periode)
+            // 4. Pilih Piutang khusus SERVICE (semua yang belum lunas + yang dalam periode) & petakan akun sumber
             const piutangServiceList = allPiutang.filter(p => {
                 if (!p) return false;
                 const ketUp = `${p.ket || ''} ${p.catatan || ''}`.toUpperCase();
@@ -34374,15 +34404,21 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 const isBelumLunas = String(p.status || '').toUpperCase() !== 'LUNAS';
                 const pDate = p.isoDate || p.tgl || '';
                 return isBelumLunas || !startIso || (pDate && pDate >= startIso);
-            });
+            }).map(p => ({
+                ...p,
+                ...(p.sumber ? { sumber: mapAkunExport(p.sumber) } : {})
+            }));
 
-            // 5. VLOOKUP khusus SERVICE saja
+            // 5. VLOOKUP khusus SERVICE saja (ikut petakan akun KAS SERVICE -> LACI)
             const serviceVlookupOnly = {};
             if (window.masterVlookup && typeof window.masterVlookup === 'object') {
                 Object.keys(window.masterVlookup).forEach(k => {
                     const rule = window.masterVlookup[k];
                     if (rule && String(rule.kat || '').toUpperCase() === 'SERVICE') {
-                        serviceVlookupOnly[k] = { ...rule };
+                        const clonedRule = { ...rule };
+                        if (clonedRule.akunMasuk) clonedRule.akunMasuk = mapAkunExport(clonedRule.akunMasuk);
+                        if (clonedRule.akunKeluar) clonedRule.akunKeluar = mapAkunExport(clonedRule.akunKeluar);
+                        serviceVlookupOnly[k] = clonedRule;
                     }
                 });
             }
@@ -34397,8 +34433,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 
             let spAktifCount = 0, spAktifModal = 0;
             spExportList.forEach(s => {
-                const st = String(s?.status || '').toUpperCase();
-                if (!st.includes('SELESAI') && !st.includes('TERPAKAI') && !st.includes('LUNAS')) {
+                if (isSparepartAktif(s?.status)) {
                     spAktifCount++;
                     spAktifModal += Number(s?.modal || 0);
                 }
@@ -34414,11 +34449,43 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 else if (t.resolvedPetugas === 'ZIYAD') cuanZiyad += c;
             });
 
-            let totalPindahMasukKasSrv = 0, totalPindahKeluarKasSrv = 0;
+            let totalPindahMasukUtama = 0, totalPindahKeluarUtama = 0;
             mutasiKasServiceList.forEach(t => {
-                if (normAkun(t.akunMasuk1).toUpperCase() === 'KAS SERVICE') totalPindahMasukKasSrv += Number(t.jualSplit1 || t.hargaJual || 0);
-                if (normAkun(t.akunKeluar1).toUpperCase() === 'KAS SERVICE') totalPindahKeluarKasSrv += Number(t.modalSplit1 || t.hargaModal || 0);
+                if (String(t.akunMasuk1 || '').toUpperCase() === targetPrimaryCashAcc) totalPindahMasukUtama += Number(t.jualSplit1 || t.hargaJual || 0);
+                if (String(t.akunKeluar1 || '').toUpperCase() === targetPrimaryCashAcc) totalPindahKeluarUtama += Number(t.modalSplit1 || t.hargaModal || 0);
             });
+
+            // Hitung simulasi saldo LACI/KAS SERVICE & SPAREPART dari isi file JSON agar user tahu persis jika perlu sesuaikan Saldo Awal LACI
+            let saldoUtamaTerhitungExport = 0;
+            let saldoSparepartTerhitungExport = 0;
+            const applyFlowSim = (acc, delta) => {
+                const up = String(acc || '').trim().toUpperCase();
+                if (!up || !delta) return;
+                if (up === targetPrimaryCashAcc) saldoUtamaTerhitungExport += delta;
+                if (up === 'SPAREPART') saldoSparepartTerhitungExport += delta;
+            };
+            transaksiServiceList.forEach(t => {
+                if (t.isSplit) {
+                    applyFlowSim(t.akunMasuk1, Number(t.jualSplit1 || 0));
+                    applyFlowSim(t.akunMasuk2, Number(t.jualSplit2 || 0));
+                    applyFlowSim(t.akunKeluar1, -Number(t.modalSplit1 || 0));
+                    applyFlowSim(t.akunKeluar2, -Number(t.modalSplit2 || 0));
+                } else {
+                    applyFlowSim(t.akunMasuk1, Number(t.hargaJual || 0));
+                    applyFlowSim(t.akunKeluar1, -Number(t.hargaModal || 0));
+                }
+            });
+            spExportList.forEach(s => {
+                const mod = Number(s?.modal || 0);
+                if (mod > 0) {
+                    applyFlowSim(s.sumber, -mod);
+                    applyFlowSim('SPAREPART', mod);
+                }
+            });
+
+            const saldoKasServicePos = Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['KAS SERVICE']) || 0);
+            const saldoSparepartPos = Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['SPAREPART']) || 0);
+            const selisihSaldoAwalLaci = saldoKasServicePos - saldoUtamaTerhitungExport;
 
             const payload = {
                 schemaVersion: 'SERVICE_MIGRATION_V1',
@@ -34428,6 +34495,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 exportBy: sessionStorage.getItem('zencell_user') || 'Owner',
                 filterPeriodeMode: mode,
                 filterKasMode: kasMode,
+                akunKasUtamaService: targetPrimaryCashAcc,
                 filterStartIso: startIso || 'ALL',
                 pengaturanToko: window.pengaturanToko || {},
                 daftarKaryawan: Array.isArray(window.daftarKaryawan) ? window.daftarKaryawan : [],
@@ -34436,6 +34504,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 ringkasanMigrasi: {
                     filterStartIso: startIso || 'ALL',
                     filterKasMode: kasMode,
+                    akunKasUtamaService: targetPrimaryCashAcc,
                     totalTiket: tiketExportList.length,
                     tiketAktif,
                     tiketLunas,
@@ -34445,18 +34514,26 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     sparepartAktifNominal: spAktifModal,
                     totalTransaksiService: pureServiceTrxList.length,
                     totalMutasiKasService: mutasiKasServiceList.length,
-                    totalPindahMasukKasService: totalPindahMasukKasSrv,
-                    totalPindahKeluarKasService: totalPindahKeluarKasSrv,
+                    skippedLegacyNobuCount,
+                    skippedSelfTransferCount,
+                    totalPindahMasukLaci: totalPindahMasukUtama,
+                    totalPindahKeluarLaci: totalPindahKeluarUtama,
+                    totalPindahMasukKasService: totalPindahMasukUtama,
+                    totalPindahKeluarKasService: totalPindahKeluarUtama,
                     totalOmsetService: totalOmset,
                     totalModalService: totalModal,
                     totalCuanService: totalCuan,
                     cuanOwner,
                     cuanZiyad,
                     totalPiutangService: piutangServiceList.length,
-                    saldoKasServiceTerakhir: Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['KAS SERVICE']) || 0),
-                    saldoSparepartTerakhir: Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['SPAREPART']) || 0)
+                    saldoLaciServiceTerakhir: saldoKasServicePos,
+                    saldoKasServiceTerakhir: saldoKasServicePos,
+                    saldoAkunUtamaTerhitungExport: saldoUtamaTerhitungExport,
+                    saranSaldoAwalLaci: selisihSaldoAwalLaci,
+                    saldoSparepartTerakhir: saldoSparepartPos,
+                    saldoSparepartTerhitungExport
                 },
-                // Kompatibel 100% dengan tombol "Restore File Lokal" DAN tombol "Import Migrasi Data Service"
+                // Kompatibel 100% dengan tombol "Import Migrasi Data Service" & "Restore File Lokal" pada Web Service mandiri
                 transaksiJurnal: transaksiServiceList,
                 transaksiServiceList,
                 mutasiKasServiceList,
@@ -34476,18 +34553,19 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             const url = URL.createObjectURL(blob);
             const dl = document.createElement('a');
             dl.href = url;
-            dl.setAttribute('download', `MIGRASI_SERVICE_${cabangCode}_${periodLabel}_${window.getTodayIso()}.json`);
+            dl.setAttribute('download', `MIGRASI_SERVICE_${cabangCode}_${mapToLaciMode ? 'LACI_' : ''}${periodLabel}_${window.getTodayIso()}.json`);
             document.body.appendChild(dl);
             dl.click();
             dl.remove();
             setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-            const modeKasNote = directLaciToKasSrv
-                ? 'Mode: Cash LACI Konter ➔ langsung KAS SERVICE'
-                : `Termasuk ${mutasiKasServiceList.length} Pindah Saldo KAS SERVICE`;
-            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service [${periodLabel}] (${tiketAktif} aktif, ${tiketLunas} lunas, ${tiketCancel} cancel, ${spExportList.length} part, ${pureServiceTrxList.length} trx service, ${mutasiKasServiceList.length} mutasi KAS SERVICE)`);
-            window.showSettingBanner(`🛠️ Export Service [${startIso ? 'Mulai ' + startIso : 'Semua'}] berhasil! (${tiketAktif} Aktif, ${tiketLunas} Lunas, ${spAktifCount} Part Aktif, ${pureServiceTrxList.length} Trx Service • ${modeKasNote})`);
-            window.showToast(`🛠️ Export Service berhasil! (${pureServiceTrxList.length} trx service + ${mutasiKasServiceList.length} pindah saldo KAS SERVICE)`, 'success');
+            const fmtRp = (v) => (typeof window.formatRupiah === 'function' ? window.formatRupiah(v) : `Rp${Number(v || 0).toLocaleString('id-ID')}`);
+            const modeKasNote = mapToLaciMode
+                ? `KAS SERVICE ➔ LACI (${skippedSelfTransferCount} transfer dobel LACI↔KAS SERVICE dilewati • SPAREPART: ${fmtRp(saldoSparepartTerhitungExport)})`
+                : `Mode Lama: KAS SERVICE tetap KAS SERVICE (${mutasiKasServiceList.length} Pindah Saldo)`;
+            window.catatLogAktivitas('EXPORT MIGRASI SERVICE', `Mengunduh paket data migrasi Service [${periodLabel} | ${kasMode}] (${tiketAktif} aktif, ${tiketLunas} lunas, ${tiketCancel} cancel, ${spExportList.length} part, ${pureServiceTrxList.length} trx service, ${mutasiKasServiceList.length} mutasi, skip dobel: ${skippedSelfTransferCount})`);
+            window.showSettingBanner(`🛠️ Export Service [${startIso ? 'Mulai ' + startIso : 'Semua'}] berhasil! (${tiketAktif} Aktif, ${tiketLunas} Lunas, ${spAktifCount} Part Aktif = ${fmtRp(spAktifModal)}, ${pureServiceTrxList.length} Trx Service • ${modeKasNote})`);
+            window.showToast(`🛠️ Export Service berhasil! Semua KAS SERVICE diubah ke ${targetPrimaryCashAcc} (${pureServiceTrxList.length} trx, ${spAktifCount} part aktif)`, 'success');
         };
 
         window.copyBlueprintServicePrompt = async function() {
@@ -39489,9 +39567,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.16-v3.2';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612161730);
-    window.APP_BUILD_CHANGELOG = 'Undo Restore JSON 1-Klik, Auto-Backup Shift 2 File (Excel + JSON), & Notifikasi Update Otomatis';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.16-v3.3';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612170245);
+    window.APP_BUILD_CHANGELOG = 'Export JSON Migrasi Service: ubah KAS SERVICE ➔ LACI bersih (tanpa akun tambahan), lewati transfer dobel LACI↔KAS SERVICE, & perbaiki part BELUM LUNAS';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
