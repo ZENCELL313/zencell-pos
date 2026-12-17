@@ -14,6 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="zencell-app-version" content="2026.12.16-v3.2">
+<meta name="zencell-app-build-ts" content="202612161730">
 <script>
 (function() {
   try {
@@ -4005,6 +4007,183 @@ box-shadow: none;
 background: rgba(124, 58, 237, 0.18);
 border-color: #7C3AED;
 }
+/* === MODERN LIVE UPDATE NOTIFICATION BANNER === */
+@keyframes zcUpdateSlideIn {
+  0% { opacity: 0; transform: translate3d(0, -24px, 0) scale(0.95); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes zcUpdateShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes zcUpdatePulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+#zencellUpdateBanner {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 999999;
+  width: min(392px, calc(100vw - 24px));
+  display: none;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(140deg, rgba(15, 23, 42, 0.97) 0%, rgba(17, 24, 39, 0.97) 58%, rgba(6, 78, 59, 0.96) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  box-shadow: 0 20px 45px -10px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #F8FAFC;
+  font-family: inherit;
+}
+#zencellUpdateBanner.show {
+  display: block;
+  animation: zcUpdateSlideIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.zc-upd-top-bar {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #10B981, #38BDF8, #A7F3D0, #10B981);
+  background-size: 200% 100%;
+  animation: zcUpdateShimmer 2.8s linear infinite;
+}
+.zc-upd-body {
+  padding: 14px 15px 13px 15px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.zc-upd-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(14, 165, 233, 0.25));
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  animation: zcUpdatePulseRing 2.1s infinite;
+}
+.zc-upd-content {
+  flex: 1;
+  min-width: 0;
+}
+.zc-upd-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.zc-upd-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #6EE7B7;
+}
+.zc-upd-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 8px #34D399;
+}
+.zc-upd-ver-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #BAE6FD;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 1px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.zc-upd-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+  margin: 0 0 4px 0;
+}
+.zc-upd-desc {
+  font-size: 11px;
+  color: #CBD5E1;
+  line-height: 1.45;
+  margin: 0 0 11px 0;
+}
+.zc-upd-note {
+  font-size: 10.5px;
+  color: #A7F3D0;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 11px;
+  line-height: 1.35;
+}
+.zc-upd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zc-upd-btn-primary {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #022C22;
+  background: linear-gradient(135deg, #34D399, #10B981);
+  box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.zc-upd-btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.zc-upd-btn-primary:active { transform: translateY(0); }
+.zc-upd-btn-ghost {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #CBD5E1;
+  background: rgba(30, 41, 59, 0.72);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.zc-upd-btn-ghost:hover { background: rgba(51, 65, 85, 0.9); color: #FFFFFF; }
+#btnHeaderUpdateReady {
+  display: none;
+  background: linear-gradient(135deg, #10B981, #0EA5E9) !important;
+  border: 1px solid #A7F3D0 !important;
+  color: #FFFFFF !important;
+  animation: zcUpdatePulseRing 2s infinite;
+}
+@media (max-width: 600px) {
+  #zencellUpdateBanner {
+    top: 10px;
+    right: 50%;
+    transform: translateX(50%);
+    width: calc(100vw - 20px);
+  }
+  @keyframes zcUpdateSlideIn {
+    0% { opacity: 0; transform: translate3d(50%, -22px, 0) scale(0.95); }
+    100% { opacity: 1; transform: translate3d(50%, 0, 0) scale(1); }
+  }
+}
 </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
@@ -4990,16 +5169,38 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <button type="button" class="btn" style="background:#059669; width:auto; font-size:11.5px; font-weight:800; padding:8px 14px; margin:0;" onclick="window.downloadExcelLaporanShiftLengkap()">📊 Download Excel Lengkap (.XLSX)</button>
 </div>
 </div>
-<div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:14px;">
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px;">
 <b style="font-size:11.5px; color:#0F172A; display:block; margin-bottom:4px;">Export Database (.JSON)</b>
-<p style="font-size:10.5px; color:#64748B; margin-bottom:8px;">Simpan cadangan sistem mentah ke format .JSON</p>
+<p style="font-size:10.5px; color:#64748B; margin-bottom:8px;">Simpan cadangan sistem mentah ke format .JSON (juga otomatis terunduh bersama Excel saat kasir tutup shift)</p>
 <button type="button" class="btn" style="background:#0F172A; font-size:11px;" onclick="backupJSON()">💾 Backup JSON ke PC</button>
 </div>
 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px;">
 <b style="font-size:11.5px; color:#0F172A; display:block; margin-bottom:4px;">Import Database (.JSON)</b>
-<p style="font-size:10.5px; color:#64748B; margin-bottom:8px;">Pulihkan data dari file cadangan .JSON</p>
+<p style="font-size:10.5px; color:#64748B; margin-bottom:8px;">Pulihkan data dari file .JSON (otomatis blokir file khusus Service &amp; simpan Undo sebelum menimpa)</p>
 <button type="button" class="btn" style="background:#16A34A; font-size:11px;" onclick="document.getElementById('fileRestoreJson').click()">📥 Restore File Lokal</button>
+</div>
+</div>
+<div id="undoRestoreCardBox" style="background:#FFFBEB; border:1.5px solid #FCD34D; border-radius:8px; padding:11px 12px; margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div style="flex:1; min-width:200px;">
+<div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
+<b style="font-size:11.5px; color:#92400E;">↩️ Undo Restore JSON Terakhir (Pemulihan Instan 1-Klik)</b>
+<span id="badgeUndoRestoreStatus" style="font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:5px; background:#E2E8F0; color:#475569;">BELUM ADA</span>
+</div>
+<p id="undoRestoreMetaText" style="font-size:10.5px; color:#78350F; margin:0; line-height:1.4;">Setiap kali Anda melakukan Restore JSON, sistem otomatis menyimpan kondisi data sebelumnya di sini agar bisa dibatalkan dalam 1 klik.</p>
+</div>
+<button type="button" id="btnUndoLastRestoreJson" class="btn" style="background:#D97706; width:auto; font-size:11px; font-weight:800; padding:7px 12px; margin:0; opacity:0.55;" onclick="window.undoLastRestoreJSON()" disabled>↩️ Undo Restore Terakhir</button>
+</div>
+</div>
+<div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<div style="flex:1; min-width:190px;">
+<b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.16-v3.2</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+</div>
+<div style="display:flex; gap:6px; flex-wrap:wrap;">
+<button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
+<button type="button" class="btn" style="background:#0F172A; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.previewAppUpdateBanner()">✨ Preview Notif</button>
 </div>
 </div>
 <div style="background:#FAF5FF; border:1.5px solid #D8B4FE; border-radius:8px; padding:12px; margin-bottom:14px;">
@@ -5119,6 +5320,10 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <h1 id="appHeaderShopName">POS ZENCELL 1</h1>
 </div>
 <div class="header-actions">
+<button class="btn-icon-hdr btn-pill-hdr" id="btnHeaderUpdateReady" onclick="window.reopenAppUpdateBanner()" title="Ada Pembaruan Sistem Terbaru — Klik untuk Muat Ulang">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+<span>UPDATE</span>
+</button>
 <button class="btn-icon-hdr" id="btnHeaderGlobalFind" onclick="bukaModalGlobalFind()" title="Cari Data Cepat Ala Excel (Shortcut: Ctrl+F atau Ctrl+K)">
 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
 <span class="find-btn-label">CARI</span>
@@ -9443,6 +9648,7 @@ return a;
 }
 })();
 const db = getDatabase(app);
+window._rtdbHelpers = { db, ref, get, set, update, onValue, off };
 window._firebaseAuth = auth;
 window._firebaseAuthState = 'INIT';
 window._firebaseAuthUid = null;
@@ -11102,6 +11308,9 @@ localStorage.setItem('zencell_riwayat_cek_laci', JSON.stringify(window.riwayatCe
 if (typeof window.renderRiwayatCekLaciList === 'function') {
 window.renderRiwayatCekLaciList();
 }
+}
+if (typeof window.handleCloudAppVersionMeta === 'function') {
+try { window.handleCloudAppVersionMeta(data.appVersionMeta || null); } catch (_) {}
 }
 if (data.antreanKirimanStokCabang && typeof data.antreanKirimanStokCabang === 'object') {
 const rawAntrean = Array.isArray(data.antreanKirimanStokCabang)
@@ -28867,6 +29076,7 @@ window.showToast("⛔ Akses ditolak! Menu Pengaturan hanya untuk akun OWNER.", "
 return;
 }
 window.bukaPengaturan('identitas');
+if (typeof window.refreshUndoRestoreUI === 'function') window.refreshUndoRestoreUI();
 };
 window.closeModalSetting = function() { document.getElementById('modalSettingOverlay').classList.remove('show'); };
 window.switchNotaSettingSubTab = function(typeName) {
@@ -33008,19 +33218,28 @@ const text = `*${namaToko} - LAPORAN AKHIR SHIFT KASIR* 📊\n` +
 `*Catatan Kasir:*\n` +
 `"${catatan}"\n` +
 `----------------------------------------\n` +
-`📎 *FILE EXCEL BACKUP LENGKAP (.XLS):*\n` +
-`File Excel berisi 7 Sheet (Semua Saldo Akun, Transaksi Harian, Service & Sparepart, Stok Opname & Hadiah, Piutang, Operasional, dan Full Backup Transaksi) otomatis terunduh di perangkat kasir untuk dilampirkan ke chat WA ini.\n` +
+`📎 *FILE BACKUP LENGKAP (EXCEL .XLSX + DATABASE .JSON):*\n` +
+`2 File cadangan otomatis terunduh ke komputer kasir: File Excel 7 Sheet (untuk dibaca/audit) + File JSON Database Lengkap (untuk cadangan restore darurat).\n` +
 `----------------------------------------\n` +
 `Laporan otomatis dari ${window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1'}.`;
 try {
 if (typeof window.downloadExcelLaporanShiftLengkap === 'function') {
 window.downloadExcelLaporanShiftLengkap(shiftDate, true);
 }
+if (typeof window.downloadFullBackupJSON === 'function') {
+setTimeout(() => {
+try {
+window.downloadFullBackupJSON({ isAutoShiftBackup: true, shiftDate, kasirName });
+} catch (errJsonShift) {
+console.error('Auto JSON shift backup error:', errJsonShift);
+}
+}, 950);
+}
 } catch (errExcel) {
-console.error('Auto Excel download error:', errExcel);
+console.error('Auto Excel/JSON download error:', errExcel);
 }
 window.kirimPesanWa(waOwner, text);
-window.catatLogAktivitas('KIRIM LAPORAN SHIFT WA', `Mengirim laporan shift kasir ${kasirName} ke WA Owner + Auto Download Excel Backup`);
+window.catatLogAktivitas('KIRIM LAPORAN SHIFT WA', `Mengirim laporan shift kasir ${kasirName} ke WA Owner + Auto Download 2 File Backup (Excel .XLSX + Database .JSON)`);
 };
 window.currentStrukTfTrxId = null;
 window.currentSsBuktiDataUrl = null;
@@ -33859,14 +34078,23 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 
         window.downloadFullBackupJSON = function(options = {}) {
             const isAutoBeforeReset = Boolean(options && options.isAutoBeforeReset);
+            const isAutoBeforeRestore = Boolean(options && options.isAutoBeforeRestore);
+            const isAutoShiftBackup = Boolean(options && options.isAutoShiftBackup);
             const cabangCode = window.ACTIVE_CABANG === '2' ? 'ZENCELL2' : 'ZENCELL1';
             const cabangName = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
             const data = window.buildFullBackupDataObject();
             const now = new Date();
             const hhmmss = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-            const fileName = isAutoBeforeReset
-                ? `AUTO_BACKUP_SEBELUM_RESET_${cabangCode}_${window.getTodayIso()}_${hhmmss}.json`
-                : `BACKUP_${cabangCode}_LENGKAP_${window.getTodayIso()}.json`;
+            const shiftDate = (options && options.shiftDate) || window.getTodayIso();
+            const kasirClean = String((options && options.kasirName) || sessionStorage.getItem('zencell_user') || 'SHIFT').replace(/[^A-Z0-9]/gi, '') || 'SHIFT';
+            let fileName = `BACKUP_${cabangCode}_LENGKAP_${window.getTodayIso()}.json`;
+            if (isAutoBeforeReset) {
+                fileName = `AUTO_BACKUP_SEBELUM_RESET_${cabangCode}_${window.getTodayIso()}_${hhmmss}.json`;
+            } else if (isAutoBeforeRestore) {
+                fileName = `AUTO_BACKUP_SEBELUM_RESTORE_${cabangCode}_${window.getTodayIso()}_${hhmmss}.json`;
+            } else if (isAutoShiftBackup) {
+                fileName = `BACKUP_SHIFT_${cabangCode}_${shiftDate}_${kasirClean}.json`;
+            }
 
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -33882,6 +34110,12 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             if (isAutoBeforeReset) {
                 window.catatLogAktivitas('AUTO BACKUP RESET', `Mengunduh cadangan otomatis sebelum reset (${fileName}) - ${sum.totalTransaksi || 0} transaksi, ${sum.koreksiSaldo || 0} koreksi, ${sum.operasional || 0} operasional`);
                 window.showToast(`🛡️ Auto-Backup JSON (${fileName}) berhasil diunduh!`, "success");
+            } else if (isAutoBeforeRestore) {
+                window.catatLogAktivitas('AUTO BACKUP RESTORE', `Mengunduh cadangan otomatis sebelum restore (${fileName}) - ${sum.totalTransaksi || 0} transaksi`);
+                window.showToast(`🛡️ Auto-Backup sebelum Restore (${fileName}) tersimpan!`, "success");
+            } else if (isAutoShiftBackup) {
+                window.catatLogAktivitas('BACKUP JSON SHIFT', `Mengunduh cadangan otomatis JSON Shift kasir (${fileName}) - ${sum.totalTransaksi || 0} transaksi, ${sum.tiketServis || 0} servis`);
+                window.showToast(`📦 Auto-Backup 2 File Shift (Excel + JSON) berhasil diunduh ke komputer!`, "success");
             } else {
                 window.catatLogAktivitas('BACKUP JSON', `Mengunduh file cadangan database lengkap (${cabangName}) mencakup 21 modul data (${sum.totalTransaksi || 0} trx, ${sum.pindahSaldoDalamTransaksi || 0} pindah saldo, ${sum.koreksiSaldo || 0} koreksi, ${sum.operasional || 0} operasional)`);
                 window.showSettingBanner(`📥 File backup JSON lengkap (${cabangName}) berhasil diunduh! Termasuk ${sum.totalTransaksi || 0} transaksi (${sum.pindahSaldoDalamTransaksi || 0} pindah saldo), ${sum.koreksiSaldo || 0} koreksi saldo, ${sum.operasional || 0} operasional, ${sum.arsipTransaksiDetail || 0} arsip, & seluruh pengaturan.`);
@@ -34295,8 +34529,17 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 
         window.tawarkanBackupSetelahLaporanShift = function(sumberAksi) {
             try {
+                const shiftDateEl = document.getElementById('shiftReportDate');
+                const shiftDate = (shiftDateEl && shiftDateEl.value) || window.getTodayIso();
+                const kasirEl = document.getElementById('shiftKasirName');
+                const kasirName = (kasirEl && kasirEl.value ? kasirEl.value : (sessionStorage.getItem('zencell_user') || 'KASIR')).toUpperCase();
                 if (typeof window.downloadExcelLaporanShiftLengkap === 'function') {
-                    window.downloadExcelLaporanShiftLengkap(null, true);
+                    window.downloadExcelLaporanShiftLengkap(shiftDate, true);
+                }
+                if (typeof window.downloadFullBackupJSON === 'function') {
+                    setTimeout(() => {
+                        try { window.downloadFullBackupJSON({ isAutoShiftBackup: true, shiftDate, kasirName }); } catch (_) {}
+                    }, 950);
                 }
             } catch (_) {}
         };
@@ -35470,101 +35713,292 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             }
         };
 
+        // =========================================================================
+        // SISTEM UNDO RESTORE JSON 1-KLIK (INDEXEDDB + METADATA) & APPLY PAYLOAD
+        // =========================================================================
+        window._openUndoRestoreIdb = function() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+                const req = window.indexedDB.open('ZencellUndoRestoreDB', 1);
+                req.onupgradeneeded = function(ev) {
+                    const dbObj = ev.target.result;
+                    if (!dbObj.objectStoreNames.contains('snapshots')) {
+                        dbObj.createObjectStore('snapshots');
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('Gagal membuka IndexedDB'));
+            });
+        };
+
+        window.getUndoRestoreBranchKey = function() {
+            return window.ACTIVE_CABANG === '2' ? 'undo_cabang_2' : 'undo_cabang_1';
+        };
+
+        window.saveUndoRestoreSnapshot = async function(snapshotData, restoredFileName) {
+            try {
+                const branchKey = window.getUndoRestoreBranchKey();
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} • ${window.getTodayIso()}`;
+                const meta = {
+                    savedAt: Date.now(),
+                    savedAtLabel: timeStr,
+                    savedBy: sessionStorage.getItem('zencell_user') || 'OWNER',
+                    restoredFileName: restoredFileName || 'File JSON',
+                    cabang: String(window.ACTIVE_CABANG || '1'),
+                    trxCount: Array.isArray(snapshotData.transaksiJurnal) ? snapshotData.transaksiJurnal.length : 0,
+                    tiketCount: Array.isArray(snapshotData.tiketServisList) ? snapshotData.tiketServisList.length : 0,
+                    spCount: Array.isArray(snapshotData.sparepartList) ? snapshotData.sparepartList.length : 0,
+                    stokCount: Array.isArray(snapshotData.stokOpnameItems) ? snapshotData.stokOpnameItems.length : 0,
+                    piutangCount: Array.isArray(snapshotData.piutangList) ? snapshotData.piutangList.length : 0
+                };
+                window._lastUndoRestorePayloadMem = window._lastUndoRestorePayloadMem || {};
+                window._lastUndoRestorePayloadMem[branchKey] = snapshotData;
+                try {
+                    const idb = await window._openUndoRestoreIdb();
+                    await new Promise((res, rej) => {
+                        const tx = idb.transaction('snapshots', 'readwrite');
+                        tx.objectStore('snapshots').put({ meta, payload: snapshotData }, branchKey);
+                        tx.oncomplete = () => res(true);
+                        tx.onerror = () => rej(tx.error);
+                    });
+                    idb.close();
+                } catch (errIdb) {
+                    console.warn('Undo IDB save fallback to memory:', errIdb);
+                }
+                try {
+                    localStorage.setItem('zencell_undo_restore_meta', JSON.stringify(meta));
+                } catch (_) {}
+                if (typeof window.refreshUndoRestoreUI === 'function') window.refreshUndoRestoreUI();
+                return meta;
+            } catch (err) {
+                console.warn('saveUndoRestoreSnapshot error:', err);
+                return null;
+            }
+        };
+
+        window.loadUndoRestoreSnapshot = async function() {
+            const branchKey = window.getUndoRestoreBranchKey();
+            try {
+                const idb = await window._openUndoRestoreIdb();
+                const record = await new Promise((res, rej) => {
+                    const tx = idb.transaction('snapshots', 'readonly');
+                    const req = tx.objectStore('snapshots').get(branchKey);
+                    req.onsuccess = () => res(req.result || null);
+                    req.onerror = () => rej(req.error);
+                });
+                idb.close();
+                if (record && record.payload) return record;
+            } catch (_) {}
+            if (window._lastUndoRestorePayloadMem && window._lastUndoRestorePayloadMem[branchKey]) {
+                let meta = null;
+                try { meta = JSON.parse(localStorage.getItem('zencell_undo_restore_meta') || 'null'); } catch (_) {}
+                return { meta, payload: window._lastUndoRestorePayloadMem[branchKey] };
+            }
+            return null;
+        };
+
+        window.refreshUndoRestoreUI = function() {
+            const badgeEl = document.getElementById('badgeUndoRestoreStatus');
+            const textEl = document.getElementById('undoRestoreMetaText');
+            const btnEl = document.getElementById('btnUndoLastRestoreJson');
+            const cardEl = document.getElementById('undoRestoreCardBox');
+            if (!btnEl || !textEl) return;
+            let meta = null;
+            try { meta = JSON.parse(localStorage.getItem('zencell_undo_restore_meta') || 'null'); } catch (_) {}
+            const activeCab = String(window.ACTIVE_CABANG || '1');
+            const isValidMeta = Boolean(meta && meta.savedAt && String(meta.cabang || '1') === activeCab);
+            if (isValidMeta) {
+                if (badgeEl) {
+                    badgeEl.textContent = 'SIAP UNDO';
+                    badgeEl.style.background = '#FEF3C7';
+                    badgeEl.style.color = '#B45309';
+                    badgeEl.style.border = '1px solid #F59E0B';
+                }
+                if (cardEl) {
+                    cardEl.style.background = '#FFFBEB';
+                    cardEl.style.borderColor = '#F59E0B';
+                }
+                textEl.innerHTML = `Tersimpan sebelum restore <b>"${meta.restoredFileName || 'JSON'}"</b> (${meta.savedAtLabel || '-'} oleh ${meta.savedBy || 'OWNER'}): <b>${meta.trxCount} transaksi</b>, <b>${meta.tiketCount} servis</b>, <b>${meta.spCount} sparepart</b>, <b>${meta.stokCount} stok</b>.`;
+                btnEl.disabled = false;
+                btnEl.style.opacity = '1';
+                btnEl.style.cursor = 'pointer';
+            } else {
+                if (badgeEl) {
+                    badgeEl.textContent = 'BELUM ADA';
+                    badgeEl.style.background = '#E2E8F0';
+                    badgeEl.style.color = '#475569';
+                    badgeEl.style.border = 'none';
+                }
+                if (cardEl) {
+                    cardEl.style.background = '#F8FAFC';
+                    cardEl.style.borderColor = '#CBD5E1';
+                }
+                textEl.textContent = 'Setiap kali Anda melakukan Restore JSON, sistem otomatis menyimpan kondisi data sebelumnya di sini agar bisa dibatalkan dalam 1 klik.';
+                btnEl.disabled = true;
+                btnEl.style.opacity = '0.55';
+                btnEl.style.cursor = 'not-allowed';
+            }
+        };
+
+        window.applyRestoredDatabasePayload = function(d, actionLabel = 'RESTORE JSON') {
+            const cabangAktifNama = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
+            if (d.pengaturanToko && typeof d.pengaturanToko === 'object') {
+                window.pengaturanToko = d.pengaturanToko;
+                if (typeof window.ensureKoreksiSaldoState === 'function') window.ensureKoreksiSaldoState();
+                if (typeof window.ensureSeaBankBungaState === 'function') window.ensureSeaBankBungaState();
+            }
+            if (d.daftarKaryawan) {
+                window.daftarKaryawan = window.normalizeBranchKaryawanList ? window.normalizeBranchKaryawanList(d.daftarKaryawan, window.ACTIVE_CABANG) : d.daftarKaryawan;
+                try { localStorage.setItem('zencell_karyawan', JSON.stringify(window.daftarKaryawan)); } catch (_) {}
+            }
+            if (Array.isArray(d.transaksiJurnal)) {
+                window.transaksiJurnal = typeof window.compareTransaksiNewestFirst === 'function'
+                    ? d.transaksiJurnal.slice().sort(window.compareTransaksiNewestFirst)
+                    : d.transaksiJurnal;
+            }
+            if (Array.isArray(d.stokOpnameItems)) window.stokOpnameItems = d.stokOpnameItems;
+            if (d.masterVlookup && typeof d.masterVlookup === 'object') window.masterVlookup = d.masterVlookup;
+            if (Array.isArray(d.saldoList) && d.saldoList.length > 0) {
+                window.saldoList = window.normalizeSaldoListOrder ? window.normalizeSaldoListOrder(d.saldoList) : d.saldoList;
+            }
+            if (d.masterSaldoAwal && typeof d.masterSaldoAwal === 'object') window.masterSaldoAwal = d.masterSaldoAwal;
+            if (d.isExplicitZeroSaldoAwal !== undefined) {
+                window._isExplicitZeroSaldoAwal = Boolean(d.isExplicitZeroSaldoAwal);
+            } else {
+                window._isExplicitZeroSaldoAwal = !window.hasNonZeroSaldoAwal(window.masterSaldoAwal);
+            }
+            try {
+                if (window._isExplicitZeroSaldoAwal) localStorage.setItem('zencell_explicit_zero_saldo_awal', '1');
+                else localStorage.removeItem('zencell_explicit_zero_saldo_awal');
+            } catch (_) {}
+            if (d.masterBatasMinSaldo && typeof d.masterBatasMinSaldo === 'object') window.masterBatasMinSaldo = d.masterBatasMinSaldo;
+            if (Array.isArray(d.piutangList)) window.piutangList = d.piutangList;
+            if (Array.isArray(d.sparepartList)) window.sparepartList = d.sparepartList;
+            if (Array.isArray(d.tiketServisList)) window.tiketServisList = d.tiketServisList;
+            if (Array.isArray(d.riwayatBelanjaStok)) window.riwayatBelanjaStok = d.riwayatBelanjaStok;
+            if (Array.isArray(d.operasionalList)) window.operasionalList = d.operasionalList;
+            if (Array.isArray(d.setoranOwnerList)) window.setoranOwnerList = d.setoranOwnerList;
+            if (Array.isArray(d.stokHadiahAtmList)) window.stokHadiahAtmList = d.stokHadiahAtmList;
+            if (Array.isArray(d.riwayatTukarHadiahList)) window.riwayatTukarHadiahList = d.riwayatTukarHadiahList;
+            if (Array.isArray(d.logAktivitasList)) window.logAktivitasList = d.logAktivitasList;
+            if (Array.isArray(d.riwayatCekLaciList)) window.riwayatCekLaciList = d.riwayatCekLaciList;
+            if (Array.isArray(d.antreanKirimanStokList)) window.antreanKirimanStokList = d.antreanKirimanStokList;
+            if (Array.isArray(d.arsipTransaksiDetail)) {
+                window.arsipTransaksiDetail = d.arsipTransaksiDetail;
+                try {
+                    localStorage.setItem('zencell_arsip_transaksi_detail', JSON.stringify(d.arsipTransaksiDetail));
+                } catch (_) {}
+            }
+            if (Number.isFinite(Number(d.serviceTargetBulanan)) && Number(d.serviceTargetBulanan) > 0) {
+                try { localStorage.setItem('zencell_service_target_bulanan', String(Number(d.serviceTargetBulanan))); } catch (_) {}
+            }
+            if (typeof d.appTheme === 'string' && d.appTheme) {
+                try {
+                    const validThemes = ['default', 'theme-cream', 'theme-blue', 'theme-dark'];
+                    const restoredTheme = validThemes.includes(d.appTheme) ? d.appTheme : 'default';
+                    document.body.classList.remove('theme-cream', 'theme-blue', 'theme-dark');
+                    if (restoredTheme !== 'default') document.body.classList.add(restoredTheme);
+                    localStorage.setItem('zencell_theme_v3', restoredTheme);
+                    localStorage.setItem('zencell_theme_v2', restoredTheme);
+                    localStorage.setItem('zencell_theme', restoredTheme === 'default' ? '' : restoredTheme);
+                } catch (_) {}
+            }
+
+            window.clearAllEntityProtection();
+            if (typeof window.saveLocalBackup === 'function') window.saveLocalBackup();
+            window.saveAllToFirebase(false, true);
+            window.initDropdowns();
+            window.applyPengaturanTokoKeUI();
+            if (window.updateUserAvatarUI) window.updateUserAvatarUI();
+            if (window.renderDaftarKaryawanSettings) window.renderDaftarKaryawanSettings();
+            if (window.renderTargetUserPinOptions) window.renderTargetUserPinOptions();
+            window.renderLoginUserOptions();
+            window.renderAll();
+
+            const trxCount = (window.transaksiJurnal || []).length;
+            const korCount = (window.pengaturanToko && window.pengaturanToko.koreksiSaldoState && Array.isArray(window.pengaturanToko.koreksiSaldoState.riwayatKoreksi))
+                ? window.pengaturanToko.koreksiSaldoState.riwayatKoreksi.length : 0;
+            const opsCount = (window.operasionalList || []).length;
+            window.catatLogAktivitas(actionLabel, `Memulihkan database lengkap (${cabangAktifNama}) (${trxCount} transaksi, ${korCount} koreksi, ${opsCount} operasional)`);
+            return { cabangAktifNama, trxCount, korCount, opsCount };
+        };
+
+        window.undoLastRestoreJSON = async function() {
+            if (!window.isUserOwner || !window.isUserOwner()) {
+                window.showToast('⛔ Fitur Undo Restore JSON khusus akun OWNER!', 'error');
+                return;
+            }
+            const record = await window.loadUndoRestoreSnapshot();
+            if (!record || !record.payload) {
+                window.showSettingBanner('⚠️ Snapshot Undo Restore tidak ditemukan di browser ini. Anda masih bisa menggunakan file AUTO_BACKUP_SEBELUM_RESTORE di folder Download.', true);
+                window.showToast('⚠️ Snapshot Undo tidak tersedia di browser ini.', 'warn');
+                window.refreshUndoRestoreUI();
+                return;
+            }
+            const meta = record.meta || {};
+            const ok = confirm(
+                `↩️ KONFIRMASI UNDO RESTORE JSON:\n\n` +
+                `Anda akan mengembalikan seluruh database ke kondisi SEBELUM restore file "${meta.restoredFileName || 'JSON'}" (${meta.savedAtLabel || '-'}):\n` +
+                `• Transaksi: ${meta.trxCount ?? (record.payload.transaksiJurnal || []).length}\n` +
+                `• Tiket Servis: ${meta.tiketCount ?? (record.payload.tiketServisList || []).length}\n` +
+                `• Sparepart: ${meta.spCount ?? (record.payload.sparepartList || []).length}\n` +
+                `• Stok Opname: ${meta.stokCount ?? (record.payload.stokOpnameItems || []).length}\n\n` +
+                `Lanjutkan Undo Restore sekarang?`
+            );
+            if (!ok) return;
+            // Simpan kondisi sekarang ke slot undo juga (swap) agar Undo pun tetap bisa dibatalkan!
+            const currentBeforeUndo = typeof window.buildFullBackupDataObject === 'function' ? window.buildFullBackupDataObject() : null;
+            const res = window.applyRestoredDatabasePayload(record.payload, 'UNDO RESTORE JSON');
+            if (currentBeforeUndo) {
+                await window.saveUndoRestoreSnapshot(currentBeforeUndo, 'Undo Restore (Kondisi Sebelumnya)');
+            }
+            window.showSettingBanner(`↩️ UNDO RESTORE BERHASIL! Database ${res.cabangAktifNama} dikembalikan ke kondisi sebelum restore (${res.trxCount} transaksi, ${(window.tiketServisList || []).length} servis, ${(window.sparepartList || []).length} sparepart, ${(window.stokOpnameItems || []).length} stok).`);
+            window.showToast('↩️ Undo Restore JSON berhasil! Data kembali ke kondisi sebelumnya.', 'success');
+        };
+
         window.restoreJSON = function(e) {
             const file = e.target.files[0];
             if (!file) return;
             const r = new FileReader();
-            r.onload = function(evt) {
+            r.onload = async function(evt) {
                 try {
                     const d = JSON.parse(evt.target.result);
                     if (!d || typeof d !== 'object') throw new Error('Format JSON tidak valid');
                     const cabangAktifNama = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
+                    const appLabelUp = String(d.app || d.sourceApp || '').toUpperCase();
+                    const shopLabelUp = String((d.pengaturanToko && d.pengaturanToko.namaToko) || '').toUpperCase();
+                    const isServiceOnlyFile = d.schemaVersion === 'SERVICE_MIGRATION_V1'
+                        || appLabelUp.includes('SERVICE')
+                        || shopLabelUp.includes('SERVICE');
+                    if (isServiceOnlyFile) {
+                        const msgTolak = `⛔ DITOLAK! File ini adalah JSON khusus aplikasi SERVICE ("${d.pengaturanToko?.namaToko || d.app || d.schemaVersion}"), BUKAN backup pembukuan utama ${cabangAktifNama}. Restore dibatalkan otomatis agar data konter tidak tertimpa!`;
+                        window.showSettingBanner(msgTolak, true);
+                        window.showToast('⛔ File JSON khusus Service ditolak otomatis demi keamanan data!', 'error');
+                        alert(msgTolak);
+                        e.target.value = '';
+                        return;
+                    }
                     if (d.cabang && String(d.cabang) !== String(window.ACTIVE_CABANG || '1')) {
                         if (!confirm(`⚠️ PERINGATAN BEDA CABANG:\n\nFile backup ini berasal dari cabang "${d.app || ('Cabang ' + d.cabang)}", sedangkan Anda sedang membuka "${cabangAktifNama}".\n\nApakah Anda yakin tetap ingin memulihkan file ini ke ${cabangAktifNama}?`)) {
                             e.target.value = '';
                             return;
                         }
                     }
-                    if (d.pengaturanToko && typeof d.pengaturanToko === 'object') {
-                        window.pengaturanToko = d.pengaturanToko;
-                        if (typeof window.ensureKoreksiSaldoState === 'function') window.ensureKoreksiSaldoState();
-                        if (typeof window.ensureSeaBankBungaState === 'function') window.ensureSeaBankBungaState();
+                    // Simpan Snapshot Undo 1-Klik + Auto-Backup file fisik sebelum menimpa
+                    if (typeof window.buildFullBackupDataObject === 'function') {
+                        const preRestoreSnapshot = window.buildFullBackupDataObject();
+                        await window.saveUndoRestoreSnapshot(preRestoreSnapshot, file.name || 'Restore JSON');
                     }
-                    if (d.daftarKaryawan) {
-                        window.daftarKaryawan = window.normalizeBranchKaryawanList ? window.normalizeBranchKaryawanList(d.daftarKaryawan, window.ACTIVE_CABANG) : d.daftarKaryawan;
-                        try { localStorage.setItem('zencell_karyawan', JSON.stringify(window.daftarKaryawan)); } catch (_) {}
-                    }
-                    if (Array.isArray(d.transaksiJurnal)) {
-                        window.transaksiJurnal = typeof window.compareTransaksiNewestFirst === 'function'
-                            ? d.transaksiJurnal.slice().sort(window.compareTransaksiNewestFirst)
-                            : d.transaksiJurnal;
-                    }
-                    if (Array.isArray(d.stokOpnameItems)) window.stokOpnameItems = d.stokOpnameItems;
-                    if (d.masterVlookup && typeof d.masterVlookup === 'object') window.masterVlookup = d.masterVlookup;
-                    if (Array.isArray(d.saldoList) && d.saldoList.length > 0) {
-                        window.saldoList = window.normalizeSaldoListOrder ? window.normalizeSaldoListOrder(d.saldoList) : d.saldoList;
-                    }
-                    if (d.masterSaldoAwal && typeof d.masterSaldoAwal === 'object') window.masterSaldoAwal = d.masterSaldoAwal;
-                    if (d.isExplicitZeroSaldoAwal !== undefined) {
-                        window._isExplicitZeroSaldoAwal = Boolean(d.isExplicitZeroSaldoAwal);
-                    } else {
-                        window._isExplicitZeroSaldoAwal = !window.hasNonZeroSaldoAwal(window.masterSaldoAwal);
-                    }
-                    try {
-                        if (window._isExplicitZeroSaldoAwal) localStorage.setItem('zencell_explicit_zero_saldo_awal', '1');
-                        else localStorage.removeItem('zencell_explicit_zero_saldo_awal');
-                    } catch (_) {}
-                    if (d.masterBatasMinSaldo && typeof d.masterBatasMinSaldo === 'object') window.masterBatasMinSaldo = d.masterBatasMinSaldo;
-                    if (Array.isArray(d.piutangList)) window.piutangList = d.piutangList;
-                    if (Array.isArray(d.sparepartList)) window.sparepartList = d.sparepartList;
-                    if (Array.isArray(d.tiketServisList)) window.tiketServisList = d.tiketServisList;
-                    if (Array.isArray(d.riwayatBelanjaStok)) window.riwayatBelanjaStok = d.riwayatBelanjaStok;
-                    if (Array.isArray(d.operasionalList)) window.operasionalList = d.operasionalList;
-                    if (Array.isArray(d.setoranOwnerList)) window.setoranOwnerList = d.setoranOwnerList;
-                    if (Array.isArray(d.stokHadiahAtmList)) window.stokHadiahAtmList = d.stokHadiahAtmList;
-                    if (Array.isArray(d.riwayatTukarHadiahList)) window.riwayatTukarHadiahList = d.riwayatTukarHadiahList;
-                    if (Array.isArray(d.logAktivitasList)) window.logAktivitasList = d.logAktivitasList;
-                    if (Array.isArray(d.riwayatCekLaciList)) window.riwayatCekLaciList = d.riwayatCekLaciList;
-                    if (Array.isArray(d.antreanKirimanStokList)) window.antreanKirimanStokList = d.antreanKirimanStokList;
-                    if (Array.isArray(d.arsipTransaksiDetail)) {
-                        window.arsipTransaksiDetail = d.arsipTransaksiDetail;
+                    if (Array.isArray(window.transaksiJurnal) && window.transaksiJurnal.length > 0 && typeof window.downloadFullBackupJSON === 'function') {
                         try {
-                            localStorage.setItem('zencell_arsip_transaksi_detail', JSON.stringify(d.arsipTransaksiDetail));
-                        } catch (_) {}
-                    }
-                    if (Number.isFinite(Number(d.serviceTargetBulanan)) && Number(d.serviceTargetBulanan) > 0) {
-                        try { localStorage.setItem('zencell_service_target_bulanan', String(Number(d.serviceTargetBulanan))); } catch (_) {}
-                    }
-                    if (typeof d.appTheme === 'string' && d.appTheme) {
-                        try {
-                            const validThemes = ['default', 'theme-cream', 'theme-blue', 'theme-dark'];
-                            const restoredTheme = validThemes.includes(d.appTheme) ? d.appTheme : 'default';
-                            document.body.classList.remove('theme-cream', 'theme-blue', 'theme-dark');
-                            if (restoredTheme !== 'default') document.body.classList.add(restoredTheme);
-                            localStorage.setItem('zencell_theme_v3', restoredTheme);
-                            localStorage.setItem('zencell_theme_v2', restoredTheme);
-                            localStorage.setItem('zencell_theme', restoredTheme === 'default' ? '' : restoredTheme);
+                            window.downloadFullBackupJSON({ isAutoBeforeRestore: true });
                         } catch (_) {}
                     }
 
-                    window.clearAllEntityProtection();
-                    if (typeof window.saveLocalBackup === 'function') window.saveLocalBackup();
-                    window.saveAllToFirebase(false, true);
-                    window.initDropdowns();
-                    window.applyPengaturanTokoKeUI();
-                    if (window.updateUserAvatarUI) window.updateUserAvatarUI();
-                    if (window.renderDaftarKaryawanSettings) window.renderDaftarKaryawanSettings();
-                    if (window.renderTargetUserPinOptions) window.renderTargetUserPinOptions();
-                    window.renderLoginUserOptions();
-                    window.renderAll();
-
-                    const trxCount = (window.transaksiJurnal || []).length;
-                    const korCount = (window.pengaturanToko && window.pengaturanToko.koreksiSaldoState && Array.isArray(window.pengaturanToko.koreksiSaldoState.riwayatKoreksi))
-                        ? window.pengaturanToko.koreksiSaldoState.riwayatKoreksi.length : 0;
-                    const opsCount = (window.operasionalList || []).length;
-                    window.catatLogAktivitas('RESTORE JSON', `Melakukan pemulihan database lengkap (${cabangAktifNama}) dari file JSON (${trxCount} transaksi, ${korCount} koreksi, ${opsCount} operasional)`);
-                    window.showSettingBanner(`✅ Database JSON lengkap berhasil dipulihkan & disinkronkan! (${trxCount} transaksi, ${korCount} koreksi saldo, ${opsCount} operasional, ${(window.piutangList || []).length} piutang, ${(window.stokOpnameItems || []).length} stok).`);
-                    window.showToast("✅ Database JSON lengkap berhasil dipulihkan!", "success");
+                    const res = window.applyRestoredDatabasePayload(d, 'RESTORE JSON');
+                    window.showSettingBanner(`✅ Database JSON lengkap berhasil dipulihkan & disinkronkan! (${res.trxCount} transaksi, ${res.korCount} koreksi saldo, ${res.opsCount} operasional, ${(window.piutangList || []).length} piutang, ${(window.stokOpnameItems || []).length} stok). Tombol ↩️ Undo Restore kini aktif bila ingin membatalkan.`);
+                    window.showToast("✅ Database JSON lengkap berhasil dipulihkan! (Undo 1-Klik aktif)", "success");
                 } catch(err) {
                     console.error('Restore JSON error:', err);
                     window.showSettingBanner("❌ File cadangan tidak valid atau rusak.", true);
@@ -39024,6 +39458,249 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
         if (document.readyState !== 'loading') {
             initPosZencellAppBoot();
         }
+</script>
+<div id="zencellUpdateBanner" role="status" aria-live="polite">
+<div class="zc-upd-top-bar"></div>
+<div class="zc-upd-body">
+<div class="zc-upd-icon-wrap">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2l2.4 5.2L20 9.5l-4.2 3.8 1.2 5.7L12 16l-5 3 1.2-5.7L4 9.5l5.6-2.3L12 2z"></path>
+</svg>
+</div>
+<div class="zc-upd-content">
+<div class="zc-upd-meta-row">
+<span class="zc-upd-kicker"><span class="zc-upd-dot"></span> PEMBARUAN SISTEM</span>
+<span id="zcUpdVerTag" class="zc-upd-ver-tag">Versi Baru</span>
+</div>
+<h4 id="zcUpdTitle" class="zc-upd-title">Aplikasi Versi Terbaru Sudah Siap!</h4>
+<p id="zcUpdDesc" class="zc-upd-desc">File index.html terbaru sudah terpasang di server. Simpan dulu transaksi yang sedang diketik, lalu klik Muat Ulang agar sinkronisasi &amp; fitur terbaru langsung aktif.</p>
+<div id="zcUpdNoteBox" class="zc-upd-note" style="display:none;"></div>
+<div class="zc-upd-actions">
+<button type="button" class="zc-upd-btn-primary" onclick="window.applyAppUpdateReloadNow()">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+<span>Muat Ulang Sekarang</span>
+</button>
+<button type="button" class="zc-upd-btn-ghost" onclick="window.snoozeAppUpdateBanner()">Nanti Saja</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function initLiveAppUpdateDetector() {
+    const metaVer = document.querySelector('meta[name="zencell-app-version"]');
+    const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.16-v3.2';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612161730);
+    window.APP_BUILD_CHANGELOG = 'Undo Restore JSON 1-Klik, Auto-Backup Shift 2 File (Excel + JSON), & Notifikasi Update Otomatis';
+
+    let baselineFingerprint = null;
+    let detectedUpdateInfo = null;
+    let snoozeUntilTs = 0;
+    let hasPublishedToCloud = false;
+    let isPreviewMode = false;
+
+    const quickHash = (str) => {
+        let h = 2166136261;
+        const step = Math.max(1, Math.floor(str.length / 4000));
+        for (let i = 0; i < str.length; i += step) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return `${str.length}_${(h >>> 0).toString(16)}`;
+    };
+
+    window.showAppUpdateBanner = function(info = {}, preview = false) {
+        isPreviewMode = Boolean(preview);
+        if (!preview) {
+            detectedUpdateInfo = Object.assign({}, detectedUpdateInfo || {}, info);
+            const hdrBtn = document.getElementById('btnHeaderUpdateReady');
+            if (hdrBtn) hdrBtn.style.display = 'inline-flex';
+            if (Date.now() < snoozeUntilTs) return;
+        }
+        const banner = document.getElementById('zencellUpdateBanner');
+        if (!banner) return;
+        const verTag = document.getElementById('zcUpdVerTag');
+        const titleEl = document.getElementById('zcUpdTitle');
+        const descEl = document.getElementById('zcUpdDesc');
+        const noteEl = document.getElementById('zcUpdNoteBox');
+
+        const nextVer = info.version || (detectedUpdateInfo && detectedUpdateInfo.version) || 'Versi Baru';
+        if (verTag) verTag.textContent = preview ? `Preview • ${window.APP_BUILD_VERSION}` : `${window.APP_BUILD_VERSION} ➔ ${nextVer}`;
+        if (titleEl) titleEl.textContent = preview ? 'Contoh Tampilan Notifikasi Update Kasir' : 'Pembaruan Sistem Tersedia!';
+        if (descEl) {
+            descEl.textContent = preview
+                ? 'Seperti inilah tampilan notifikasi modern yang akan muncul otomatis di semua komputer & HP kasir saat Anda mengunggah file index.html baru.'
+                : 'File index.html terbaru sudah terpasang. Simpan dulu transaksi yang sedang diinput, lalu klik Muat Ulang agar fitur & pengaman terbaru aktif.';
+        }
+        const noteTxt = info.changelog || (detectedUpdateInfo && detectedUpdateInfo.changelog) || '';
+        if (noteEl) {
+            if (noteTxt) {
+                noteEl.style.display = 'block';
+                noteEl.innerHTML = `<b>✨ Pembaruan:</b> ${noteTxt}`;
+            } else {
+                noteEl.style.display = 'none';
+            }
+        }
+        banner.classList.add('show');
+    };
+
+    window.snoozeAppUpdateBanner = function() {
+        const banner = document.getElementById('zencellUpdateBanner');
+        if (banner) banner.classList.remove('show');
+        if (!isPreviewMode) {
+            snoozeUntilTs = Date.now() + 10 * 60 * 1000;
+            const hdrBtn = document.getElementById('btnHeaderUpdateReady');
+            if (hdrBtn) hdrBtn.style.display = 'inline-flex';
+            if (window.showToast) window.showToast('⏳ Pengingat update ditunda 10 menit. Anda bisa klik tombol UPDATE di atas kapan saja.', 'info');
+        }
+        isPreviewMode = false;
+    };
+
+    window.reopenAppUpdateBanner = function() {
+        snoozeUntilTs = 0;
+        window.showAppUpdateBanner(detectedUpdateInfo || { version: 'Terbaru' }, false);
+    };
+
+    window.previewAppUpdateBanner = function() {
+        window.showAppUpdateBanner({
+            version: 'Versi Baru',
+            changelog: window.APP_BUILD_CHANGELOG
+        }, true);
+    };
+
+    window.applyAppUpdateReloadNow = function() {
+        if (isPreviewMode) {
+            window.snoozeAppUpdateBanner();
+            if (window.showToast) window.showToast('✅ Mode preview ditutup. Pada update sungguhan, tombol ini akan memuat ulang file index.html terbaru.', 'success');
+            return;
+        }
+        const ketEl = document.getElementById('trxKet');
+        const jualEl = document.getElementById('trxJual');
+        const hasDraftInput = Boolean((ketEl && String(ketEl.value || '').trim()) || (jualEl && Number(String(jualEl.value || '').replace(/[^0-9]/g, '')) > 0));
+        if (hasDraftInput) {
+            if (!confirm('⚠️ Masih ada teks/nominal di form Kasir yang belum disimpan!\n\nKlik BATAL jika ingin menyimpan transaksi dulu, atau OK untuk langsung Muat Ulang ke versi terbaru.')) {
+                return;
+            }
+        }
+        try {
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                window.location.replace(`${baseUrl}?v=${Date.now()}`);
+                return;
+            }
+        } catch (_) {}
+        window.location.reload();
+    };
+
+    window.handleCloudAppVersionMeta = function(remoteMeta) {
+        if (!window._rtdbHelpers || !window._rtdbHelpers.db) return;
+        const remoteTs = Number((remoteMeta && remoteMeta.buildTs) || 0);
+        const remoteVer = String((remoteMeta && remoteMeta.version) || '').trim();
+        if (remoteTs > window.APP_BUILD_TS) {
+            window.showAppUpdateBanner({
+                version: remoteVer || 'Terbaru',
+                changelog: (remoteMeta && remoteMeta.changelog) || ''
+            }, false);
+            return;
+        }
+        if (!hasPublishedToCloud && window.APP_BUILD_TS > remoteTs && navigator.onLine) {
+            hasPublishedToCloud = true;
+            const { db, ref, update } = window._rtdbHelpers;
+            const metaPayload = {
+                version: window.APP_BUILD_VERSION,
+                buildTs: window.APP_BUILD_TS,
+                changelog: window.APP_BUILD_CHANGELOG,
+                updatedAt: Date.now()
+            };
+            ['zencellNodes', 'zencell2Nodes'].forEach(node => {
+                try { update(ref(db, node), { appVersionMeta: metaPayload }).catch(() => {}); } catch (_) {}
+            });
+        }
+    };
+
+    window.checkForAppUpdateNow = async function(isManual = false) {
+        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const isSrcDoc = window.location.href.startsWith('about:') || window.location.href.includes('srcdoc');
+        if (!isHttp || isSrcDoc) {
+            if (isManual && window.showToast) {
+                window.showToast(`✅ Versi aktif: ${window.APP_BUILD_VERSION} (Mode preview lokal — deteksi otomatis aktif saat dibuka di web GitHub Pages)`, 'info');
+            }
+            return false;
+        }
+        if (!navigator.onLine) {
+            if (isManual && window.showToast) window.showToast('⚠️ Koneksi internet sedang offline.', 'warn');
+            return false;
+        }
+        try {
+            const cleanUrl = window.location.href.split('#')[0].split('?')[0];
+            const res = await fetch(`${cleanUrl}?__zchk=${Date.now()}`, {
+                method: 'GET',
+                cache: 'no-store',
+                headers: { 'Cache-Control': 'no-cache' }
+            });
+            if (!res.ok) return false;
+            const etag = res.headers.get('etag') || '';
+            const lastMod = res.headers.get('last-modified') || '';
+            const htmlText = await res.text();
+            if (!htmlText || htmlText.length < 50000) return false;
+
+            const verMatch = htmlText.match(/<meta\s+name=["']zencell-app-version["']\s+content=["']([^"']+)["']/i);
+            const tsMatch = htmlText.match(/<meta\s+name=["']zencell-app-build-ts["']\s+content=["']([^"']+)["']/i);
+            const remoteVer = verMatch ? verMatch[1].trim() : '';
+            const remoteTs = tsMatch ? Number(tsMatch[1].trim()) : 0;
+            const fp = `${etag}|${lastMod}|${quickHash(htmlText)}`;
+
+            if (baselineFingerprint === null) {
+                baselineFingerprint = fp;
+                if (remoteTs > window.APP_BUILD_TS || (remoteVer && remoteVer !== window.APP_BUILD_VERSION)) {
+                    window.showAppUpdateBanner({ version: remoteVer || 'Terbaru' }, false);
+                    return true;
+                }
+                if (isManual && window.showToast) {
+                    window.showToast(`✅ Aplikasi Anda sudah versi terbaru (${window.APP_BUILD_VERSION}).`, 'success');
+                }
+                return false;
+            }
+
+            const hasNewerMeta = (remoteTs > window.APP_BUILD_TS) || (remoteVer && remoteVer !== window.APP_BUILD_VERSION);
+            const hasFileChanged = fp !== baselineFingerprint;
+            if (hasNewerMeta || hasFileChanged) {
+                window.showAppUpdateBanner({
+                    version: remoteVer || 'Update Baru',
+                    changelog: hasNewerMeta ? '' : 'File index.html baru terdeteksi di server.'
+                }, false);
+                return true;
+            }
+            if (isManual && window.showToast) {
+                window.showToast(`✅ Aplikasi Anda sudah versi terbaru (${window.APP_BUILD_VERSION}).`, 'success');
+            }
+            return false;
+        } catch (err) {
+            if (isManual && window.showToast) window.showToast('⚠️ Gagal memeriksa update. Cek koneksi internet.', 'warn');
+            return false;
+        }
+    };
+
+    // Jalankan baseline check + interval berkala 90 detik + cek ulang saat tab dibuka kembali
+    setTimeout(() => { window.checkForAppUpdateNow(false); }, 12000);
+    setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            window.checkForAppUpdateNow(false);
+        }
+    }, 90000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            window.checkForAppUpdateNow(false);
+        }
+    });
+    window.addEventListener('online', () => {
+        setTimeout(() => window.checkForAppUpdateNow(false), 3000);
+    });
+    // Sinkronkan badge Undo Restore saat halaman selesai dimuat
+    setTimeout(() => {
+        if (typeof window.refreshUndoRestoreUI === 'function') window.refreshUndoRestoreUI();
+    }, 1500);
+})();
 </script>
 </body>
 </html>
