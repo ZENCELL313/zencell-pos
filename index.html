@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.16-v3.3">
-<meta name="zencell-app-build-ts" content="202612170245">
+<meta name="zencell-app-version" content="2026.12.18-v3.4">
+<meta name="zencell-app-build-ts" content="202612181430">
 <script>
 (function() {
   try {
@@ -5196,7 +5196,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.16-v3.3</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.18-v3.4</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -10587,6 +10587,11 @@ const ka = window.getTransaksiChronoSortKey(a);
 const kb = window.getTransaksiChronoSortKey(b);
 if (ka.isoDate !== kb.isoDate) {
 return kb.isoDate.localeCompare(ka.isoDate);
+}
+const susA = (a && a.isSusulanTanggalMundur) ? 1 : 0;
+const susB = (b && b.isSusulanTanggalMundur) ? 1 : 0;
+if (susA !== susB) {
+return susB - susA;
 }
 if (ka.timeSec !== kb.timeSec) {
 return kb.timeSec - ka.timeSec;
@@ -21904,11 +21909,22 @@ const ketRetur = modeSolusi === 'TUKAR_BARANG'
 ? `[RETUR ACC] ${namaLama}${qtyLama > 1 ? ' X' + qtyLama : ''} (${statusLamaTag}) -> TUKAR ${namaBaru}${qtyBaru > 1 ? ' X' + qtyBaru : ''}${alasanTag}`
 : `[RETUR ACC] ${namaLama}${qtyLama > 1 ? ' X' + qtyLama : ''} (${statusLamaTag}) -> REFUND UANG${alasanTag}`;
 const nowMs = window.getNextUniqueTs();
+const todayIsoRetur = window.getTodayIso();
 const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+const isBackdatedNewRetur = Boolean(!editId && selectedDate && selectedDate < todayIsoRetur);
+const currentActorRetur = sessionStorage.getItem('zencell_user') || 'OWNER';
 const trxData = {
 id: editId ? editId : 'trx_' + nowMs,
-waktu: existingTrx ? (existingTrx.waktu || timeStr) : timeStr,
+waktu: existingTrx ? (existingTrx.waktu || timeStr) : (isBackdatedNewRetur ? '23.59' : timeStr),
 isoDate: selectedDate,
+...(isBackdatedNewRetur
+    ? { isSusulanTanggalMundur: true, waktuInputAsli: `${todayIsoRetur} ${timeStr}`, inputSusulanOleh: currentActorRetur }
+    : (existingTrx && existingTrx.isSusulanTanggalMundur
+        ? { isSusulanTanggalMundur: true, waktuInputAsli: existingTrx.waktuInputAsli || '', inputSusulanOleh: existingTrx.inputSusulanOleh || '' }
+        : {})),
+...(editId
+    ? { isEdited: true, editedAt: nowMs, editedBy: currentActorRetur, editedWaktuInfo: `${todayIsoRetur} ${timeStr}` }
+    : {}),
 ket: ketRetur,
 qty: modeSolusi === 'TUKAR_BARANG' ? qtyBaru : qtyLama,
 kat: 'ACC',
@@ -24393,12 +24409,21 @@ const nowTs = window.getNextUniqueTs();
 const existingTf = editId ? window.transaksiJurnal.find(x => x.id == editId) : null;
 const useSplitOpsAdmin = editId ? Boolean(existingTf && existingTf.adminDipisahKeOps) : true;
 const tfIdFinal = editId ? editId : ('trx_tf_' + nowTs);
-const tfWaktu = existingTf ? (existingTf.waktu || new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })) : new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
-const tfIsoDate = existingTf ? (existingTf.isoDate || window.getTodayIso()) : window.getTodayIso();
+const tfTimeNow = new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+const tfTodayIso = window.getTodayIso();
+const tfActor = sessionStorage.getItem('zencell_user') || 'OWNER';
+const tfWaktu = existingTf ? (existingTf.waktu || tfTimeNow) : tfTimeNow;
+const tfIsoDate = existingTf ? (existingTf.isoDate || tfTodayIso) : tfTodayIso;
 const tfTrx = {
 id: tfIdFinal,
 waktu: tfWaktu,
 isoDate: tfIsoDate,
+...(existingTf && existingTf.isSusulanTanggalMundur
+    ? { isSusulanTanggalMundur: true, waktuInputAsli: existingTf.waktuInputAsli || '', inputSusulanOleh: existingTf.inputSusulanOleh || '' }
+    : {}),
+...(editId
+    ? { isEdited: true, editedAt: nowTs, editedBy: tfActor, editedWaktuInfo: `${tfTodayIso} ${tfTimeNow}` }
+    : {}),
 ket: `[PINDAH SALDO] ${sumber} ➔ ${tujuan}`, qty: 1, kat: 'PINDAH_SALDO', isNewCustomer: false,
 hargaJual: nom, akunMasuk1: tujuan, jualSplit1: nom,
 hargaModal: useSplitOpsAdmin ? nom : (nom + admin),
@@ -24794,10 +24819,20 @@ const isNewCustomer = isMutasiCabangItem
 : (editId
 ? Boolean(document.getElementById('chkIsNewCustomer')?.checked)
 : (idx === 0 ? userCheckedCust : false));
+const isBackdatedNewItem = Boolean(!editId && rawItem.selectedDate && rawItem.selectedDate < todayIsoCheck);
+const currentActorName = sessionStorage.getItem('zencell_user') || 'OWNER';
 const trxData = {
 id: editId ? editId : 'trx_' + nowMs,
-waktu: existingTrx ? (existingTrx.waktu || timeStr) : timeStr,
+waktu: existingTrx ? (existingTrx.waktu || timeStr) : (isBackdatedNewItem ? '23.59' : timeStr),
 isoDate: rawItem.selectedDate,
+...(isBackdatedNewItem
+    ? { isSusulanTanggalMundur: true, waktuInputAsli: `${todayIsoCheck} ${timeStr}`, inputSusulanOleh: currentActorName }
+    : (existingTrx && existingTrx.isSusulanTanggalMundur
+        ? { isSusulanTanggalMundur: true, waktuInputAsli: existingTrx.waktuInputAsli || '', inputSusulanOleh: existingTrx.inputSusulanOleh || '' }
+        : {})),
+...(editId
+    ? { isEdited: true, editedAt: nowMs, editedBy: currentActorName, editedWaktuInfo: `${todayIsoCheck} ${timeStr}` }
+    : {}),
 ket: rawItem.ket,
 qty: rawItem.qty,
 kat: rawItem.kat,
@@ -26072,10 +26107,34 @@ const rowLeftBorder = isMutasiCabTrx
 : (isSplitActive
 ? 'border-left:3.5px solid #F59E0B;'
 : (t.visitGroupId ? 'border-left:3.5px solid #0284C7;' : ''))));
+const isSusulanRow = Boolean(t.isSusulanTanggalMundur);
+const isEditedRow = Boolean(t.isEdited);
+let waktuCellStyle = '';
+let waktuCellTitle = '';
+let waktuMicroTag = '';
+if (isSusulanRow && isEditedRow) {
+waktuCellStyle = 'background:linear-gradient(135deg,#FEF3C7 0%,#E0F2FE 100%); box-shadow:inset 3px 0 0 #D97706;';
+const infoSus = t.waktuInputAsli ? `Input susulan: ${t.waktuInputAsli}${t.inputSusulanOleh ? ' (' + t.inputSusulanOleh + ')' : ''}` : 'Input susulan tanggal mundur';
+const infoEd = t.editedWaktuInfo ? `Diedit: ${t.editedWaktuInfo}${t.editedBy ? ' (' + t.editedBy + ')' : ''}` : 'Transaksi telah diedit';
+waktuCellTitle = `${infoSus} | ${infoEd}`;
+waktuMicroTag = `<div style="font-size:7.5px; font-weight:800; color:#B45309; line-height:1.15; margin-top:2px; white-space:nowrap;">🕒 SUSULAN</div><div style="font-size:7.5px; font-weight:800; color:#0369A1; line-height:1.15; white-space:nowrap;">✏️ DIEDIT</div>`;
+} else if (isSusulanRow) {
+waktuCellStyle = 'background:#FEF3C7; box-shadow:inset 3px 0 0 #F59E0B;';
+waktuCellTitle = t.waktuInputAsli
+? `Input susulan tanggal mundur pada ${t.waktuInputAsli}${t.inputSusulanOleh ? ' oleh ' + t.inputSusulanOleh : ''}`
+: 'Input susulan tanggal mundur (otomatis jam 23:59 di paling atas)';
+waktuMicroTag = `<div style="font-size:7.5px; font-weight:800; color:#B45309; line-height:1.15; margin-top:2px; white-space:nowrap;">🕒 SUSULAN</div>`;
+} else if (isEditedRow) {
+waktuCellStyle = 'background:#E0F2FE; box-shadow:inset 3px 0 0 #0284C7;';
+waktuCellTitle = t.editedWaktuInfo
+? `Transaksi telah diedit pada ${t.editedWaktuInfo}${t.editedBy ? ' oleh ' + t.editedBy : ''}`
+: 'Transaksi ini telah diedit';
+waktuMicroTag = `<div style="font-size:7.5px; font-weight:800; color:#0369A1; line-height:1.15; margin-top:2px; white-space:nowrap;">✏️ DIEDIT</div>`;
+}
 return `
                     <tr id="row-trx-${t.id}" style="${rowLeftBorder}">
                         <td>${idx + 1}</td>
-                        <td>${window.formatKolomWaktuSeragam(t.isoDate, t.waktu, t.tgl)}</td>
+                        <td style="${waktuCellStyle}"${waktuCellTitle ? ` title="${waktuCellTitle}"` : ''}>${window.formatKolomWaktuSeragam(t.isoDate, t.waktu, t.tgl)}${waktuMicroTag}</td>
                         <td>${window.formatKolomKeteranganJurnal(t.ket, t)}</td>
                         <td>${t.qty}</td>
                         <td>
@@ -39567,9 +39626,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.16-v3.3';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612170245);
-    window.APP_BUILD_CHANGELOG = 'Export JSON Migrasi Service: ubah KAS SERVICE ➔ LACI bersih (tanpa akun tambahan), lewati transfer dobel LACI↔KAS SERVICE, & perbaiki part BELUM LUNAS';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.18-v3.4';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612181430);
+    window.APP_BUILD_CHANGELOG = 'Transaksi susulan tanggal mundur otomatis jam 23:59 (paling atas + warna amber), & tanda warna biru muda pada transaksi lama yang diedit';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
