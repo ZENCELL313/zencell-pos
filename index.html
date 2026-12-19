@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.18-v3.4">
-<meta name="zencell-app-build-ts" content="202612181430">
+<meta name="zencell-app-version" content="2026.12.18-v3.5">
+<meta name="zencell-app-build-ts" content="202612181735">
 <script>
 (function() {
   try {
@@ -5196,7 +5196,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.18-v3.4</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.18-v3.5</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -34546,6 +34546,19 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             const saldoSparepartPos = Number((window._lastComputedSaldoMap && window._lastComputedSaldoMap['SPAREPART']) || 0);
             const selisihSaldoAwalLaci = saldoKasServicePos - saldoUtamaTerhitungExport;
 
+            const rawPengaturanToko = (window.pengaturanToko && typeof window.pengaturanToko === 'object') ? window.pengaturanToko : {};
+            const pengaturanTokoServiceClean = { ...rawPengaturanToko };
+            delete pengaturanTokoServiceClean.koreksiSaldoState;
+            delete pengaturanTokoServiceClean.seaBankBungaState;
+            delete pengaturanTokoServiceClean.targetModalBerputar;
+            delete pengaturanTokoServiceClean.modeAuditModal;
+            delete pengaturanTokoServiceClean.offsetCuanKalibrasi;
+            pengaturanTokoServiceClean.namaToko = 'ZENCELL SERVICE';
+            pengaturanTokoServiceClean.koreksiSaldoState = { riwayatKoreksi: [] };
+            pengaturanTokoServiceClean.seaBankBungaState = { riwayatBunga: [] };
+            pengaturanTokoServiceClean.targetModalBerputar = 0;
+            pengaturanTokoServiceClean.offsetCuanKalibrasi = 0;
+
             const payload = {
                 schemaVersion: 'SERVICE_MIGRATION_V1',
                 sourceApp: cabangName,
@@ -34556,7 +34569,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 filterKasMode: kasMode,
                 akunKasUtamaService: targetPrimaryCashAcc,
                 filterStartIso: startIso || 'ALL',
-                pengaturanToko: window.pengaturanToko || {},
+                pengaturanToko: pengaturanTokoServiceClean,
                 daftarKaryawan: Array.isArray(window.daftarKaryawan) ? window.daftarKaryawan : [],
                 masterVlookup: serviceVlookupOnly,
                 teknisiList: ['OWNER', 'ZIYAD'],
@@ -39626,9 +39639,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.18-v3.4';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612181430);
-    window.APP_BUILD_CHANGELOG = 'Transaksi susulan tanggal mundur otomatis jam 23:59 (paling atas + warna amber), & tanda warna biru muda pada transaksi lama yang diedit';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.18-v3.5';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612181735);
+    window.APP_BUILD_CHANGELOG = 'Bersihkan histori koreksi saldo konter, bunga SeaBank, & patokan Rp250jt saat Export Migrasi Service JSON';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
