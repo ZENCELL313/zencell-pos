@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.19-v3.8">
-<meta name="zencell-app-build-ts" content="202612191800">
+<meta name="zencell-app-version" content="2026.12.19-v3.9">
+<meta name="zencell-app-build-ts" content="202612191835">
 <script>
 (function() {
   try {
@@ -521,13 +521,31 @@ box-shadow: 0 0 8px #10B981; animation: blinkDot 1.4s infinite;
 }
 @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .login-user-pills {
-display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+display: flex; align-items: stretch; justify-content: center; flex-wrap: nowrap;
+gap: 8px; margin-bottom: 12px; width: 100%;
 }
+.login-user-pills.has-scroll {
+justify-content: flex-start;
+overflow-x: auto;
+scroll-snap-type: x proximity;
+padding-bottom: 4px;
+scrollbar-width: thin;
+scrollbar-color: rgba(52, 211, 153, 0.45) transparent;
+}
+.login-user-pills.has-scroll::-webkit-scrollbar { height: 4px; }
+.login-user-pills.has-scroll::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.45); border-radius: 99px; }
 .login-user-pill {
 background: rgba(30, 41, 59, 0.75); border: 1.5px solid rgba(255, 255, 255, 0.1);
-border-radius: 12px; padding: 7px 4px; cursor: pointer; color: #CBD5E1;
-display: flex; flex-direction: column; align-items: center; gap: 3px;
-font-size: 10px; font-weight: 800; transition: all 0.2s ease;
+border-radius: 12px; padding: 9px 6px; cursor: pointer; color: #CBD5E1;
+display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+flex: 1 1 0; min-width: 0; max-width: 112px;
+font-size: 10.5px; font-weight: 800; transition: all 0.2s ease;
+}
+.login-user-pills.has-scroll .login-user-pill {
+flex: 0 0 calc((100% - 24px) / 4);
+min-width: 78px;
+max-width: none;
+scroll-snap-align: start;
 }
 .login-user-pill:hover {
 border-color: rgba(52, 211, 153, 0.5); background: rgba(30, 41, 59, 0.95); transform: translateY(-1px);
@@ -537,7 +555,7 @@ background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(2, 132, 199, 
 border-color: #34D399; color: #FFFFFF;
 box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
 }
-.login-user-pill .u-icon { font-size: 16px; line-height: 1; }
+.login-user-pill .u-icon { font-size: 18px; line-height: 1; }
 .login-card .form-group label { color: #CBD5E1; font-size: 11px; font-weight: 700; margin-bottom: 4px; display: block; }
 .login-card .form-control {
 background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -4399,10 +4417,10 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #rightInsightSidebar .s
 <span id="loginLiveClockText">MEMUAT WAKTU...</span>
 </div>
 <form onsubmit="prosesLogin(event)" autocomplete="off" data-form-type="other">
-<div class="form-group" style="text-align:left; margin-bottom:10px;">
-<label>Pilih Akun Cepat / Kasir Bertugas</label>
+<div class="form-group" style="text-align:center; margin-bottom:12px;">
+<label style="text-align:center; margin-bottom:7px;">Pilih Akun Cepat / Kasir Bertugas</label>
 <div class="login-user-pills" id="loginQuickUserPills"></div>
-<select id="loginUser" class="form-control" required style="font-weight:bold;" onchange="syncLoginUserPillSelection(this.value)" autocomplete="off">
+<select id="loginUser" class="form-control" style="display:none;" onchange="syncLoginUserPillSelection(this.value)" autocomplete="off">
 <option value="OWNER">👑 OWNER (OWNER)</option>
 <option value="FINA">👩‍💼 FINA (KASIR)</option>
 <option value="ECA">👩‍💼 ECA (KASIR)</option>
@@ -5347,7 +5365,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v3.8</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v3.9</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -16954,18 +16972,19 @@ sel.value = currentVal;
 const pillsBox = document.getElementById('loginQuickUserPills');
 if (pillsBox) {
 const activeSel = sel.value || (staffList[0] ? staffList[0].username : 'OWNER');
+pillsBox.classList.toggle('has-scroll', staffList.length > 4);
 pillsBox.innerHTML = staffList.map(k => {
 const isOwner = k.role === 'OWNER' || k.username.toUpperCase() === 'OWNER';
 const fotoSrc = k.foto || (isOwner && window.pengaturanToko && window.pengaturanToko.ownerFoto) || '';
 const icon = isOwner ? '👑' : (k.role === 'TEKNISI' ? '🛠️' : (k.username.toUpperCase() === 'TAMU' ? '🔑' : '👩‍💼'));
 const visualTop = fotoSrc
-? `<img src="${fotoSrc}" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid #34D399;">`
+? `<img src="${fotoSrc}" style="width:26px; height:26px; border-radius:50%; object-fit:cover; border:1.5px solid #34D399;">`
 : `<span class="u-icon">${icon}</span>`;
 const isSelected = k.username.toUpperCase() === String(activeSel).toUpperCase();
 return `
                         <button type="button" class="login-user-pill ${isSelected ? 'active' : ''}" data-user="${k.username}" onclick="selectQuickLoginUser('${k.username}')">
                             ${visualTop}
-                            <span style="overflow:hidden; text-overflow:ellipsis; max-width:100%;">${k.username}</span>
+                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;">${k.username}</span>
                         </button>
                     `;
 }).join('');
@@ -27939,7 +27958,7 @@ sidebarContent.innerHTML = `
                         </div>
                     </div>
 
-                    <!-- 2. RINGKASAN KATEGORI HARTA & AUDIT MODAL BERPUTAR -->
+                    <!-- 2. RINGKASAN KATEGORI HARTA (RINGKAS TANPA DOBEL) -->
                     <div class="sidebar-summary-box" style="margin-top:0; margin-bottom:10px;">
                         <div class="sidebar-sum-row sum-kas">
                             <span>💵 Kas &amp; Bank Cair:</span>
@@ -27955,16 +27974,6 @@ sidebarContent.innerHTML = `
                             <span>🔧 Stok Sparepart:</span>
                             <b>${window.formatRp(sbSparepartVal)}</b>
                         </div>` : ''}
-                        ${sbPiutangVal > 0 ? `
-                        <div class="sidebar-sum-row sum-piutang">
-                            <span>📑 Piutang Tempo:</span>
-                            <b>${window.formatRp(sbPiutangVal)}</b>
-                        </div>` : ''}
-                        ${sbOperasionalVal > 0 ? `
-                        <div class="sidebar-sum-row" style="color:#7C3AED; font-weight:700;">
-                            <span>🏢 Talangan Operasional:</span>
-                            <b>${window.formatRp(sbOperasionalVal)}</b>
-                        </div>` : ''}
                         <div class="sidebar-sum-total">
                             <span>TOTAL SALDO:</span>
                             <span>${window.formatRp(sumAkhirSb)}</span>
@@ -27974,7 +27983,6 @@ sidebarContent.innerHTML = `
                             <span>🛠️ Service &amp; Part disembunyikan:</span>
                             <b style="white-space:nowrap;">${window.formatRp(hiddenServiceSbTotal)}</b>
                         </div>` : ''}
-                        ${auditBoxSidebarHtml}
                         <div id="sidebarSeaBankBungaBox"></div>
                         <div onclick="openModalKoreksiSaldo()" style="margin-top:6px; padding:7px 9px; border-radius:8px; background:#F5F3FF; border:1.5px solid #C4B5FD; color:#5B21B6; font-size:10.5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                             <b style="font-size:10.5px;">⚖️ Koreksi / Samakan Saldo Riil</b>
@@ -39975,9 +39983,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v3.8';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191800);
-    window.APP_BUILD_CHANGELOG = 'Navigasi bar bawah fleksibel otomatis: 4 atau 5 menu selalu melebar penuh & simetris seukuran halaman pembukuan';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v3.9';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191835);
+    window.APP_BUILD_CHANGELOG = 'Rapikan panel Cek Saldo (hapus duplikat Piutang, Operasional, & Audit Modal) + UI Login modern tanpa dropdown & akun cepat presisi rata tengah';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
