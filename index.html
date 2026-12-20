@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.19-v4.0">
-<meta name="zencell-app-build-ts" content="202612191910">
+<meta name="zencell-app-version" content="2026.12.19-v4.1">
+<meta name="zencell-app-build-ts" content="202612191940">
 <script>
 (function() {
   try {
@@ -406,7 +406,7 @@ color: var(--text);
 padding: 0 10px 78px 10px; 
 max-width: 650px; 
 margin: 0 auto; 
-transition: background-color 0.25s ease, color 0.25s ease, padding-left 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding-right 0.26s cubic-bezier(0.22, 1, 0.36, 1); 
+transition: background-color 0.2s ease, color 0.2s ease; 
 }
 input[type="text"], textarea, select { text-transform: none; }
 html { height: 100%; }
@@ -836,18 +836,20 @@ border-color: var(--primary);
 flex: 1; min-width: 0; overflow: hidden; margin: 0 6px;
 background: rgba(15, 23, 42, 0.25); border: 1px solid rgba(255, 255, 255, 0.25);
 border-radius: 999px; padding: 3px 10px; display: flex; align-items: center; position: relative;
+contain: layout paint;
 }
 .status-marquee-track {
 display: inline-block; white-space: nowrap; padding-left: 100%;
 font-size: 11px; font-weight: 800; color: #FEF08A; letter-spacing: 0.4px;
+will-change: transform;
 animation: statusMarqueeScroll 22s linear infinite;
 }
 .status-marquee-box:hover .status-marquee-track {
 animation-play-state: paused;
 }
 @keyframes statusMarqueeScroll {
-0% { transform: translateX(0%); }
-100% { transform: translateX(-100%); }
+0% { transform: translate3d(0%, 0, 0); }
+100% { transform: translate3d(-100%, 0, 0); }
 }
 @keyframes realtimePulse {
 0% { opacity: 1; transform: scale(1); }
@@ -1046,21 +1048,30 @@ font-size: 16px; flex-shrink: 0;
 }
 .left-sidebar {
 position: fixed; top: 0; left: 0; width: 100%; max-width: 100vw; height: 100%; background: var(--card);
-box-shadow: 5px 0 25px rgba(0,0,0,0.22); z-index: 99995;
+box-shadow: 5px 0 22px rgba(0,0,0,0.18); z-index: 99995;
 transform: translate3d(-104%, 0, 0);
 will-change: transform;
 backface-visibility: hidden;
-transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+contain: layout style paint;
+visibility: hidden;
+pointer-events: none;
+transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
 display: flex; flex-direction: column; border-right: 1.5px solid var(--border);
 }
-.left-sidebar.show { transform: translate3d(0, 0, 0); }
+.left-sidebar:not(.show) * { animation-play-state: paused !important; }
+.left-sidebar.show {
+transform: translate3d(0, 0, 0);
+visibility: visible;
+pointer-events: auto;
+transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
 @media (min-width: 960px) {
 .left-sidebar {
 width: clamp(490px, 42vw, 575px);
 max-width: 575px;
 left: 0;
 z-index: 9990;
-box-shadow: 4px 0 22px rgba(15, 23, 42, 0.14);
+box-shadow: 4px 0 20px rgba(15, 23, 42, 0.14);
 transform: translate3d(-104%, 0, 0);
 }
 .left-sidebar.show { transform: translate3d(0, 0, 0); }
@@ -1217,35 +1228,24 @@ color: #FFFFFF;
 border-color: #4338CA;
 }
 @keyframes blinkMutasiSantai {
-0%, 100% {
-background-color: rgba(254, 240, 138, 0.15);
-box-shadow: inset 3px 0 0 rgba(5, 150, 105, 0.35);
-}
-50% {
-background-color: rgba(250, 204, 21, 0.52);
-box-shadow: inset 4px 0 0 #059669, 0 0 12px rgba(245, 158, 11, 0.28);
-}
+0%, 100% { background-color: rgba(254, 240, 138, 0.16); }
+50% { background-color: rgba(250, 204, 21, 0.44); }
 }
 @keyframes blinkMutasiSantaiDark {
-0%, 100% {
-background-color: rgba(250, 204, 21, 0.06);
-box-shadow: inset 3px 0 0 rgba(52, 211, 153, 0.35);
-}
-50% {
-background-color: rgba(250, 204, 21, 0.28);
-box-shadow: inset 4px 0 0 #34D399, 0 0 12px rgba(250, 204, 21, 0.22);
-}
+0%, 100% { background-color: rgba(250, 204, 21, 0.08); }
+50% { background-color: rgba(250, 204, 21, 0.24); }
 }
 tr.mutasi-akun-blink-slow {
-animation: blinkMutasiSantai 2.1s ease-in-out infinite !important;
-transition: background-color 0.4s ease;
+box-shadow: inset 3.5px 0 0 #059669;
+animation: blinkMutasiSantai 2.4s ease-in-out infinite !important;
 }
 tr.mutasi-akun-blink-slow td {
 border-top-color: #F59E0B !important;
 border-bottom-color: #F59E0B !important;
 }
 body.theme-dark tr.mutasi-akun-blink-slow {
-animation: blinkMutasiSantaiDark 2.1s ease-in-out infinite !important;
+box-shadow: inset 3.5px 0 0 #34D399;
+animation: blinkMutasiSantaiDark 2.4s ease-in-out infinite !important;
 }
 .badge-mutasi-baru {
 display: inline-block;
@@ -1267,14 +1267,23 @@ border-color: #F59E0B;
 }
 .right-sidebar {
 position: fixed; top: 0; right: 0; width: 350px; max-width: 92vw; height: 100%; background: var(--card);
-box-shadow: -5px 0 28px rgba(0,0,0,0.25); z-index: 99995;
+box-shadow: -5px 0 24px rgba(0,0,0,0.22); z-index: 99995;
 transform: translate3d(104%, 0, 0);
 will-change: transform;
 backface-visibility: hidden;
-transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+contain: layout style paint;
+visibility: hidden;
+pointer-events: none;
+transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
 display: flex; flex-direction: column; border-left: 1px solid var(--border);
 }
-.right-sidebar.show { transform: translate3d(0, 0, 0); }
+.right-sidebar:not(.show) * { animation-play-state: paused !important; }
+.right-sidebar.show {
+transform: translate3d(0, 0, 0);
+visibility: visible;
+pointer-events: auto;
+transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
 .right-sidebar .sidebar-header {
 background: linear-gradient(135deg, #0F172A 0%, #0284C7 100%);
 }
@@ -1819,23 +1828,22 @@ font-size: 11.5px; font-weight: bold; cursor: pointer; text-decoration: none; wh
 .bottom-nav {
 position: fixed; bottom: 6px; left: 0; right: 0;
 width: calc(100% - 20px); max-width: 630px; margin: 0 auto;
-background: rgba(255, 255, 255, 0.72);
-backdrop-filter: blur(14px) saturate(160%);
--webkit-backdrop-filter: blur(14px) saturate(160%);
-border: 1px solid rgba(167, 243, 208, 0.85);
+background: rgba(255, 255, 255, 0.95);
+border: 1px solid rgba(167, 243, 208, 0.9);
 display: flex; align-items: stretch; gap: 5px;
 padding: 4px 5px; z-index: 9997;
-box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 border-radius: 13px;
 overflow: visible;
+contain: layout style;
 }
 body.theme-blue .bottom-nav {
-border-color: rgba(186, 230, 253, 0.9);
+border-color: rgba(186, 230, 253, 0.92);
 }
 body.theme-dark .bottom-nav {
-background: rgba(30, 41, 59, 0.72);
-border-color: rgba(71, 85, 105, 0.75);
-box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+background: rgba(15, 23, 42, 0.95);
+border-color: rgba(71, 85, 105, 0.85);
+box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
 }
 .nav-item.nav-kasir {
 --nav-grad: linear-gradient(135deg, #059669 0%, #10B981 100%);
@@ -1980,12 +1988,10 @@ animation: realtimePulse 1.1s infinite ease-in-out;
 }
 @keyframes navActiveFloat {
 0%, 100% {
-transform: translateY(-4px) scale(1.08);
-box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2), 0 0 0 2px rgba(255, 255, 255, 0.25);
+transform: translate3d(0, -4px, 0) scale(1.08);
 }
 50% {
-transform: translateY(-6px) scale(1.12);
-box-shadow: 0 5px 11px rgba(15, 23, 42, 0.26), 0 0 0 3.5px rgba(254, 240, 138, 0.3);
+transform: translate3d(0, -6px, 0) scale(1.11);
 }
 }
 @keyframes navIconPop {
@@ -4048,11 +4054,9 @@ border-color: #7C3AED;
   display: none;
   border-radius: 16px;
   overflow: hidden;
-  background: linear-gradient(140deg, rgba(15, 23, 42, 0.97) 0%, rgba(17, 24, 39, 0.97) 58%, rgba(6, 78, 59, 0.96) 100%);
+  background: linear-gradient(140deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.98) 58%, rgba(6, 78, 59, 0.97) 100%);
   border: 1px solid rgba(52, 211, 153, 0.42);
   box-shadow: 0 20px 45px -10px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   color: #F8FAFC;
   font-family: inherit;
 }
@@ -4228,12 +4232,10 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) .header-logo-svg {
 }
 /* Glassmorphic Header Buttons — selaras dengan gradasi Biru-Hijau-Kuning */
 body:not(.theme-cream):not(.theme-blue):not(.theme-dark) header .btn-icon-hdr {
-  background: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.19) !important;
   border: 1px solid rgba(255, 255, 255, 0.38) !important;
   color: #FFFFFF !important;
   box-shadow: 0 2px 8px rgba(4, 22, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 body:not(.theme-cream):not(.theme-blue):not(.theme-dark) header .btn-icon-hdr:hover {
   background: rgba(255, 255, 255, 0.26) !important;
@@ -4275,11 +4277,9 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) header #btnHeaderUpdate
 }
 /* Status Bar & Running Text Dark Glass */
 body:not(.theme-cream):not(.theme-blue):not(.theme-dark) .header-status-bar {
-  background: rgba(6, 26, 48, 0.34) !important;
+  background: rgba(6, 26, 48, 0.44) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #hdrUserAvatarContainer {
   background: rgba(255, 255, 255, 0.14) !important;
@@ -4311,14 +4311,12 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #rightInsightSidebar .s
   box-shadow: 0 3px 10px rgba(7, 34, 73, 0.18);
 }
 body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #leftSaldoSidebar .sidebar-header button[onclick="openModalTfFast()"] {
-  background: rgba(10, 44, 42, 0.58) !important;
+  background: rgba(10, 44, 42, 0.72) !important;
   border: 1px solid rgba(253, 224, 71, 0.48) !important;
   color: #FFFFFF !important;
   border-radius: 9px !important;
   padding: 6px 11px !important;
   box-shadow: 0 2px 8px rgba(4, 22, 34, 0.28) !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #leftSaldoSidebar .sidebar-header button[onclick="openModalTfFast()"]:hover {
   background: rgba(14, 62, 58, 0.78) !important;
@@ -4352,14 +4350,12 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #rightInsightSidebar .s
   pointer-events: none;
   border-radius: 16px;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(11, 22, 42, 0.96) 0%, rgba(15, 29, 54, 0.94) 100%);
+  background: linear-gradient(145deg, rgba(11, 22, 42, 0.98) 0%, rgba(15, 29, 54, 0.97) 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 18px 42px -10px rgba(2, 6, 23, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
   color: #F8FAFC;
   font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
-  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #zencellSmartReminderPopup.show {
   display: block;
@@ -5600,7 +5596,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v4.0</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v4.1</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -9826,15 +9822,16 @@ try { if (origRemove) return origRemove.call(this, key); } catch (e) {}
 };
 }
 })();
+let _lastOnlineStatusCache = null;
 function cekStatusKoneksiOnline() {
 const isOnline = navigator.onLine;
+if (_lastOnlineStatusCache === isOnline) return;
+_lastOnlineStatusCache = isOnline;
 let overlayOffline = document.getElementById('strictOfflineOverlay');
-const allInputs = document.querySelectorAll('input, select, textarea');
-const allButtons = document.querySelectorAll('button:not(#btnUndo):not(#btnRedo)');
 if (!overlayOffline) {
 overlayOffline = document.createElement('div');
 overlayOffline.id = 'strictOfflineOverlay';
-overlayOffline.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.95);z-index:999999;display:flex;flex-direction:column;justify-content:center;align-items:center;color:white;text-align:center;padding:20px;font-family:sans-serif;';
+overlayOffline.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.95);z-index:999999;display:none;flex-direction:column;justify-content:center;align-items:center;color:white;text-align:center;padding:20px;font-family:sans-serif;';
 overlayOffline.innerHTML = `
                     <div style="font-size:50px; margin-bottom:15px;">⚠️</div>
                     <h2 style="color:#EF4444; font-size:24px; margin-bottom:10px;">KONEKSI INTERNET TERPUTUS!</h2>
@@ -9845,17 +9842,23 @@ document.body.appendChild(overlayOffline);
 }
 if (isOnline) {
 overlayOffline.style.display = 'none';
-allInputs.forEach(el => el.removeAttribute('disabled'));
-allButtons.forEach(el => el.removeAttribute('disabled'));
+document.querySelectorAll('[data-offline-locked="1"]').forEach(el => {
+el.removeAttribute('disabled');
+el.removeAttribute('data-offline-locked');
+});
 } else {
 overlayOffline.style.display = 'flex';
-allInputs.forEach(el => el.setAttribute('disabled', 'true'));
-allButtons.forEach(el => el.setAttribute('disabled', 'true'));
+document.querySelectorAll('input, select, textarea, button:not(#btnUndo):not(#btnRedo)').forEach(el => {
+if (!el.hasAttribute('disabled')) {
+el.setAttribute('disabled', 'true');
+el.setAttribute('data-offline-locked', '1');
+}
+});
 }
 }
 window.addEventListener('online', cekStatusKoneksiOnline);
 window.addEventListener('offline', cekStatusKoneksiOnline);
-setInterval(cekStatusKoneksiOnline, 1000);
+setInterval(cekStatusKoneksiOnline, 5000);
 window._deferredPwaPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e) {
 e.preventDefault();
@@ -16759,31 +16762,47 @@ const el = document.getElementById('piutangArsipFilterDate');
 if (el) el.value = '';
 if (typeof window.renderAll === 'function') window.renderAll();
 };
+const _CLOCK_DAYS_UPPER = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+const _CLOCK_DAYS_TITLE = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const _CLOCK_MONTHS_UPPER = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+const _CLOCK_MONTHS_TITLE = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+let _lastHdrDateStr = '';
+let _lastLoginGreetStr = '';
 window.updateHeaderAndLoginClock = function() {
+if (document.hidden) return;
 const now = new Date();
-const daysUpper = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
-const daysTitle = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const shortMonthsUpper = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
-const shortMonthsTitle = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const hh = String(now.getHours()).padStart(2, '0');
 const mm = String(now.getMinutes()).padStart(2, '0');
 const ss = String(now.getSeconds()).padStart(2, '0');
 const timeColon = `${hh}:${mm}:${ss}`;
+const loginOv = document.getElementById('loginOverlay');
+const isLoginVisible = Boolean(loginOv && loginOv.style.display !== 'none');
+if (!isLoginVisible) {
 const hdrDateEl = document.getElementById('hdrRealtimeDateText');
 const hdrTimeEl = document.getElementById('hdrRealtimeTimeText');
 if (hdrDateEl && hdrTimeEl) {
-hdrDateEl.innerText = `${daysTitle[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${shortMonthsTitle[now.getMonth()]} ${now.getFullYear()}`;
-hdrTimeEl.innerText = timeColon;
+const dateStr = `${_CLOCK_DAYS_TITLE[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${_CLOCK_MONTHS_TITLE[now.getMonth()]} ${now.getFullYear()}`;
+if (dateStr !== _lastHdrDateStr) {
+hdrDateEl.textContent = dateStr;
+_lastHdrDateStr = dateStr;
 }
+hdrTimeEl.textContent = timeColon;
+}
+} else {
 const loginClock = document.getElementById('loginLiveClockText');
 if (loginClock) {
-loginClock.innerText = `${daysUpper[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${shortMonthsUpper[now.getMonth()]} ${now.getFullYear()} • ${timeColon}`;
+loginClock.textContent = `${_CLOCK_DAYS_UPPER[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${_CLOCK_MONTHS_UPPER[now.getMonth()]} ${now.getFullYear()} • ${timeColon}`;
 }
 const loginGreet = document.getElementById('loginGreetingText');
 if (loginGreet) {
 const hr = now.getHours();
 const greet = hr < 11 ? '🌅 Selamat Pagi' : (hr < 15 ? '☀️ Selamat Siang' : (hr < 18 ? '🌤️ Selamat Sore' : '🌙 Selamat Malam'));
-loginGreet.innerText = `${greet} • Siap Cuan & Tertib Pembukuan!`;
+const greetFull = `${greet} • Siap Cuan & Tertib Pembukuan!`;
+if (greetFull !== _lastLoginGreetStr) {
+loginGreet.textContent = greetFull;
+_lastLoginGreetStr = greetFull;
+}
+}
 }
 if (hh === '06' && mm === '00' && ss === '00' && typeof window.renderSeaBankBungaUI === 'function') {
 window.renderSeaBankBungaUI();
@@ -17766,27 +17785,39 @@ const availTableH = Math.max(240, cssVh - stickyTopH - kasirHdrH - bottomNavH - 
 document.documentElement.style.setProperty('--kasir-table-max-h', availTableH + 'px');
 }
 };
+let _resizeStickyRaf = null;
 window.addEventListener('resize', function() {
+if (_resizeStickyRaf) return;
+_resizeStickyRaf = requestAnimationFrame(function() {
+_resizeStickyRaf = null;
 if (window.syncKasirStickyLayout) window.syncKasirStickyLayout();
 });
+}, { passive: true });
 window.addEventListener('load', function() {
 if (window.syncKasirStickyLayout) {
 window.syncKasirStickyLayout();
 setTimeout(window.syncKasirStickyLayout, 250);
 }
 });
-document.addEventListener('wheel', function(e) {
+(function bindScopedStickyWheel() {
+function handleStickyWheel(e) {
 const tabKasir = document.getElementById('tab-kasir');
 const scrollBox = document.getElementById('kasirTableScrollBox');
 if (!tabKasir || !tabKasir.classList.contains('active') || !scrollBox) return;
-if (e.target && (e.target.closest('.modal-overlay') || e.target.closest('.left-sidebar') || e.target.closest('.right-sidebar') || e.target.closest('#kasirTableScrollBox'))) return;
-if (e.target && (e.target.closest('.sticky-top-container') || e.target.closest('#kasirStickyHeaderZone'))) {
 if (scrollBox.scrollHeight > scrollBox.clientHeight) {
 scrollBox.scrollTop += e.deltaY;
 e.preventDefault();
 }
 }
-}, { passive: false });
+function attach() {
+const el1 = document.querySelector('.sticky-top-container');
+const el2 = document.getElementById('kasirStickyHeaderZone');
+if (el1 && !el1.dataset.wheelBound) { el1.dataset.wheelBound = '1'; el1.addEventListener('wheel', handleStickyWheel, { passive: false }); }
+if (el2 && !el2.dataset.wheelBound) { el2.dataset.wheelBound = '1'; el2.addEventListener('wheel', handleStickyWheel, { passive: false }); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
+else attach();
+})();
 window.resetModalDragPosition = function(targetEl) {
 if (!targetEl) return;
 const overlay = targetEl.classList && targetEl.classList.contains('modal-overlay')
@@ -25561,17 +25592,73 @@ if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
 window.openModalKasir();
 }
 window.renderAll = function() {
+const _spByTiketId = new Map();
+const _tiketById = new Map();
+const _trxByTiketId = new Map();
+const _trxBySpId = new Map();
+const _trxById = new Map();
+const _validNonPindahTrx = [];
+const _validNonPindahKetUpper = [];
+(window.sparepartList || []).forEach(s => {
+if (s && s.idTiketRef != null && s.idTiketRef !== '') {
+const k = String(s.idTiketRef);
+if (!_spByTiketId.has(k)) _spByTiketId.set(k, s);
+}
+});
+(window.tiketServisList || []).forEach(tk => {
+if (tk && tk.id != null) {
+const k = String(tk.id);
+if (!_tiketById.has(k)) _tiketById.set(k, tk);
+}
+});
+(window.transaksiJurnal || []).forEach(trx => {
+if (!trx || trx.isPencatatanUtangAwal || trx.isPindahSaldo) return;
+const ketU = (trx.ket || '').trim().toUpperCase();
+_validNonPindahTrx.push(trx);
+_validNonPindahKetUpper.push(ketU);
+if (trx.id != null) _trxById.set(String(trx.id), trx);
+if (trx.idTiketRef != null && trx.idTiketRef !== '') {
+const tkKey = String(trx.idTiketRef);
+let arr = _trxByTiketId.get(tkKey);
+if (!arr) { arr = []; _trxByTiketId.set(tkKey, arr); }
+arr.push(trx);
+}
+if (trx.idSparepartRef != null && trx.idSparepartRef !== '') {
+const spKey = String(trx.idSparepartRef);
+let arr = _trxBySpId.get(spKey);
+if (!arr) { arr = []; _trxBySpId.set(spKey, arr); }
+arr.push(trx);
+}
+});
 (window.tiketServisList || []).forEach(t => {
-const spLinked = (window.sparepartList || []).find(s => s.idTiketRef == t.id);
+const tkKey = String(t.id);
+const spLinked = _spByTiketId.get(tkKey) || null;
 const pakaiModal = Boolean((t.perluSparepart && Number(t.modalPart || 0) > 0) || (spLinked && Number(spLinked.modal || 0) > 0));
 const noSrv = (t.noServis || '').trim().toUpperCase();
-const matchedTrxList = (window.transaksiJurnal || []).filter(trx => {
-if (trx.isPencatatanUtangAwal || trx.isPindahSaldo) return false;
-if (trx.idTiketRef && trx.idTiketRef == t.id) return true;
-if (spLinked && trx.idSparepartRef && trx.idSparepartRef == spLinked.id) return true;
-const ketTrx = (trx.ket || '').trim().toUpperCase();
-return noSrv && ketTrx.includes(noSrv);
-});
+let matchedTrxList;
+if (!noSrv) {
+const byTk = _trxByTiketId.get(tkKey);
+const bySp = spLinked ? _trxBySpId.get(String(spLinked.id)) : null;
+if (!byTk && !bySp) matchedTrxList = [];
+else if (byTk && !bySp) matchedTrxList = byTk;
+else if (!byTk && bySp) matchedTrxList = bySp;
+else {
+const seen = new Set(byTk);
+matchedTrxList = byTk.slice();
+for (let k = 0; k < bySp.length; k++) {
+if (!seen.has(bySp[k])) matchedTrxList.push(bySp[k]);
+}
+}
+} else {
+matchedTrxList = [];
+const spId = spLinked ? spLinked.id : null;
+for (let j = 0; j < _validNonPindahTrx.length; j++) {
+const trx = _validNonPindahTrx[j];
+if ((trx.idTiketRef && trx.idTiketRef == t.id) || (spId != null && trx.idSparepartRef && trx.idSparepartRef == spId) || _validNonPindahKetUpper[j].includes(noSrv)) {
+matchedTrxList.push(trx);
+}
+}
+}
 const totalBayarTrx = matchedTrxList.reduce((sum, trx) => sum + Number(trx.hargaJual || 0), 0);
 const totalModalTerpotongTrx = matchedTrxList.reduce((sum, trx) => {
 const m1 = (trx.akunKeluar1 === 'SPAREPART') ? Number(trx.isSplit ? (trx.modalSplit1 || 0) : (trx.hargaModal || 0)) : 0;
@@ -26168,22 +26255,25 @@ setCardSektorActive('topCardCuanKonter', 'badgeFilterSektorKonter', fKat === 'SE
 setCardSektorActive('topCardCuanService', 'badgeFilterSektorService', fKat === 'SEKTOR_SERVICE', '#9333EA');
 window.sparepartList.forEach(sp => {
 const spName = (sp.namaUnit || '').trim().toUpperCase();
-const linkedTiket = sp.idTiketRef ? window.tiketServisList.find(tk => tk.id == sp.idTiketRef) : null;
-const isLunas = window.transaksiJurnal.some(t => {
-if (t.isPencatatanUtangAwal || t.isPindahSaldo) return false;
-if (t.idSparepartRef && t.idSparepartRef == sp.id) return true;
-if (sp.trxIdRef && sp.trxIdRef == t.id) return true;
-if (sp.idTiketRef && t.idTiketRef && t.idTiketRef == sp.idTiketRef) return true;
-const ketTrx = (t.ket || '').trim().toUpperCase();
-if (linkedTiket) {
-const noSrv = (linkedTiket.noServis || '').trim().toUpperCase();
-if (noSrv && ketTrx.includes(noSrv)) return true;
+const linkedTiket = sp.idTiketRef != null && sp.idTiketRef !== '' ? (_tiketById.get(String(sp.idTiketRef)) || null) : null;
+let isLunas = Boolean(
+(sp.id != null && _trxBySpId.has(String(sp.id))) ||
+(sp.trxIdRef != null && sp.trxIdRef !== '' && _trxById.has(String(sp.trxIdRef))) ||
+(sp.idTiketRef != null && sp.idTiketRef !== '' && _trxByTiketId.has(String(sp.idTiketRef)))
+);
+if (!isLunas) {
+const noSrv = linkedTiket ? (linkedTiket.noServis || '').trim().toUpperCase() : '';
+const allowNameMatch = Boolean(spName) && !['STOK_READY', 'EKS_CANCEL', 'EX_SERVICE', 'DATA_LAMA'].includes(sp.jenisPart);
+if (noSrv || allowNameMatch) {
+for (let j = 0; j < _validNonPindahKetUpper.length; j++) {
+const ketTrx = _validNonPindahKetUpper[j];
+if ((noSrv && ketTrx.includes(noSrv)) || (allowNameMatch && (ketTrx === spName || ketTrx.includes(spName)))) {
+isLunas = true;
+break;
 }
-if (['STOK_READY', 'EKS_CANCEL', 'EX_SERVICE', 'DATA_LAMA'].includes(sp.jenisPart)) {
-return false;
 }
-return spName && (ketTrx === spName || ketTrx.includes(spName));
-});
+}
+}
 sp.status = isLunas ? 'LUNAS' : 'BELUM LUNAS';
 });
 if (typeof window.autoHealCorruptedSeedPiutangStok === 'function') {
@@ -26250,13 +26340,15 @@ remPokok = Math.max(0, remPokok - allocPokok);
 }
 });
 };
+const _piutangById = new Map();
+(window.piutangList || []).forEach(x => { if (x && x.id != null) _piutangById.set(String(x.id), x); });
 const unassignedGroupTrxs = [];
 piutangPaymentTrxs.forEach(t => {
 const nomJual = Number(t.hargaJual || 0);
 const nomModal = Number(t.hargaModal || 0);
 const nomPokokBayar = (nomModal > 0 && nomJual >= nomModal) ? nomModal : nomJual;
 if (t.idPiutangRef && !t.piutangGroupNama) {
-const targetP = window.piutangList.find(x => x.id == t.idPiutangRef);
+const targetP = _piutangById.get(String(t.idPiutangRef));
 if (targetP) {
 const custNm = (targetP.nama || '').trim().toUpperCase();
 const otherNotesSameCust = window.piutangList
@@ -26625,7 +26717,7 @@ let sumStokReadyNom = 0, countStokReady = 0;
 (window.sparepartList || []).forEach(s => {
 if (s.status === 'LUNAS') return;
 const mod = Number(s.modal || 0);
-const linkedTk = s.idTiketRef ? (window.tiketServisList || []).find(tk => tk.id == s.idTiketRef) : null;
+const linkedTk = s.idTiketRef != null && s.idTiketRef !== '' ? (_tiketById.get(String(s.idTiketRef)) || null) : null;
 if (linkedTk && linkedTk.status !== 'CANCEL') {
 sumTalanganNom += mod;
 countTalangan++;
@@ -26659,7 +26751,7 @@ let filteredService = (window.sparepartList || []).filter(s => {
 const itemDate = s.isoDate || s.tgl || '';
 if (sMode === 'DAILY' && itemDate !== sDate) return false;
 if (sMode === 'MONTHLY' && (!itemDate || !itemDate.startsWith(sMonth))) return false;
-const linkedTk = s.idTiketRef ? (window.tiketServisList || []).find(tk => tk.id == s.idTiketRef) : null;
+const linkedTk = s.idTiketRef != null && s.idTiketRef !== '' ? (_tiketById.get(String(s.idTiketRef)) || null) : null;
 const isTalanganAktif = Boolean(linkedTk && linkedTk.status !== 'CANCEL');
 if (sJenis === 'AKTIF' && s.status === 'LUNAS') return false;
 if (sJenis === 'STOK_READY' && (s.status === 'LUNAS' || isTalanganAktif)) return false;
@@ -26673,7 +26765,7 @@ return true;
 });
 filteredService.sort((a, b) => (b.id || 0) - (a.id || 0));
 bSparepart.innerHTML = filteredService.map((s, idx) => {
-const linkedTk = s.idTiketRef ? (window.tiketServisList || []).find(tk => tk.id == s.idTiketRef) : null;
+const linkedTk = s.idTiketRef != null && s.idTiketRef !== '' ? (_tiketById.get(String(s.idTiketRef)) || null) : null;
 const isTalanganAktif = Boolean(linkedTk && linkedTk.status !== 'CANCEL');
 let badgeJenisHtml = '';
 if (isTalanganAktif) {
@@ -40249,9 +40341,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v4.0';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191910);
-    window.APP_BUILD_CHANGELOG = 'Pop-up Pengingat Berkala Kasir (Atas-Tengah 30 detik): Limit Saldo, Ringkasan Stok Kritis/Kosong, Piutang 2x/hari, & Jadwal Backup/Hitung Laci';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v4.1';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191940);
+    window.APP_BUILD_CHANGELOG = 'Optimasi Performa & Kelancaran UI (Anti Patah-patah saat buka Cek Saldo, scroll tabel lebih mulus 60fps, & hemat CPU/GPU komputer)';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
@@ -40378,6 +40470,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
         }
     };
 
+    let lastHeadSig = null;
+    let lastAutoCheckTs = 0;
+
     window.checkForAppUpdateNow = async function(isManual = false) {
         const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
         const isSrcDoc = window.location.href.startsWith('about:') || window.location.href.includes('srcdoc');
@@ -40391,8 +40486,26 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             if (isManual && window.showToast) window.showToast('⚠️ Koneksi internet sedang offline.', 'warn');
             return false;
         }
+        if (!isManual && (Date.now() - lastAutoCheckTs) < 120000) return false;
+        lastAutoCheckTs = Date.now();
         try {
             const cleanUrl = window.location.href.split('#')[0].split('?')[0];
+            // Cek ringan via HEAD dulu agar tidak mengunduh file HTML 2MB terus-menerus
+            if (!isManual && baselineFingerprint !== null && lastHeadSig) {
+                try {
+                    const headRes = await fetch(`${cleanUrl}?__zchk=${Date.now()}`, {
+                        method: 'HEAD',
+                        cache: 'no-store',
+                        headers: { 'Cache-Control': 'no-cache' }
+                    });
+                    if (headRes.ok) {
+                        const hSig = `${headRes.headers.get('etag') || ''}|${headRes.headers.get('last-modified') || ''}|${headRes.headers.get('content-length') || ''}`;
+                        if (hSig !== '||' && hSig === lastHeadSig) {
+                            return false;
+                        }
+                    }
+                } catch (_) {}
+            }
             const res = await fetch(`${cleanUrl}?__zchk=${Date.now()}`, {
                 method: 'GET',
                 cache: 'no-store',
@@ -40401,6 +40514,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             if (!res.ok) return false;
             const etag = res.headers.get('etag') || '';
             const lastMod = res.headers.get('last-modified') || '';
+            const contentLen = res.headers.get('content-length') || '';
+            const curHeadSig = `${etag}|${lastMod}|${contentLen}`;
+            if (curHeadSig !== '||') lastHeadSig = curHeadSig;
             const htmlText = await res.text();
             if (!htmlText || htmlText.length < 50000) return false;
 
@@ -40441,20 +40557,20 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
         }
     };
 
-    // Jalankan baseline check + interval berkala 90 detik + cek ulang saat tab dibuka kembali
-    setTimeout(() => { window.checkForAppUpdateNow(false); }, 12000);
+    // Jalankan baseline check + interval berkala 5 menit (ringan via HEAD) + cek ulang saat tab dibuka kembali
+    setTimeout(() => { window.checkForAppUpdateNow(false); }, 18000);
     setInterval(() => {
         if (document.visibilityState === 'visible') {
             window.checkForAppUpdateNow(false);
         }
-    }, 90000);
+    }, 300000);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             window.checkForAppUpdateNow(false);
         }
     });
     window.addEventListener('online', () => {
-        setTimeout(() => window.checkForAppUpdateNow(false), 3000);
+        setTimeout(() => window.checkForAppUpdateNow(false), 4000);
     });
     // Sinkronkan badge Undo Restore saat halaman selesai dimuat
     setTimeout(() => {
