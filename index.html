@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.19-v3.7">
-<meta name="zencell-app-build-ts" content="202612191745">
+<meta name="zencell-app-version" content="2026.12.19-v3.8">
+<meta name="zencell-app-build-ts" content="202612191800">
 <script>
 (function() {
   try {
@@ -1805,7 +1805,7 @@ background: rgba(255, 255, 255, 0.72);
 backdrop-filter: blur(14px) saturate(160%);
 -webkit-backdrop-filter: blur(14px) saturate(160%);
 border: 1px solid rgba(167, 243, 208, 0.85);
-display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+display: flex; align-items: stretch; gap: 5px;
 padding: 4px 5px; z-index: 9997;
 box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 border-radius: 13px;
@@ -1877,7 +1877,7 @@ padding: 3px 2px 3px 2px;
 display: flex; flex-direction: column; align-items: center; justify-content: center;
 font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
 font-size: 7.5px; font-weight: 800; color: #334155;
-cursor: pointer; width: 100%; overflow: visible;
+cursor: pointer; flex: 1 1 0; min-width: 0; overflow: visible;
 transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 body.theme-dark .nav-item {
@@ -5347,7 +5347,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v3.7</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v3.8</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -39975,9 +39975,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v3.7';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191745);
-    window.APP_BUILD_CHANGELOG = 'Mode Pisah Service: sembunyikan KAS SERVICE & SPAREPART dari kasir + ganti KPI atas menjadi CUAN BULAN INI & SALDO LACI';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v3.8';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191800);
+    window.APP_BUILD_CHANGELOG = 'Navigasi bar bawah fleksibel otomatis: 4 atau 5 menu selalu melebar penuh & simetris seukuran halaman pembukuan';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
