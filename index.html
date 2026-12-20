@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.19-v3.6">
-<meta name="zencell-app-build-ts" content="202612190415">
+<meta name="zencell-app-version" content="2026.12.19-v3.7">
+<meta name="zencell-app-build-ts" content="202612191745">
 <script>
 (function() {
   try {
@@ -4592,6 +4592,22 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #rightInsightSidebar .s
 <button type="button" class="btn" onclick="window.setAppTheme('theme-dark')" style="background:#1E293B; color:#F8FAFC; font-size:11px; padding:8px; font-weight:800;">🌙 Mode Gelap</button>
 </div>
 </div>
+<div class="form-group" style="background:linear-gradient(135deg, #F0FDF4 0%, #EEF2FF 100%); border:1.5px solid #86EFAC; padding:11px 13px; border-radius:10px; margin-top:10px;">
+<label style="font-size:11.5px; font-weight:900; color:#065F46; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+<span>🛠️ Mode Pisah Pembukuan Service &amp; Sparepart (Tampilan Kasir)</span>
+</label>
+<label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:11px; font-weight:700; color:#0F172A; margin-bottom:6px; line-height:1.4;">
+<input type="checkbox" id="setHideServiceMode" style="width:16px; height:16px; margin-top:2px; accent-color:#059669; flex-shrink:0;" checked>
+<span>
+Sembunyikan akun <b>KAS SERVICE &amp; SPAREPART</b> dari daftar saldo &amp; dropdown kasir, lalu ganti kartu atas <b>CUAN SERVICE ➔ CUAN BULAN INI</b> &amp; <b>MODAL SPAREPART ➔ SALDO LACI</b>.
+<small style="display:block; font-weight:500; color:#475569; margin-top:2px;">✅ Aman: semua riwayat &amp; data servis lama tetap tersimpan utuh dan bisa ditampilkan kembali kapan saja.</small>
+</span>
+</label>
+<label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:10.8px; font-weight:700; color:#334155; padding-top:6px; border-top:1px dashed #BBF7D0; margin-bottom:0; line-height:1.35;">
+<input type="checkbox" id="setHideServiceTab" style="width:15px; height:15px; margin-top:1px; accent-color:#4F46E5; flex-shrink:0;">
+<span>Ikut sembunyikan <b>Tab Menu SERVICE</b> di navigasi bawah <small style="font-weight:500; color:#64748B;">(biarkan tidak dicentang jika ingin tetap bisa buka arsip servis lama)</small></span>
+</label>
+</div>
 <div style="display:flex; gap:8px; margin-top:12px;">
 <button type="submit" id="btnSimpanIdentitas" class="btn" style="background:#0F172A; font-weight:700; flex:1; transition:all 0.25s ease;">💾 SIMPAN PERUBAHAN</button>
 <button type="button" class="btn" style="background:#64748B; width:auto; padding:10px 18px;" onclick="closeModalSetting()">Tutup</button>
@@ -5331,7 +5347,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v3.6</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.19-v3.7</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -5591,12 +5607,12 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <div class="val" id="cuanKonterVal">Rp0</div>
 </div>
 </div>
-<div id="topCardCuanService" class="summary-card kpi-c4" onclick="window.filterJurnalBySektorCuan('SEKTOR_SERVICE')" title="Klik untuk memfilter Jurnal Harian: Kategori SERVICE" style="border-top: 3px solid #9333EA; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;">
-<div class="kpi-icon-box" title="Cuan Service">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+<div id="topCardCuanService" class="summary-card kpi-c4" onclick="window.handleClickTopCard4()" title="Total Cuan Bulan Ini — Klik untuk buka Laporan Keuangan" style="border-top: 3px solid #4F46E5; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;">
+<div class="kpi-icon-box" id="topCardCuanServiceIcon" title="Cuan Bulan Ini">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg>
 </div>
 <div class="kpi-content-box">
-<div class="lbl" style="color:#7E22CE;"><span class="kpi-inline-emoji">🛠️ </span>CUAN SERVICE <span id="badgeFilterSektorService" style="display:none; font-size:8.5px; background:#9333EA; color:#FFF; padding:1px 4px; border-radius:4px; margin-left:3px;">AKTIF</span></div>
+<div class="lbl" id="topCardCuanServiceLbl" style="color:#4338CA;"><span class="kpi-inline-emoji">🗓️ </span>CUAN BULAN INI <span id="badgeFilterSektorService" style="display:none; font-size:8.5px; background:#9333EA; color:#FFF; padding:1px 4px; border-radius:4px; margin-left:3px;">AKTIF</span></div>
 <div class="val" id="cuanServiceVal">Rp0</div>
 </div>
 </div>
@@ -5615,12 +5631,12 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 </div>
 </div>
 </div>
-<div class="summary-card kpi-c6 clickable" id="cardTopModalSparepart" onclick="window.bukaMenuManajemenSparepart ? window.bukaMenuManajemenSparepart() : activateMainTabById('tab-service')" title="Klik untuk buka Manajemen Modal &amp; Stok Sparepart Service (Talangan Servis + Stok Part Ready / Eks-Cancel)" style="border-top: 3px solid #0D9488;">
-<div class="kpi-icon-box" title="Modal Sparepart Belum Cair">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+<div class="summary-card kpi-c6 clickable" id="cardTopModalSparepart" onclick="window.handleClickTopCard6()" title="Saldo Tunai Laci Kasir Realtime — Klik untuk buka Panel Cek Saldo" style="border-top: 3px solid #059669;">
+<div class="kpi-icon-box" id="cardTopModalSparepartIcon" title="Saldo Laci Tunai">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
 </div>
 <div class="kpi-content-box">
-<div class="lbl" style="color:#0D9488;"><span class="kpi-inline-emoji">🔧 </span>MODAL SPAREPART</div>
+<div class="lbl" id="cardTopModalSparepartLbl" style="color:#047857;"><span class="kpi-inline-emoji">💵 </span>SALDO LACI</div>
 <div class="val" id="topModalSparepartVal">Rp0</div>
 </div>
 </div>
@@ -19353,6 +19369,10 @@ indivKatOpts += '</optgroup>';
 fKat.innerHTML += indivKatOpts;
 if (prevFKatVal) fKat.value = prevFKatVal;
 window.AKUN_DATA_OTOMATIS = ['VOUCHER', 'SP', 'ACC', 'SPAREPART', 'PIUTANG', 'OPERASIONAL'];
+const isHideSrvKasir = typeof window.isHideServiceMode === 'function'
+? window.isHideServiceMode()
+: ((window.pengaturanToko && window.pengaturanToko.hideServiceMode !== undefined) ? Boolean(window.pengaturanToko.hideServiceMode) : true);
+const hiddenSrvAccSet = isHideSrvKasir ? new Set(['KAS SERVICE', 'SPAREPART']) : new Set();
 const rules = window.ATURAN_AKUN_KASIR || {
 BLOKIR_PENUH_KASIR: ['BRANKAS', 'BRANGKAS'],
 BLOKIR_MASUK_SERVER: ['O KUOTA', 'ORDER KUOTA', 'RITA', 'SIDIVA', 'SIMPEL', 'PROPANA', 'DIGIPOS'],
@@ -19362,7 +19382,7 @@ BLOKIR_KELUAR_CAIR: ['QRIS', 'QRIS (PIPIT)', 'KOMISI EDC']
 };
 if (stokKas) {
 stokKas.innerHTML = '<option value="TIDAK POTONG SALDO">TIDAK POTONG SALDO (AUDIT SAJA)</option>';
-window.saldoList.forEach(s => { if (!window.AKUN_DATA_OTOMATIS.includes(s)) stokKas.innerHTML += `<option value="${s}">${s}</option>`; });
+window.saldoList.forEach(s => { if (!window.AKUN_DATA_OTOMATIS.includes(s) && !hiddenSrvAccSet.has(String(s).toUpperCase().trim())) stokKas.innerHTML += `<option value="${s}">${s}</option>`; });
 }
 const pSumberEl = document.getElementById('pSumber');
 if (pSumberEl) {
@@ -19379,7 +19399,7 @@ sumberHtml += '<option value="ACC">ACC (Potong Stok Fisik Aksesoris)</option>';
 sumberHtml += '</optgroup>';
 sumberHtml += '<optgroup label="💵 POTONG SALDO KAS / BANK / SERVER">';
 window.saldoList.forEach(s => {
-if (!window.AKUN_DATA_OTOMATIS.includes(s)) {
+if (!window.AKUN_DATA_OTOMATIS.includes(s) && !hiddenSrvAccSet.has(String(s).toUpperCase().trim())) {
 sumberHtml += `<option value="${s}">${s}</option>`;
 }
 });
@@ -19401,7 +19421,7 @@ if (el) {
 el.innerHTML = '<option value="">-- Pilih Akun Masuk --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
-if (excludeMasukHard.has(sUp)) return;
+if (excludeMasukHard.has(sUp) || hiddenSrvAccSet.has(sUp)) return;
 if (sUp === 'KOMISI EDC') {
 el.innerHTML += isBonusCurrentlyChecked
 ? `<option value="${s}">🎁 KOMISI EDC (Bonus / Komisi)</option>`
@@ -19422,7 +19442,7 @@ if (el) {
 el.innerHTML = '<option value="">-- Pilih Akun Masuk --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
-if (excludeMasukHard.has(sUp) || serverMasukSet.has(sUp)) return;
+if (excludeMasukHard.has(sUp) || serverMasukSet.has(sUp) || hiddenSrvAccSet.has(sUp)) return;
 if (sUp === 'KOMISI EDC') {
 el.innerHTML += `<option value="${s}" disabled>🔒 KOMISI EDC (Khusus T EDC)</option>`;
 } else {
@@ -19441,7 +19461,7 @@ if (el) {
 el.innerHTML = '<option value="">-- Pilih Akun Keluar --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
-if (excludeKeluarKasir.has(sUp)) return;
+if (excludeKeluarKasir.has(sUp) || hiddenSrvAccSet.has(sUp)) return;
 if (sUp === 'PIUTANG') {
 el.innerHTML += `<option value="${s}" disabled>🔒 PIUTANG (Khusus Auto-Fill Pelunasan)</option>`;
 } else if (sUp === 'OPERASIONAL') {
@@ -19458,7 +19478,7 @@ if (el) {
 el.innerHTML = '<option value="">-- Pilih Akun Keluar --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
-if (excludeKeluarKasir.has(sUp) || sUp === 'PIUTANG' || sUp === 'OPERASIONAL') return;
+if (excludeKeluarKasir.has(sUp) || sUp === 'PIUTANG' || sUp === 'OPERASIONAL' || hiddenSrvAccSet.has(sUp)) return;
 el.innerHTML += `<option value="${s}">${s}</option>`;
 });
 }
@@ -19472,15 +19492,17 @@ return;
 const el = document.getElementById(id);
 if (el) {
 const prevVal = el.value;
+const isSrvInternalDropdown = ['spSumber', 'tSumberKasPart', 'bpSumberKas'].includes(id);
 el.innerHTML = '<option value="">-- Pilih Akun Kas/Bank --</option>';
 window.saldoList.forEach(s => {
-if (!window.AKUN_DATA_OTOMATIS.includes(s)) {
+const sUp = String(s).toUpperCase().trim();
+if (!window.AKUN_DATA_OTOMATIS.includes(s) && (isSrvInternalDropdown || !hiddenSrvAccSet.has(sUp))) {
 el.innerHTML += `<option value="${s}">${s}</option>`;
 }
 });
-if (prevVal && window.saldoList.includes(prevVal)) {
+if (prevVal && window.saldoList.includes(prevVal) && (isSrvInternalDropdown || !hiddenSrvAccSet.has(String(prevVal).toUpperCase().trim()))) {
 el.value = prevVal;
-} else if (['spSumber', 'tSumberKasPart', 'bpSumberKas'].includes(id)) {
+} else if (isSrvInternalDropdown) {
 el.value = window.saldoList.includes('KAS SERVICE') ? 'KAS SERVICE' : (window.saldoList.includes('LACI') ? 'LACI' : '');
 }
 }
@@ -25230,22 +25252,34 @@ const j1 = isSplit ? Number(t.jualSplit1 !== undefined ? t.jualSplit1 : jTotal) 
 const j2 = isSplit ? Number(t.jualSplit2 || 0) : 0;
 const m1 = isSplit ? Number(t.modalSplit1 !== undefined ? t.modalSplit1 : mTotal) : mTotal;
 const m2 = isSplit ? Number(t.modalSplit2 || 0) : 0;
-document.getElementById('akunMasuk1').value = t.akunMasuk1 || '';
+const ensureSelectOptVal = (elId, val) => {
+const sel = document.getElementById(elId);
+if (!sel) return;
+const v = val || '';
+if (v && !Array.from(sel.options).some(o => o.value === v)) {
+const opt = document.createElement('option');
+opt.value = v;
+opt.textContent = `${v} (Arsip)`;
+sel.appendChild(opt);
+}
+sel.value = v;
+};
+ensureSelectOptVal('akunMasuk1', t.akunMasuk1 || '');
 document.getElementById('hargaJual').value = jTotal;
 document.getElementById('hargaJualDisplay').value = jTotal ? jTotal.toLocaleString('id-ID') : '0';
-document.getElementById('akunKeluar1').value = t.akunKeluar1 || '';
+ensureSelectOptVal('akunKeluar1', t.akunKeluar1 || '');
 document.getElementById('hargaModal').value = mTotal;
 document.getElementById('hargaModalDisplay').value = mTotal ? mTotal.toLocaleString('id-ID') : '0';
-document.getElementById('splitAkunMasuk1').value = t.akunMasuk1 || '';
+ensureSelectOptVal('splitAkunMasuk1', t.akunMasuk1 || '');
 document.getElementById('jualSplit1').value = j1;
 document.getElementById('jualSplit1Display').value = j1 ? j1.toLocaleString('id-ID') : '0';
-document.getElementById('akunMasuk2').value = t.akunMasuk2 || '';
+ensureSelectOptVal('akunMasuk2', t.akunMasuk2 || '');
 document.getElementById('jualSplit2').value = j2;
 document.getElementById('jualSplit2Display').value = j2 ? j2.toLocaleString('id-ID') : '0';
-document.getElementById('splitAkunKeluar1').value = t.akunKeluar1 || '';
+ensureSelectOptVal('splitAkunKeluar1', t.akunKeluar1 || '');
 document.getElementById('modalSplit1').value = m1;
 document.getElementById('modalSplit1Display').value = m1 ? m1.toLocaleString('id-ID') : '0';
-document.getElementById('akunKeluar2').value = t.akunKeluar2 || '';
+ensureSelectOptVal('akunKeluar2', t.akunKeluar2 || '');
 document.getElementById('modalSplit2').value = m2;
 document.getElementById('modalSplit2Display').value = m2 ? m2.toLocaleString('id-ID') : '0';
 document.getElementById('chkSplit').checked = isSplit;
@@ -27328,11 +27362,14 @@ addMutasiSaldoMain(sp.sumber, 'KELUAR', modVal, itemDate);
 addMutasiSaldoMain('SPAREPART', 'MASUK', modVal, itemDate);
 });
 const totalLunasSparepartAll = Math.max(0, totalModalSparepartAll - totalSparepartStok);
+const isHideSrvTopCard = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 const elTopSparepart = document.getElementById('topModalSparepartVal');
-if (elTopSparepart) elTopSparepart.innerText = window.formatRp(totalSparepartStok);
 const elCardTopSparepart = document.getElementById('cardTopModalSparepart');
+if (!isHideSrvTopCard) {
+if (elTopSparepart) elTopSparepart.innerText = window.formatRp(totalSparepartStok);
 if (elCardTopSparepart) {
 elCardTopSparepart.title = `Modal Sparepart Belum Cair: ${window.formatRp(totalSparepartStok)} (${countSparepartAktif} Part Aktif) — Klik untuk buka tab Service & Sparepart`;
+}
 }
 let totalOperasionalBelumDiganti = 0;
 let totalOperasionalAll = 0;
@@ -27385,6 +27422,9 @@ let totalPiutangVal = 0;
 let totalSparepartVal = 0;
 let totalOperasionalVal = 0;
 let totalSaldoKeseluruhan = 0;
+let hiddenServiceMainTotal = 0;
+let saldoLaciMainRealtime = 0;
+const hideSrvModeMain = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 const thSaldoAwalEl = document.getElementById('thSaldoAwalMain');
 if (thSaldoAwalEl) {
 thSaldoAwalEl.textContent = saldoMode === 'DAILY'
@@ -27413,6 +27453,11 @@ masukRow = masukPeriode[s] || 0;
 keluarRow = keluarPeriode[s] || 0;
 akhir = akhirAktual - (masukAfter[s] || 0) + (keluarAfter[s] || 0);
 awal = akhir - masukRow + keluarRow;
+}
+if (s === 'LACI') saldoLaciMainRealtime = akhir;
+if (hideSrvModeMain && (s === 'KAS SERVICE' || s === 'SPAREPART')) {
+hiddenServiceMainTotal += akhir;
+return '';
 }
 if (s === 'PIUTANG') {
 totalPiutangVal = akhir;
@@ -27449,6 +27494,12 @@ const nomSpanClassMain = isCheckedMain
 : (isBelowLimit ? 'saldo-limit-blink' : 'saldo-nom-hitam');
 return `<tr data-mutasi-akun="${s}" class="${isBlinkRow ? 'mutasi-akun-blink-slow' : ''}"><td><b>${s}</b>${labelBadge}${blinkBadgeMain}</td><td>${window.formatRp(awal)}</td><td class="text-kredit">+${window.formatRp(masukRow)}</td><td class="text-debit">-${window.formatRp(keluarRow)}</td><td class="${cellClassMain}" onclick="window.toggleCheckSaldoAkun('${s}', event)" title="${isCheckedMain ? 'Sudah dicentang cocok (Klik untuk batal)' : 'Klik untuk tandai sudah dicocokkan dengan HP (soft green)'}"><span class="${nomSpanClassMain}" title="${minLimit > 0 ? 'Batas Minimal: ' + window.formatRp(minLimit) : ''}">${checkIconMain}${window.formatRp(akhir)}</span></td></tr>`;
 }).join('');
+if (hideSrvModeMain) {
+if (elTopSparepart) elTopSparepart.innerText = window.formatRp(saldoLaciMainRealtime);
+if (elCardTopSparepart) {
+elCardTopSparepart.title = `Saldo Tunai Laci Kasir Realtime: ${window.formatRp(saldoLaciMainRealtime)} — Klik untuk buka Panel Cek Saldo`;
+}
+}
 const thSaldoAkhirEl = document.getElementById('thSaldoAkhirMain');
 if (thSaldoAkhirEl) {
 const checkedSetMain = (window.initCheckedSaldoAccounts ? window.initCheckedSaldoAccounts() : new Set());
@@ -27501,6 +27552,11 @@ footSaldoEl.innerHTML = `
                         <td colspan="4" style="color:#065F46;">🏆 TOTAL KESELURUHAN SALDO (CAIR + STOK + PIUTANG + OPERASIONAL)</td>
                         <td class="text-cuan" style="font-size:13.5px;"><b>${window.formatRp(totalSaldoKeseluruhan)}</b></td>
                     </tr>
+                    ${hideSrvModeMain && hiddenServiceMainTotal !== 0 ? `
+                    <tr style="background:#F8FAFC; font-size:10.5px; color:#64748B;">
+                        <td colspan="4">🛠️ Info Arsip: Saldo KAS SERVICE &amp; SPAREPART disembunyikan (atur di Pengaturan ➔ Identitas Toko)</td>
+                        <td style="font-weight:700; color:#475569;">${window.formatRp(hiddenServiceMainTotal)}</td>
+                    </tr>` : ''}
                 `;
 }
 const sidebarContent = document.getElementById('sidebarSaldoListContent');
@@ -27611,6 +27667,8 @@ addMutasiSb('OPERASIONAL', 'KELUAR', nom, gantiDate);
 });
 let sumKemarinSb = 0, sumMasukSb = 0, sumKeluarSb = 0, sumAkhirSb = 0;
 let sbKasCair = 0, sbStokOpnameVal = 0, sbSparepartVal = 0, sbPiutangVal = 0, sbOperasionalVal = 0;
+let hiddenServiceSbTotal = 0;
+let saldoLaciSbRow = 0;
 window._latestActualSaldoPerAkun = {};
 const rowsMutasiHtml = window.saldoList.map(s => {
 const isAutoData = akunDataOtomatis.includes(s);
@@ -27627,6 +27685,11 @@ const akhirRow = akhirAktual - (masukAfterSb[s] || 0) + (keluarAfterSb[s] || 0);
 const masukH = Number(masukHariSb[s] || 0);
 const keluarH = Number(keluarHariSb[s] || 0);
 const kemarinRow = akhirRow - masukH + keluarH;
+if (s === 'LACI') saldoLaciSbRow = akhirRow;
+if (hideSrvModeMain && (s === 'KAS SERVICE' || s === 'SPAREPART')) {
+hiddenServiceSbTotal += akhirRow;
+return '';
+}
 sumKemarinSb += kemarinRow;
 sumMasukSb += masukH;
 sumKeluarSb += keluarH;
@@ -27669,6 +27732,12 @@ return `
                         </tr>
                     `;
 }).join('');
+if (hideSrvModeMain) {
+if (elTopSparepart) elTopSparepart.innerText = window.formatRp(saldoLaciSbRow);
+if (elCardTopSparepart) {
+elCardTopSparepart.title = `Saldo Tunai Laci Kasir (${targetDateSidebar === todayIsoSb ? 'Hari Ini' : targetDateSidebar}): ${window.formatRp(saldoLaciSbRow)} — Klik untuk buka Panel Cek Saldo`;
+}
+}
 const auditInfoSidebar = window.hitungDanRenderAuditModalBerputar
 ? window.hitungDanRenderAuditModalBerputar(totalSaldoKeseluruhan, totalKasCair, totalSemuaStokBelumCair, totalPiutangVal, saldoMode)
 : null;
@@ -27900,6 +27969,11 @@ sidebarContent.innerHTML = `
                             <span>TOTAL SALDO:</span>
                             <span>${window.formatRp(sumAkhirSb)}</span>
                         </div>
+                        ${hideSrvModeMain && hiddenServiceSbTotal !== 0 ? `
+                        <div style="margin-top:5px; padding:5px 8px; border-radius:7px; background:#F8FAFC; border:1px dashed #CBD5E1; color:#475569; font-size:9.8px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <span>🛠️ Service &amp; Part disembunyikan:</span>
+                            <b style="white-space:nowrap;">${window.formatRp(hiddenServiceSbTotal)}</b>
+                        </div>` : ''}
                         ${auditBoxSidebarHtml}
                         <div id="sidebarSeaBankBungaBox"></div>
                         <div onclick="openModalKoreksiSaldo()" style="margin-top:6px; padding:7px 9px; border-radius:8px; background:#F5F3FF; border:1.5px solid #C4B5FD; color:#5B21B6; font-size:10.5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
@@ -28270,9 +28344,21 @@ window.renderRekapKategoriTab = function() {
 const jMode = document.getElementById('jurnalFilterMode')?.value || 'DAILY';
 const jDate = document.getElementById('jurnalDatePicker')?.value || window.getTodayIso();
 const jMonth = document.getElementById('jurnalMonthPicker')?.value || window.getCurrentMonthIso();
-let topCuanTotal = 0, topCuanAtm = 0, topCuanKonter = 0, topCuanService = 0, topTotalTrx = 0, topCustCount = 0;
+const targetMonthPrefixTop = jMode === 'DAILY'
+? (jDate ? jDate.slice(0, 7) : window.getCurrentMonthIso())
+: (jMode === 'MONTHLY' ? jMonth : window.getCurrentMonthIso());
+let topCuanTotal = 0, topCuanAtm = 0, topCuanKonter = 0, topCuanService = 0, topCuanBulanIni = 0, topTotalTrx = 0, topCustCount = 0;
 window.transaksiJurnal.forEach(t => {
 if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT' || window.isTransaksiPindahSaldo(t) || window.isTransaksiMutasiCabang(t)) return;
+const inActiveMonthTop = Boolean(t.isoDate && t.isoDate.startsWith(targetMonthPrefixTop));
+if (inActiveMonthTop) {
+if (window.isTransaksiPelunasanPiutang(t)) {
+const cPiuM = Number(t.cuan || 0);
+if (cPiuM > 0) topCuanBulanIni += cPiuM;
+} else {
+topCuanBulanIni += Number(t.cuan || 0);
+}
+}
 let matchTop = true;
 if (jMode === 'DAILY' && t.isoDate !== jDate) matchTop = false;
 if (jMode === 'MONTHLY' && (!t.isoDate || !t.isoDate.startsWith(jMonth))) matchTop = false;
@@ -28308,7 +28394,16 @@ if (elCuanAtm) elCuanAtm.innerText = window.formatRp(topCuanAtm);
 const elCuanKonter = document.getElementById('cuanKonterVal');
 if (elCuanKonter) elCuanKonter.innerText = window.formatRp(topCuanKonter);
 const elCuanService = document.getElementById('cuanServiceVal');
-if (elCuanService) elCuanService.innerText = window.formatRp(topCuanService);
+const hideSrvModeCuan = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
+if (elCuanService) {
+elCuanService.innerText = window.formatRp(hideSrvModeCuan ? topCuanBulanIni : topCuanService);
+}
+if (hideSrvModeCuan) {
+const card4El = document.getElementById('topCardCuanService');
+if (card4El) {
+card4El.title = `Total Akumulasi Cuan Bulan ${targetMonthPrefixTop}: ${window.formatRp(topCuanBulanIni)} — Klik untuk buka Laporan Keuangan`;
+}
+}
 const elTotalTrx = document.getElementById('topTotalTrxVal');
 if (elTotalTrx) elTotalTrx.innerText = `${topTotalTrx} TRX`;
 const elCustCount = document.getElementById('topTotalPelangganVal');
@@ -29384,6 +29479,14 @@ if (setTeksBerjalanEl) {
 setTeksBerjalanEl.value = p.teksBerjalan !== undefined
 ? p.teksBerjalan
 : 'HARAP BERHATI DALAM SEMUA TRANSAKSI, PASTIKAN SEMUA SOP DIPATUHI, PASTIKAN JUGA KONSUMEN REPEAT ORDER';
+}
+const setHideSrvEl = document.getElementById('setHideServiceMode');
+if (setHideSrvEl) {
+setHideSrvEl.checked = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
+}
+const setHideSrvTabEl = document.getElementById('setHideServiceTab');
+if (setHideSrvTabEl) {
+setHideSrvTabEl.checked = typeof window.isHideServiceTab === 'function' ? window.isHideServiceTab() : false;
 }
 window.populateNotaSettingsForm();
 if (window.refreshCapPreviewImgs) window.refreshCapPreviewImgs();
@@ -31735,6 +31838,95 @@ const targetPane = document.getElementById(`setPane-${tabName}`);
 if (targetBtn) targetBtn.classList.add('active');
 if (targetPane) targetPane.classList.add('active');
 };
+window.isHideServiceMode = function() {
+const p = window.pengaturanToko || {};
+return p.hideServiceMode !== undefined ? Boolean(p.hideServiceMode) : true;
+};
+window.isHideServiceTab = function() {
+const p = window.pengaturanToko || {};
+return Boolean(p.hideServiceTab);
+};
+window.handleClickTopCard4 = function() {
+if (window.isHideServiceMode()) {
+if (typeof window.activateMainTabById === 'function') {
+window.activateMainTabById('tab-laporan');
+}
+if (typeof window.showToast === 'function') {
+window.showToast('🗓️ Membuka Laporan Keuangan Bulan Ini', 'info');
+}
+} else if (typeof window.filterJurnalBySektorCuan === 'function') {
+window.filterJurnalBySektorCuan('SEKTOR_SERVICE');
+}
+};
+window.handleClickTopCard6 = function() {
+if (window.isHideServiceMode()) {
+if (typeof window.toggleSaldoSidebar === 'function') {
+window.toggleSaldoSidebar();
+}
+} else if (typeof window.bukaMenuManajemenSparepart === 'function') {
+window.bukaMenuManajemenSparepart();
+} else if (typeof window.activateMainTabById === 'function') {
+window.activateMainTabById('tab-service');
+}
+};
+window.syncHideServiceModeUI = function() {
+const hideSrv = window.isHideServiceMode();
+const hideTab = window.isHideServiceTab();
+const card4 = document.getElementById('topCardCuanService');
+const card4Icon = document.getElementById('topCardCuanServiceIcon');
+const card4Lbl = document.getElementById('topCardCuanServiceLbl');
+if (card4 && card4Icon && card4Lbl) {
+if (hideSrv) {
+card4.style.borderTop = '3px solid #4F46E5';
+card4Icon.title = 'Cuan Bulan Ini';
+card4Icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg>';
+card4Lbl.style.color = '#4338CA';
+card4Lbl.innerHTML = '<span class="kpi-inline-emoji">🗓️ </span>CUAN BULAN INI <span id="badgeFilterSektorService" style="display:none; font-size:8.5px; background:#9333EA; color:#FFF; padding:1px 4px; border-radius:4px; margin-left:3px;">AKTIF</span>';
+} else {
+card4.style.borderTop = '3px solid #9333EA';
+card4.title = 'Klik untuk memfilter Jurnal Harian: Kategori SERVICE';
+card4Icon.title = 'Cuan Service';
+card4Icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>';
+card4Lbl.style.color = '#7E22CE';
+card4Lbl.innerHTML = '<span class="kpi-inline-emoji">🛠️ </span>CUAN SERVICE <span id="badgeFilterSektorService" style="display:none; font-size:8.5px; background:#9333EA; color:#FFF; padding:1px 4px; border-radius:4px; margin-left:3px;">AKTIF</span>';
+}
+}
+const card6 = document.getElementById('cardTopModalSparepart');
+const card6Icon = document.getElementById('cardTopModalSparepartIcon');
+const card6Lbl = document.getElementById('cardTopModalSparepartLbl');
+if (card6 && card6Icon && card6Lbl) {
+if (hideSrv) {
+card6.style.borderTop = '3px solid #059669';
+card6Icon.title = 'Saldo Laci Tunai';
+card6Icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>';
+card6Lbl.style.color = '#047857';
+card6Lbl.innerHTML = '<span class="kpi-inline-emoji">💵 </span>SALDO LACI';
+} else {
+card6.style.borderTop = '3px solid #0D9488';
+card6Icon.title = 'Modal Sparepart Belum Cair';
+card6Icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>';
+card6Lbl.style.color = '#0D9488';
+card6Lbl.innerHTML = '<span class="kpi-inline-emoji">🔧 </span>MODAL SPAREPART';
+}
+}
+const navSrvBtns = document.querySelectorAll('.nav-item.nav-service');
+navSrvBtns.forEach(btn => {
+btn.style.display = hideTab ? 'none' : '';
+});
+if (hideTab) {
+const srvTabEl = document.getElementById('tab-service');
+if (srvTabEl && srvTabEl.classList.contains('active') && typeof window.activateMainTabById === 'function') {
+window.activateMainTabById('tab-kasir');
+}
+}
+if (window._lastAppliedHideSrvMode !== undefined && window._lastAppliedHideSrvMode !== hideSrv) {
+window._lastAppliedHideSrvMode = hideSrv;
+if (typeof window.initDropdowns === 'function') window.initDropdowns();
+if (typeof window.renderAll === 'function') window.renderAll();
+} else {
+window._lastAppliedHideSrvMode = hideSrv;
+}
+};
 window.applyPengaturanTokoKeUI = function() {
 const p = window.pengaturanToko || {};
 const defaultBranchName = window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
@@ -31776,6 +31968,9 @@ loginLogoBox.innerHTML = `<img src="${p.logoUrl}" style="width:100%; height:100%
 } else {
 loginLogoBox.innerHTML = DEFAULT_HEADER_LOGO_SVG;
 }
+}
+if (typeof window.syncHideServiceModeUI === 'function') {
+window.syncHideServiceModeUI();
 }
 if (window.updateDynamicManifest) {
 window.updateDynamicManifest();
@@ -31973,6 +32168,8 @@ const alamat = document.getElementById('setAlamatToko').value.trim();
 const kontak = document.getElementById('setKontakToko').value.trim();
 const waOwner = (document.getElementById('setWaOwner')?.value || '').trim();
 const teksBerjalan = (document.getElementById('setTeksBerjalan')?.value || '').trim();
+const hideSrvEl = document.getElementById('setHideServiceMode');
+const hideSrvTabEl = document.getElementById('setHideServiceTab');
 if (!nama) {
 window.showSettingBanner("⚠️ Nama toko wajib diisi!", true);
 window.showToast("Nama toko wajib diisi!", "error");
@@ -31983,13 +32180,17 @@ window.pengaturanToko.alamatToko = alamat;
 window.pengaturanToko.kontakToko = kontak;
 window.pengaturanToko.waOwner = waOwner;
 window.pengaturanToko.teksBerjalan = teksBerjalan;
+if (hideSrvEl) window.pengaturanToko.hideServiceMode = Boolean(hideSrvEl.checked);
+if (hideSrvTabEl) window.pengaturanToko.hideServiceTab = Boolean(hideSrvTabEl.checked);
 localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko));
 window.saveToFirebaseNode('pengaturan', window.pengaturanToko);
 window.applyPengaturanTokoKeUI();
-window.catatLogAktivitas('PENGATURAN TOKO', `Memperbarui identitas & pengumuman toko: ${nama}`);
+if (typeof window.initDropdowns === 'function') window.initDropdowns();
+if (typeof window.renderAll === 'function') window.renderAll();
+window.catatLogAktivitas('PENGATURAN TOKO', `Memperbarui identitas & tampilan kasir toko: ${nama}`);
 window.flashButtonSuccess('btnSimpanIdentitas', '✅ TERSIMPAN!', '💾 SIMPAN PERUBAHAN');
-window.showSettingBanner(`✅ Identitas & teks berjalan toko "${nama}" berhasil disimpan & langsung aktif!`);
-window.showToast(`✅ Pengaturan identitas & teks berjalan berhasil disimpan!`, 'success');
+window.showSettingBanner(`✅ Pengaturan toko "${nama}" berhasil disimpan & langsung aktif!`);
+window.showToast(`✅ Pengaturan toko & tampilan kasir berhasil disimpan!`, 'success');
 };
 window.simpanPengaturanPrinter = function(e) {
 e.preventDefault();
@@ -39774,9 +39975,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v3.6';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612190415);
-    window.APP_BUILD_CHANGELOG = 'Tema Hijau Emerald: Header & Sidebar gradasi Biru-Hijau-Kuning dengan ornamen ikon pembukuan & tombol glass modern';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.19-v3.7';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612191745);
+    window.APP_BUILD_CHANGELOG = 'Mode Pisah Service: sembunyikan KAS SERVICE & SPAREPART dari kasir + ganti KPI atas menjadi CUAN BULAN INI & SALDO LACI';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
