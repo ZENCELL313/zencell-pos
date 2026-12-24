@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.23-v4.2">
-<meta name="zencell-app-build-ts" content="202612231710">
+<meta name="zencell-app-version" content="2026.12.23-v4.3">
+<meta name="zencell-app-build-ts" content="202612231740">
 <script>
 (function() {
   try {
@@ -1813,17 +1813,24 @@ touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-
 .fab-sub-menu {
 position: absolute; bottom: calc(100% + 10px); right: 0;
 display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
-opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(15px); transition: all 0.22s ease;
+opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(12px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.fab-sub-menu::after {
+content: ''; position: absolute; left: -12px; right: -8px; top: 100%; height: 18px;
 }
 .fab-container.fab-align-left .fab-sub-menu { left: 0; right: auto; align-items: flex-start; }
 .fab-container.fab-align-left .fab-item { flex-direction: row-reverse; }
-.fab-container.fab-open-down .fab-sub-menu { top: calc(100% + 10px); bottom: auto; transform: translateY(-15px); }
-.fab-container.show .fab-sub-menu { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.fab-container.fab-open-down .fab-sub-menu { top: calc(100% + 10px); bottom: auto; transform: translateY(-12px); }
+.fab-container.fab-open-down .fab-sub-menu::after { top: auto; bottom: 100%; height: 18px; }
+.fab-container.show .fab-sub-menu { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
 .fab-item {
 display: flex; align-items: center; gap: 8px; background: var(--card); color: var(--text);
 padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 font-size: 11.5px; font-weight: bold; cursor: pointer; text-decoration: none; white-space: nowrap;
+transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
+.fab-item:hover { transform: translateX(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.22); }
+.fab-container.fab-align-left .fab-item:hover { transform: translateX(3px); }
 .fab-item span.icon-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 14px; }
 .bottom-nav {
 position: fixed; bottom: 6px; left: 0; right: 0;
@@ -4622,20 +4629,39 @@ body.theme-dark .zc-aksi-trigger.is-open {
   left: -9999px;
   z-index: 99998;
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: nowrap;
-  padding: 6px 7px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 112px;
+  padding: 6px;
   border-radius: 12px;
   background: linear-gradient(145deg, rgba(15, 23, 42, 0.97) 0%, rgba(30, 41, 59, 0.96) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  box-shadow: 0 16px 36px -8px rgba(2, 6, 23, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  box-shadow: 0 16px 36px -8px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(6px, 0, 0) scale(0.96);
+  transform: translate3d(0, 8px, 0) scale(0.96);
+  transform-origin: bottom right;
   transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.16s;
   font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
+}
+#zcFloatingAksiDock::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 100%;
+  height: 14px;
+}
+#zcFloatingAksiDock.open-down {
+  transform: translate3d(0, -8px, 0) scale(0.96);
+  transform-origin: top right;
+}
+#zcFloatingAksiDock.open-down::after {
+  top: auto;
+  bottom: 100%;
+  height: 14px;
 }
 #zcFloatingAksiDock.show {
   opacity: 1;
@@ -4645,14 +4671,15 @@ body.theme-dark .zc-aksi-trigger.is-open {
   transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 .zc-dock-btn {
+  width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 8px;
-  height: 30px;
-  padding: 0 9px;
+  height: 29px;
+  padding: 0 10px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4.5px;
+  justify-content: flex-start;
+  gap: 6px;
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 800;
@@ -4664,12 +4691,12 @@ body.theme-dark .zc-aksi-trigger.is-open {
   transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
 }
 .zc-dock-btn:hover {
-  transform: translateY(-1.5px);
+  transform: translateX(-2px);
   filter: brightness(1.12);
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
 }
 .zc-dock-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 .zc-dock-btn svg {
   width: 13px;
@@ -4688,9 +4715,7 @@ body.theme-dark .zc-aksi-trigger.is-open {
 .zc-dock-btn.tone-red { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); border-color: rgba(252, 165, 165, 0.45); }
 @media (max-width: 640px) {
   #zcFloatingAksiDock {
-    flex-wrap: wrap;
     max-width: calc(100vw - 20px);
-    justify-content: center;
   }
 }
 </style>
@@ -5765,7 +5790,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.23-v4.2</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.23-v4.3</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -6105,7 +6130,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 </div>
 </div>
 <div class="fab-container" id="fabContainer">
-<button class="fab-main" id="fabMainBtn" onclick="toggleFabMenu()" title="Menu Cepat (Bisa ditahan &amp; digeser)">+</button>
+<button class="fab-main" id="fabMainBtn" onclick="toggleFabMenu()" title="Menu Cepat (Arahkan mouse untuk buka • Tahan untuk geser)">+</button>
 <div class="fab-sub-menu">
 <div class="fab-item" onclick="closeFabMenu(); openModalKasir();">
 <span>Input Transaksi Kasir</span>
@@ -14176,14 +14201,41 @@ lines.join('\n') + `\n` +
 const waTarget = window.pengaturanToko?.waOwner || window.pengaturanToko?.kontakToko || '';
 window.kirimPesanWa(waTarget, text);
 };
+window.openFabMenu = function() {
+if (window._fabJustDragged) return;
+const container = document.getElementById('fabContainer');
+const btn = document.getElementById('fabMainBtn');
+if (!container || !btn || container.classList.contains('dragging')) return;
+if (window._fabHoverTimer) { clearTimeout(window._fabHoverTimer); window._fabHoverTimer = null; }
+const rect = container.getBoundingClientRect();
+const centerX = rect.left + (rect.width / 2);
+const centerY = rect.top + (rect.height / 2);
+container.classList.toggle('fab-align-left', centerX < window.innerWidth * 0.45);
+container.classList.toggle('fab-open-down', centerY < 210);
+container.classList.add('show');
+btn.classList.add('active');
+};
 window.toggleFabMenu = function() {
 if (window._fabJustDragged) return;
-document.getElementById('fabContainer').classList.toggle('show');
-document.getElementById('fabMainBtn').classList.toggle('active');
+const container = document.getElementById('fabContainer');
+const btn = document.getElementById('fabMainBtn');
+if (!container || !btn) return;
+// Jika baru saja dibuka otomatis oleh hover mouse (<350ms), klik tidak langsung menutupnya
+if (container.classList.contains('show') && (Date.now() - (window._fabLastHoverOpenTs || 0)) < 350) {
+return;
+}
+if (container.classList.contains('show')) {
+window.closeFabMenu();
+} else {
+window.openFabMenu();
+}
 };
 window.closeFabMenu = function() {
-document.getElementById('fabContainer').classList.remove('show');
-document.getElementById('fabMainBtn').classList.remove('active');
+if (window._fabHoverTimer) { clearTimeout(window._fabHoverTimer); window._fabHoverTimer = null; }
+const container = document.getElementById('fabContainer');
+const btn = document.getElementById('fabMainBtn');
+if (container) container.classList.remove('show');
+if (btn) btn.classList.remove('active');
 };
 window.initDraggableFab = function() {
 const container = document.getElementById('fabContainer');
@@ -14234,6 +14286,24 @@ applyPosition(Number(saved.x), Number(saved.y), false);
 }
 }
 } catch (err) {}
+// Buka otomatis saat kursor mouse menyentuh tombol floating input transaksi (tanpa perlu klik di desktop)
+container.addEventListener('pointerenter', (ev) => {
+if (ev.pointerType && ev.pointerType !== 'mouse') return;
+if (window._fabJustDragged || container.classList.contains('dragging')) return;
+if (window._fabHoverTimer) { clearTimeout(window._fabHoverTimer); window._fabHoverTimer = null; }
+const wasOpen = container.classList.contains('show');
+window.openFabMenu();
+if (!wasOpen) window._fabLastHoverOpenTs = Date.now();
+});
+container.addEventListener('pointerleave', (ev) => {
+if (ev.pointerType && ev.pointerType !== 'mouse') return;
+if (container.classList.contains('dragging')) return;
+if (window._fabHoverTimer) clearTimeout(window._fabHoverTimer);
+window._fabHoverTimer = setTimeout(() => {
+window._fabHoverTimer = null;
+window.closeFabMenu();
+}, 240);
+});
 let isPointerDown = false;
 let hasMoved = false;
 let pointerIdActive = null;
@@ -14283,7 +14353,7 @@ container.classList.remove('dragging');
 const rect = container.getBoundingClientRect();
 applyPosition(rect.left, rect.top, true);
 window._fabJustDragged = true;
-setTimeout(() => { window._fabJustDragged = false; }, 160);
+setTimeout(() => { window._fabJustDragged = false; }, 220);
 }
 };
 btn.addEventListener('pointerdown', onPointerDown);
@@ -40535,9 +40605,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.23-v4.2';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612231710);
-    window.APP_BUILD_CHANGELOG = 'Perbaikan Tabel Stok Anti Terpotong di Monitor 24-Inch + Ikon Aksi Melayang Otomatis Saat Hover Mouse di Rekapan Stok, Kasir, Piutang, & Servis';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.23-v4.3';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612231740);
+    window.APP_BUILD_CHANGELOG = 'Menu Floating Aksi Tabel Muncul Vertikal ke Atas + Tombol Floating (+) Input Transaksi Otomatis Terbuka Saat Disentuh Mouse';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
@@ -41369,7 +41439,8 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             dock.appendChild(btn);
         });
 
-        // Ukur & posisikan presisi di sebelah kiri ikon (kompatibel dengan mode zoom layar)
+        // Ukur & posisikan presisi vertikal di ATAS ikon aksi (kompatibel dengan mode zoom layar)
+        dock.classList.remove('open-down');
         dock.style.left = '-9999px';
         dock.style.top = '-9999px';
         dock.classList.add('show');
@@ -41378,24 +41449,30 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
         const zRatio = (trigger.offsetWidth > 0 && tRect.width > 0) ? (tRect.width / trigger.offsetWidth) : 1;
         const tLeft = tRect.left / zRatio;
         const tTop = tRect.top / zRatio;
+        const tWidth = tRect.width / zRatio;
         const tHeight = tRect.height / zRatio;
 
         const dRect = dock.getBoundingClientRect();
-        const dW = (dRect.width || dock.offsetWidth || 220) / zRatio;
-        const dH = (dRect.height || dock.offsetHeight || 42) / zRatio;
+        const dW = (dRect.width || dock.offsetWidth || 124) / zRatio;
+        const dH = (dRect.height || dock.offsetHeight || 140) / zRatio;
         const vw = (window.innerWidth || document.documentElement.clientWidth || 1280) / zRatio;
         const vh = (window.innerHeight || document.documentElement.clientHeight || 720) / zRatio;
 
-        let leftPos = tLeft - dW - 6;
-        let topPos = tTop + (tHeight - dH) / 2;
+        // Sejajar kanan dengan ikon trigger agar tidak meluber ke tengah tabel
+        let leftPos = tLeft + tWidth - dW;
+        leftPos = Math.max(8, Math.min(vw - dW - 8, leftPos));
 
-        // Jika ruang di kiri tidak cukup (mis. layar sempit HP), taruh di atas/bawah trigger dan geser rapi dalam viewport
-        if (leftPos < 8) {
-            leftPos = Math.max(8, Math.min(vw - dW - 8, tLeft + (tRect.width / zRatio) - dW));
-            const tryAbove = tTop - dH - 6;
-            topPos = tryAbove >= 8 ? tryAbove : Math.min(vh - dH - 8, tTop + tHeight + 6);
-        } else {
-            topPos = Math.max(8, Math.min(vh - dH - 8, topPos));
+        // Prioritas utama muncul ke arah ATAS; jika ruang atas tidak cukup (baris paling atas), otomatis jatuh ke bawah
+        const aboveTop = tTop - dH - 7;
+        const belowTop = tTop + tHeight + 7;
+        let topPos = aboveTop;
+        if (aboveTop < 8) {
+            if (belowTop + dH <= vh - 8 || (vh - belowTop) > tTop) {
+                dock.classList.add('open-down');
+                topPos = Math.min(vh - dH - 8, belowTop);
+            } else {
+                topPos = Math.max(8, Math.min(vh - dH - 8, aboveTop));
+            }
         }
 
         dock.style.left = Math.round(leftPos) + 'px';
