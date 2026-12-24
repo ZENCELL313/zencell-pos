@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.23-v4.3">
-<meta name="zencell-app-build-ts" content="202612231740">
+<meta name="zencell-app-version" content="2026.12.23-v4.4">
+<meta name="zencell-app-build-ts" content="202612231830">
 <script>
 (function() {
   try {
@@ -5790,7 +5790,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.23-v4.3</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.23-v4.4</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -6579,6 +6579,9 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <div style="font-weight:800; font-size:11.5px; color:#1E293B; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
 <span id="titleFormOpFast">➕ Catat Operasional / Dana Talangan Baru</span>
 <button type="button" id="btnBatalEditOpFast" onclick="resetFormOpFast()" style="display:none; background:#E2E8F0; color:#334155; border:none; padding:2px 8px; border-radius:5px; font-size:10px; font-weight:700; cursor:pointer;">Batal Edit</button>
+</div>
+<div id="opFastLunasEditBanner" style="display:none; background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; border-radius:7px; padding:6px 9px; font-size:10px; font-weight:600; line-height:1.4; margin-bottom:8px;">
+🔒 <b>Mode Edit Data Lunas:</b> Anda bebas mengubah <b>Jenis</b> (Biaya Operasional ↔ Dana Talangan) &amp; <b>Keterangan</b> tanpa memengaruhi saldo kas/laci. Tanggal, Akun Kas, &amp; Nominal dikunci agar mutasi tetap sinkron (klik <b>↩️ Batal</b> dulu jika perlu ubah nominal).
 </div>
 <div class="row-3" style="gap:8px;">
 <div class="form-group" style="margin-bottom:6px;">
@@ -24130,7 +24133,21 @@ const titleEl = document.getElementById('titleFormOpFast');
 if (titleEl) titleEl.innerText = '➕ Catat Pengeluaran Operasional / Talangan Baru';
 const btnBatal = document.getElementById('btnBatalEditOpFast');
 if (btnBatal) btnBatal.style.display = 'none';
+if (window.setOpFastLunasLockState) window.setOpFastLunasLockState(false);
 if (window.onOpFastJenisChange) window.onOpFastJenisChange();
+};
+window.setOpFastLunasLockState = function(isLocked) {
+const locked = Boolean(isLocked);
+['opFastTgl', 'opFastSumber', 'opFastNomDisplay'].forEach(id => {
+const el = document.getElementById(id);
+if (!el) return;
+el.disabled = locked;
+el.style.background = locked ? '#E2E8F0' : '';
+el.style.opacity = locked ? '0.75' : '';
+el.style.cursor = locked ? 'not-allowed' : '';
+});
+const banner = document.getElementById('opFastLunasEditBanner');
+if (banner) banner.style.display = locked ? 'block' : 'none';
 };
 window.isPinjamanSementaraOperasional = function(op) {
 if (!op) return false;
@@ -24169,20 +24186,34 @@ const sumber = document.getElementById('opFastSumber')?.value || 'LACI';
 const nom = parseFloat(document.getElementById('opFastNom')?.value) || 0;
 const ket = (document.getElementById('opFastKet')?.value || '').trim().toUpperCase();
 let jenis = document.getElementById('opFastJenis')?.value || 'BIAYA_TOKO';
-if (jenis === 'BIAYA_TOKO' && /\b(ZEN\s*2|ZENCELL\s*2|PINJAM|TALANGAN|BON\s|KARYAWAN|OWNER\s*PAKAI|PRIBADI)\b/.test(ket)) {
+// Auto-deteksi kata kunci hanya untuk input BARU; saat mode EDIT, pilihan manual user wajib dipatuhi penuh
+if (!editId && jenis === 'BIAYA_TOKO' && /\b(ZEN\s*2|ZENCELL\s*2|PINJAM|TALANGAN|BON\s|KARYAWAN|OWNER\s*PAKAI|PRIBADI)\b/.test(ket)) {
 jenis = 'PINJAMAN_SEMENTARA';
 }
-if (!ket || nom <= 0) {
-window.showToast("⚠️ Lengkapi keperluan operasional dan nominal pengeluaran!", "error");
-return;
-}
 const nowTs = window.getNextUniqueTs();
+let toastMsg = '';
 if (editId) {
 const op = (window.operasionalList || []).find(x => String(x.id) === String(editId));
 if (!op) {
 window.showToast("Data operasional tidak ditemukan!", "error");
 return;
 }
+const isLunasEdit = op.status === 'LUNAS DIGANTI';
+if (!ket || (!isLunasEdit && nom <= 0)) {
+window.showToast("⚠️ Lengkapi keperluan operasional dan nominal pengeluaran!", "error");
+return;
+}
+const oldJenisLabel = (window.isPinjamanSementaraOperasional && window.isPinjamanSementaraOperasional(op)) ? 'Dana Talangan' : 'Biaya Operasional';
+const newJenisLabel = jenis === 'PINJAMAN_SEMENTARA' ? 'Dana Talangan' : 'Biaya Operasional';
+if (isLunasEdit) {
+// Khusus data LUNAS: hanya ubah Jenis & Keterangan agar saldo kas/laci & histori penggantian 100% aman
+op.ket = ket;
+op.jenis = jenis;
+op.updatedAt = nowTs;
+window.markLocalEntityEdited('operasional', op);
+window.catatLogAktivitas('EDIT OPERASIONAL (LUNAS)', `Mengubah data lunas "${ket}" (${window.formatRp(op.nominal)}) jenis: ${oldJenisLabel} → ${newJenisLabel}`);
+toastMsg = `✅ Data lunas "${ket}" diperbarui ke ${newJenisLabel}! Saldo kas tetap utuh & Laba Bersih otomatis menyesuaikan.`;
+} else {
 const oldSumber = op.sumber;
 op.isoDate = tgl;
 op.tgl = tgl;
@@ -24192,9 +24223,15 @@ op.ket = ket;
 op.jenis = jenis;
 op.updatedAt = nowTs;
 window.markLocalEntityEdited('operasional', op);
-window.catatLogAktivitas('EDIT OPERASIONAL', `Mengubah ${jenis === 'PINJAMAN_SEMENTARA' ? 'pinjaman sementara' : 'operasional'} "${ket}" menjadi ${window.formatRp(nom)} (sumber: ${sumber})`);
+window.catatLogAktivitas('EDIT OPERASIONAL', `Mengubah ${newJenisLabel} "${ket}" menjadi ${window.formatRp(nom)} (sumber: ${sumber})`);
 if (window.triggerBlinkMutasiAkun) window.triggerBlinkMutasiAkun([sumber, oldSumber, 'OPERASIONAL'], 10000);
+toastMsg = `✅ Perubahan ${newJenisLabel} "${ket}" (${window.formatRp(nom)}) berhasil disimpan!`;
+}
 } else {
+if (!ket || nom <= 0) {
+window.showToast("⚠️ Lengkapi keperluan operasional dan nominal pengeluaran!", "error");
+return;
+}
 const newOp = {
 id: nowTs,
 waktu: new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }).replace('.', ':'),
@@ -24214,17 +24251,16 @@ window.operasionalList.unshift(newOp);
 window.markLocalEntityEdited('operasional', newOp);
 window.catatLogAktivitas('CATAT OPERASIONAL', `Mencatat ${jenis === 'PINJAMAN_SEMENTARA' ? 'pinjaman sementara/talangan cabang' : 'operasional toko'} "${ket}" sebesar ${window.formatRp(nom)} ditalangi ${sumber}`);
 if (window.triggerBlinkMutasiAkun) window.triggerBlinkMutasiAkun([sumber, 'OPERASIONAL'], 10000);
+toastMsg = jenis === 'PINJAMAN_SEMENTARA'
+? `🤝 Pinjaman sementara ${window.formatRp(nom)} dicatat di akun OPERASIONAL (Modal 250Jt tetap pas & tidak memotong Laba Bersih)!`
+: `✅ Pengeluaran operasional ${window.formatRp(nom)} berhasil dicatat! Saldo ${sumber} ditalangi ke akun OPERASIONAL sehingga modal konter tetap pas.`;
 }
 window.saveToFirebaseNode('operasional', window.operasionalList);
 window.renderAll();
 window.resetFormOpFast();
 window.renderOpFastTable();
-window.showToast(
-jenis === 'PINJAMAN_SEMENTARA'
-? `🤝 Pinjaman sementara ${window.formatRp(nom)} dicatat di akun OPERASIONAL (Modal 250Jt tetap pas & tidak memotong Laba Bersih)!`
-: `✅ Pengeluaran operasional ${window.formatRp(nom)} berhasil dicatat! Saldo ${sumber} ditalangi ke akun OPERASIONAL sehingga modal konter tetap pas.`,
-"success"
-);
+if (window.renderLaporanOperasionalKonter) window.renderLaporanOperasionalKonter();
+window.showToast(toastMsg, "success");
 };
 window.getLiquidKasBankAccountsList = function() {
 const excludedUpper = ['PIUTANG', 'OPERASIONAL', 'SPAREPART', 'VOUCHER', 'SP', 'ACC'];
@@ -24324,6 +24360,7 @@ window.showToast("↩️ Status talangan dikembalikan ke BELUM DIGANTI", "warn")
 window.editOperasionalFast = function(opId) {
 const op = (window.operasionalList || []).find(x => String(x.id) === String(opId));
 if (!op) return;
+const isLunas = op.status === 'LUNAS DIGANTI';
 document.getElementById('editOpFastId').value = op.id;
 document.getElementById('opFastTgl').value = op.isoDate || op.tgl || window.getTodayIso();
 const selSumber = document.getElementById('opFastSumber');
@@ -24335,16 +24372,30 @@ const selJenis = document.getElementById('opFastJenis');
 if (selJenis) {
 selJenis.value = (window.isPinjamanSementaraOperasional && window.isPinjamanSementaraOperasional(op)) ? 'PINJAMAN_SEMENTARA' : 'BIAYA_TOKO';
 }
+if (window.setOpFastLunasLockState) window.setOpFastLunasLockState(isLunas);
+if (window.onOpFastJenisChange) window.onOpFastJenisChange();
 const titleEl = document.getElementById('titleFormOpFast');
-if (titleEl) titleEl.innerText = `✏️ Edit Catatan Operasional / Talangan (${op.ket})`;
+if (titleEl) {
+titleEl.innerText = isLunas
+? `✏️ Edit Jenis / Keterangan (Data Lunas): ${op.ket}`
+: `✏️ Edit Catatan Operasional / Talangan (${op.ket})`;
+}
 const btnBatal = document.getElementById('btnBatalEditOpFast');
 if (btnBatal) btnBatal.style.display = 'inline-block';
 const btnSubmit = document.getElementById('btnSubmitOpFast');
 if (btnSubmit) {
-btnSubmit.innerText = '💾 Simpan Perubahan';
+btnSubmit.innerText = isLunas ? '💾 Simpan Perubahan Jenis' : '💾 Simpan Perubahan';
 btnSubmit.style.background = '#0284C7';
 }
+const formEl = document.getElementById('formOpFast');
+if (formEl && formEl.scrollIntoView) {
+try { formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+}
+if (isLunas) {
+document.getElementById('opFastJenis')?.focus();
+} else {
 document.getElementById('opFastNomDisplay')?.focus();
+}
 };
 window.hapusOperasionalFast = function(opId) {
 const op = (window.operasionalList || []).find(x => String(x.id) === String(opId));
@@ -24393,7 +24444,8 @@ const statusBadge = isLunas
 ? `<span style="background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; padding:2px 6px; border-radius:4px; font-weight:800; font-size:9.5px; display:inline-block;">🟢 SUDAH DIGANTI</span><br><small style="color:#16A34A; font-size:9px;">ke ${o.sumberDiganti || o.sumber || 'LACI'}${o.tglDiganti ? ' (' + window.formatTanggalDDMMYY(o.tglDiganti) + ')' : ''}</small>`
 : `<span style="background:#FEE2E2; color:#B91C1C; border:1px solid #FCA5A5; padding:2px 6px; border-radius:4px; font-weight:800; font-size:9.5px; display:inline-block;">🔴 BELUM DIGANTI</span>`;
 const actionBtns = isLunas
-? `<div style="display:flex; gap:3px; justify-content:center;">
+? `<div style="display:flex; gap:3px; justify-content:center; align-items:center;">
+                           <button type="button" onclick="editOperasionalFast('${o.id}')" title="Edit Jenis (Biaya Operasional / Dana Talangan) &amp; Keterangan" style="background:#F59E0B; color:#FFF; border:none; padding:2.5px 6px; border-radius:4px; font-size:9.5px; font-weight:800; cursor:pointer;">✏️ Edit</button>
                            <button type="button" onclick="batalGantiOperasionalOwner('${o.id}')" title="Batalkan Penggantian" style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:2.5px 6px; border-radius:4px; font-size:9.5px; font-weight:700; cursor:pointer;">↩️ Batal</button>
                            <button type="button" onclick="hapusOperasionalFast('${o.id}')" title="Hapus" style="background:#FEE2E2; color:#DC2626; border:none; padding:2.5px 6px; border-radius:4px; font-size:9.5px; font-weight:700; cursor:pointer;">🗑️</button>
                        </div>`
@@ -40605,9 +40657,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.23-v4.3';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612231740);
-    window.APP_BUILD_CHANGELOG = 'Menu Floating Aksi Tabel Muncul Vertikal ke Atas + Tombol Floating (+) Input Transaksi Otomatis Terbuka Saat Disentuh Mouse';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.23-v4.4';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612231830);
+    window.APP_BUILD_CHANGELOG = 'Mode Edit Jenis (Biaya Operasional ↔ Dana Talangan) & Keterangan pada Data Operasional Lunas Tanpa Mengubah Saldo Kas';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
