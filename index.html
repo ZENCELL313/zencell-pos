@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.23-v4.4">
-<meta name="zencell-app-build-ts" content="202612231830">
+<meta name="zencell-app-version" content="2026.12.24-v4.5">
+<meta name="zencell-app-build-ts" content="202612241727">
 <script>
 (function() {
   try {
@@ -5790,7 +5790,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.23-v4.4</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.24-v4.5</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -28607,11 +28607,6 @@ sidebarContent.innerHTML = `
                             <span>💵 Kas &amp; Bank Cair:</span>
                             <b>${window.formatRp(sbKasCair)}</b>
                         </div>
-                        ${sbStokOpnameVal !== 0 ? `
-                        <div class="sidebar-sum-row sum-stok">
-                            <span>📦 Stok (VCR/SP/ACC):</span>
-                            <b>${window.formatRp(sbStokOpnameVal)}</b>
-                        </div>` : ''}
                         ${sbSparepartVal > 0 ? `
                         <div class="sidebar-sum-row sum-part">
                             <span>🔧 Stok Sparepart:</span>
@@ -28621,11 +28616,6 @@ sidebarContent.innerHTML = `
                             <span>TOTAL SALDO:</span>
                             <span>${window.formatRp(sumAkhirSb)}</span>
                         </div>
-                        ${hideSrvModeMain && hiddenServiceSbTotal !== 0 ? `
-                        <div style="margin-top:5px; padding:5px 8px; border-radius:7px; background:#F8FAFC; border:1px dashed #CBD5E1; color:#475569; font-size:9.8px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <span>🛠️ Service &amp; Part disembunyikan:</span>
-                            <b style="white-space:nowrap;">${window.formatRp(hiddenServiceSbTotal)}</b>
-                        </div>` : ''}
                         <div id="sidebarSeaBankBungaBox"></div>
                         <div onclick="openModalKoreksiSaldo()" style="margin-top:6px; padding:7px 9px; border-radius:8px; background:#F5F3FF; border:1.5px solid #C4B5FD; color:#5B21B6; font-size:10.5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                             <b style="font-size:10.5px;">⚖️ Koreksi / Samakan Saldo Riil</b>
@@ -40657,9 +40647,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.23-v4.4';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612231830);
-    window.APP_BUILD_CHANGELOG = 'Mode Edit Jenis (Biaya Operasional ↔ Dana Talangan) & Keterangan pada Data Operasional Lunas Tanpa Mengubah Saldo Kas';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.24-v4.5';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612241727);
+    window.APP_BUILD_CHANGELOG = 'Penyederhanaan Ringkasan Menu Cek Saldo (Hapus Baris Stok VCR/SP/ACC & Catatan Service/Part Disembunyikan)';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
