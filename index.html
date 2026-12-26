@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.24-v4.5">
-<meta name="zencell-app-build-ts" content="202612241727">
+<meta name="zencell-app-version" content="2026.12.25-v4.7">
+<meta name="zencell-app-build-ts" content="202612252020">
 <script>
 (function() {
   try {
@@ -5790,7 +5790,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.24-v4.5</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.25-v4.7</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -8567,7 +8567,7 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <div class="row-3">
 <div class="form-group" style="margin-bottom:6px;">
 <label>Nama Akun Baru *</label>
-<input type="text" id="cfgTambahNamaAkun" class="form-control" placeholder="Cth: BSI / SHOPEEPAY / KAS 2">
+<input type="text" id="cfgTambahNamaAkun" class="form-control" placeholder="Cth: BSI / DANA SRI / PULSAKU">
 </div>
 <div class="form-group" style="margin-bottom:6px;">
 <label>Saldo Awal (Rp)</label>
@@ -8579,6 +8579,15 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <input type="text" id="cfgTambahBatasMinDisplay" class="form-control" placeholder="0" inputmode="decimal" pattern="[0-9.]*" oninput="formatNominal(this, 'cfgTambahBatasMin')">
 <input type="hidden" id="cfgTambahBatasMin" value="0">
 </div>
+</div>
+<div class="form-group" style="margin-bottom:8px;">
+<label>Jenis / Sifat Akun *</label>
+<select id="cfgTambahTipeAkun" class="form-control" style="font-weight:700;">
+<option value="KAS_BANK">💵 Bank / E-Wallet Biasa (Bebas Masuk &amp; Keluar)</option>
+<option value="SERVER">📡 Server Pulsa / Kuota (Khusus Keluar Modal &amp; Bonus)</option>
+<option value="QRIS">📱 QRIS / Pencairan (Masuk Saja, Cair via Pindah Saldo)</option>
+<option value="KOMISI_EDC">💳 Komisi EDC / Agen (Khusus T EDC &amp; Bonus)</option>
+</select>
 </div>
 <div style="display:flex; gap:8px; margin-top:4px;">
 <button type="button" class="btn" onclick="tambahAkunSaldoBaru()" style="background:#059669; flex:1; font-weight:800; padding:7px 12px; font-size:11.5px;">✅ Simpan Akun Baru</button>
@@ -8593,7 +8602,18 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 <div class="form-group">
 <label>Ganti Nama Akun</label>
 <input type="text" id="cfgNamaBaru" class="form-control" placeholder="NAMA BARU AKUN...">
+<small style="display:block; margin-top:3px; font-size:9.5px; color:#64748B; line-height:1.3;">💡 Ganti nama mengubah seluruh riwayat lama. Jika ganti kasir/rekening baru agar riwayat terpisah, gunakan <b>➕ Tambah Akun Baru</b>.</small>
 </div>
+</div>
+<div class="form-group" style="margin-bottom:8px;">
+<label>Jenis / Sifat Akun</label>
+<select id="cfgTipeAkun" class="form-control" style="font-weight:700;">
+<option value="KAS_BANK">💵 Bank / E-Wallet Biasa (Bebas Masuk &amp; Keluar)</option>
+<option value="SERVER">📡 Server Pulsa / Kuota (Khusus Keluar Modal &amp; Bonus)</option>
+<option value="QRIS">📱 QRIS / Pencairan (Masuk Saja, Cair via Pindah Saldo)</option>
+<option value="KOMISI_EDC">💳 Komisi EDC / Agen (Khusus T EDC &amp; Bonus)</option>
+<option value="CORE_SYSTEM" hidden>🔒 Akun Sistem Inti (Rumus Otomatis)</option>
+</select>
 </div>
 <div class="row-2">
 <div class="form-group">
@@ -10304,7 +10324,7 @@ if (ketUp.includes('TOKEN') || ketUp.includes('PPOB') || ketUp.includes('LISTRIK
 return 'TOPUP';
 };
 window.STANDARD_SALDO_ORDER_Z1 = [
-'LACI', 'KAS SERVICE', 'SPAREPART', 'BRI', 'BCA', 'MANDIRI', 'BNI', 'SEA FINA', 'SEA ECA', 'PIUTANG', 'OPERASIONAL',
+'LACI', 'KAS SERVICE', 'SPAREPART', 'BRI', 'BCA', 'MANDIRI', 'BSI', 'SEA FINA', 'SEA ECA', 'PIUTANG', 'OPERASIONAL',
 'GOPAY', 'QRIS', 'DANA FINA', 'DANA AA', 'OVO',
 'O KUOTA', 'PROPANA', 'DIGIPOS', 'RITA', 'SIDIVA', 'SIMPEL',
 'VOUCHER', 'SP', 'ACC', 'KOMISI EDC'
@@ -10319,14 +10339,40 @@ window.STANDARD_SALDO_ORDER = window.ACTIVE_CABANG === '2'
 ? window.STANDARD_SALDO_ORDER_Z2.slice()
 : window.STANDARD_SALDO_ORDER_Z1.slice();
 window.REMOVED_SALDO_ACCOUNTS = new Set(['NOBU']);
-window.CORE_LOCKED_SALDO_ACCOUNTS = ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC'];
+window.CORE_LOCKED_SALDO_ACCOUNTS = ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART'];
+window.DEFAULT_SERVER_SALDO_NAMES = ['O KUOTA', 'ORDER KUOTA', 'RITA', 'SIDIVA', 'SIMPEL', 'PROPANA', 'DIGIPOS'];
+window.getTipeAkunSaldo = function(namaAkun) {
+const up = String(namaAkun || '').trim().toUpperCase();
+if (!up) return 'KAS_BANK';
+if ((window.CORE_LOCKED_SALDO_ACCOUNTS || []).includes(up)) return 'CORE_SYSTEM';
+const map = (window.pengaturanToko && window.pengaturanToko.akunTipeMap && typeof window.pengaturanToko.akunTipeMap === 'object')
+? window.pengaturanToko.akunTipeMap
+: null;
+if (map && map[up] && ['KAS_BANK', 'SERVER', 'QRIS', 'KOMISI_EDC'].includes(map[up])) {
+return map[up];
+}
+if ((window.DEFAULT_SERVER_SALDO_NAMES || []).includes(up)) return 'SERVER';
+if (up === 'KOMISI EDC') return 'KOMISI_EDC';
+if (up === 'QRIS' || up === 'QRIS (PIPIT)' || up.startsWith('QRIS ')) return 'QRIS';
+return 'KAS_BANK';
+};
+window.extractSaldoListArray = function(rawList) {
+if (Array.isArray(rawList)) return rawList;
+if (rawList && typeof rawList === 'object') {
+return Object.keys(rawList)
+.sort((a, b) => Number(a) - Number(b))
+.map(k => rawList[k]);
+}
+return [];
+};
 window.normalizeSaldoListOrder = function(rawList) {
-if (!Array.isArray(rawList) || rawList.length === 0) {
+const arr = window.extractSaldoListArray(rawList);
+if (arr.length === 0) {
 return window.STANDARD_SALDO_ORDER.slice();
 }
 const result = [];
 const seen = new Set();
-rawList.forEach(item => {
+arr.forEach(item => {
 let s = String(item || '').trim().toUpperCase();
 if (!s) return;
 if (s === 'AMARTHA') s = 'KOMISI EDC';
@@ -10363,9 +10409,6 @@ if (idxEdcNow !== -1) result.splice(idxEdcNow, 0, stokAcc);
 else result.push(stokAcc);
 }
 });
-if (!result.includes('KOMISI EDC')) {
-result.push('KOMISI EDC');
-}
 return result;
 };
 window.cleanMasterSaldoAwalAgainstActiveList = function(rawSaldoAwal, activeSaldoList, defaultSaldoMap, hasCustomList) {
@@ -10414,7 +10457,7 @@ window.DEFAULT_SALDO_AWAL_Z1 = {
 'BRI': 14217909,
 'BCA': 14004602,
 'MANDIRI': 0,
-'BNI': 0,
+'BSI': 0,
 'SEA FINA': 72463,
 'SEA ECA': 9745056,
 'PIUTANG': 0,
@@ -11646,12 +11689,11 @@ localStorage.setItem('zencell_seed_version', window.Z2_SEED_VERSION);
 if (window.ACTIVE_CABANG === '2') {
 localStorage.setItem('zencell_seed_version', window.Z2_SEED_VERSION);
 }
-const rawCustomArrAll = Array.isArray(data.saldoListCustom)
-? data.saldoListCustom.map(s => String(s || '').trim().toUpperCase())
-: [];
+const rawCustomSource = window.extractSaldoListArray ? window.extractSaldoListArray(data.saldoListCustom) : (Array.isArray(data.saldoListCustom) ? data.saldoListCustom : []);
+const rawCustomArrAll = rawCustomSource.map(s => String(s || '').trim().toUpperCase()).filter(Boolean);
 const hasSavedCustomList = rawCustomArrAll.length > 0;
 if (hasSavedCustomList) {
-window.saldoList = window.normalizeSaldoListOrder(data.saldoListCustom);
+window.saldoList = window.normalizeSaldoListOrder(rawCustomSource);
 } else {
 window.saldoList = window.STANDARD_SALDO_ORDER.slice();
 }
@@ -11715,7 +11757,7 @@ window.masterSaldoAwal['KAS SERVICE'] = data.isExplicitZeroSaldoAwal === true
 : Number((data.saldoAwal && data.saldoAwal['NOBU'] !== undefined) ? data.saldoAwal['NOBU'] : (window.DEFAULT_SALDO_AWAL['KAS SERVICE'] || 0));
 needsResyncMap.saldoAwal = true;
 }
-if (window.masterSaldoAwal['KOMISI EDC'] === undefined) {
+if (window.saldoList.includes('KOMISI EDC') && window.masterSaldoAwal['KOMISI EDC'] === undefined) {
 window.masterSaldoAwal['KOMISI EDC'] = data.isExplicitZeroSaldoAwal === true
 ? 0
 : Number(window.DEFAULT_SALDO_AWAL['KOMISI EDC'] || 0);
@@ -17963,10 +18005,11 @@ if (window.syncKasirAkunDropdownRestrictions) window.syncKasirAkunDropdownRestri
 if (window.hitungCuan) window.hitungCuan();
 if (window.cekValidasiPasanganNominalAkunUI) window.cekValidasiPasanganNominalAkunUI();
 if (window.cekValidasiAturanAkunUI) window.cekValidasiAturanAkunUI();
-window.showToast("🎁 Mode Bonus / Komisi / Bunga aktif: Akun Server (DIGIPOS, SIDIVA, SIMPEL, RITA, O KUOTA, PROPANA, KOMISI EDC) kini terbuka di Akun Masuk, Modal Rp 0, dan 0 Pelanggan (0 ORG).", "info");
+window.showToast("🎁 Mode Bonus / Komisi / Bunga aktif: Akun Server & Komisi kini terbuka di Akun Masuk, Modal Rp 0, dan 0 Pelanggan (0 ORG).", "info");
 } else {
 if (chkCust) chkCust.checked = true;
-const serverSet = new Set((window.ATURAN_AKUN_KASIR?.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim()));
+const dynRules = window.getDynamicAturanAkunKasir ? window.getDynamicAturanAkunKasir() : (window.ATURAN_AKUN_KASIR || {});
+const serverSet = new Set((dynRules.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim()));
 ['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2'].forEach(id => {
 const el = document.getElementById(id);
 if (el && serverSet.has(String(el.value || '').toUpperCase().trim())) {
@@ -18792,7 +18835,11 @@ nodesToSync.saldoAwal = window.masterSaldoAwal;
 }
 }
 if (Array.isArray(state.saldoList) && state.saldoList.length > 0) {
-window.saldoList = window.normalizeSaldoListOrder ? window.normalizeSaldoListOrder(state.saldoList) : state.saldoList;
+const nextList = window.normalizeSaldoListOrder ? window.normalizeSaldoListOrder(state.saldoList) : state.saldoList;
+if (JSON.stringify(window.saldoList) !== JSON.stringify(nextList)) {
+window.saldoList = nextList;
+nodesToSync.saldoListCustom = window.saldoList;
+}
 }
 if (state.masterBatasMinSaldo) {
 window.masterBatasMinSaldo = state.masterBatasMinSaldo;
@@ -19015,10 +19062,43 @@ window.ATURAN_AKUN_KASIR = {
 BLOKIR_PENUH_KASIR: ['BRANKAS', 'BRANGKAS'],
 BLOKIR_MASUK_SERVER: ['O KUOTA', 'ORDER KUOTA', 'RITA', 'SIDIVA', 'SIMPEL', 'PROPANA', 'DIGIPOS'],
 BLOKIR_MASUK_STOK_PART: ['ACC', 'VOUCHER', 'SP', 'SPAREPART'],
-BLOKIR_MASUK_PIUTANG: ['PIUTANG'],
+BLOKIR_MASUK_PIUTANG: ['PIUTANG', 'OPERASIONAL'],
 BLOKIR_KELUAR_CAIR: ['QRIS', 'QRIS (PIPIT)', 'KOMISI EDC'],
 KHUSUS_MASUK_TEDC: 'KOMISI EDC',
 KHUSUS_KELUAR_PELUNASAN: 'PIUTANG'
+};
+window.getDynamicAturanAkunKasir = function() {
+const serverSet = new Set();
+const qrisSet = new Set();
+const komisiEdcSet = new Set();
+const list = Array.isArray(window.saldoList) ? window.saldoList : [];
+const map = (window.pengaturanToko && window.pengaturanToko.akunTipeMap && typeof window.pengaturanToko.akunTipeMap === 'object')
+? window.pengaturanToko.akunTipeMap
+: {};
+list.forEach(s => {
+const up = String(s || '').trim().toUpperCase();
+if (!up) return;
+const tipe = window.getTipeAkunSaldo ? window.getTipeAkunSaldo(up) : 'KAS_BANK';
+if (tipe === 'SERVER') serverSet.add(up);
+else if (tipe === 'QRIS') qrisSet.add(up);
+else if (tipe === 'KOMISI_EDC') komisiEdcSet.add(up);
+});
+// Tetap hormati alias lama jika tidak diubah secara eksplisit ke tipe lain
+(window.DEFAULT_SERVER_SALDO_NAMES || []).forEach(n => {
+if (!map[n] || map[n] === 'SERVER') serverSet.add(n);
+});
+if (!map['QRIS (PIPIT)'] || map['QRIS (PIPIT)'] === 'QRIS') qrisSet.add('QRIS (PIPIT)');
+const keluarCair = new Set([...qrisSet, ...komisiEdcSet]);
+return {
+BLOKIR_PENUH_KASIR: ['BRANKAS', 'BRANGKAS'],
+BLOKIR_MASUK_SERVER: Array.from(serverSet),
+BLOKIR_MASUK_STOK_PART: ['ACC', 'VOUCHER', 'SP', 'SPAREPART'],
+BLOKIR_MASUK_PIUTANG: ['PIUTANG', 'OPERASIONAL'],
+BLOKIR_KELUAR_CAIR: Array.from(keluarCair),
+KHUSUS_MASUK_TEDC_LIST: Array.from(komisiEdcSet),
+KHUSUS_MASUK_TEDC: Array.from(komisiEdcSet)[0] || 'KOMISI EDC',
+KHUSUS_KELUAR_PELUNASAN: 'PIUTANG'
+};
 };
 window.isKeteranganT_EDC = function(ketRaw) {
 const k = String(ketRaw || '').toUpperCase().trim();
@@ -19169,24 +19249,26 @@ const ketRaw = (document.getElementById('keterangan')?.value || '').toUpperCase(
 const editId = document.getElementById('editTrxId')?.value || '';
 const editTrxObj = editId ? (window.transaksiJurnal || []).find(x => x.id == editId) : null;
 const matchedVlookup = window.findMasterVlookupRule ? window.findMasterVlookupRule(ketRaw) : null;
-const vlookupUsesTedc = Boolean(matchedVlookup && (matchedVlookup.akunMasuk === 'KOMISI EDC' || matchedVlookup.akunMasuk2 === 'KOMISI EDC'));
+const rules = window.getDynamicAturanAkunKasir ? window.getDynamicAturanAkunKasir() : (window.ATURAN_AKUN_KASIR || {});
+const komisiEdcSet = new Set((rules.KHUSUS_MASUK_TEDC_LIST || ['KOMISI EDC']).map(x => String(x).toUpperCase().trim()));
+const vlookupUsesTedc = Boolean(matchedVlookup && (komisiEdcSet.has(String(matchedVlookup.akunMasuk || '').toUpperCase().trim()) || komisiEdcSet.has(String(matchedVlookup.akunMasuk2 || '').toUpperCase().trim())));
 const isBonusChecked = Boolean(document.getElementById('chkIsBonusNonPelanggan')?.checked);
-const serverList = (window.ATURAN_AKUN_KASIR?.BLOKIR_MASUK_SERVER || ['O KUOTA', 'ORDER KUOTA', 'RITA', 'SIDIVA', 'SIMPEL', 'PROPANA', 'DIGIPOS']).map(x => String(x).toUpperCase().trim());
+const serverList = (rules.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim());
 const serverSet = new Set(serverList);
 const editUsesServerMasuk = Boolean(editTrxObj && (serverSet.has(String(editTrxObj.akunMasuk1 || '').toUpperCase().trim()) || serverSet.has(String(editTrxObj.akunMasuk2 || '').toUpperCase().trim())));
 const allowBonusServer = isBonusChecked || editUsesServerMasuk;
-const allowTedc = allowBonusServer || window.isKeteranganT_EDC(ketRaw) || vlookupUsesTedc || Boolean(editTrxObj && (window.isKeteranganT_EDC(editTrxObj.ket || '') || editTrxObj.akunMasuk1 === 'KOMISI EDC' || editTrxObj.akunMasuk2 === 'KOMISI EDC'));
+const allowTedc = allowBonusServer || window.isKeteranganT_EDC(ketRaw) || vlookupUsesTedc || Boolean(editTrxObj && (window.isKeteranganT_EDC(editTrxObj.ket || '') || komisiEdcSet.has(String(editTrxObj.akunMasuk1 || '').toUpperCase().trim()) || komisiEdcSet.has(String(editTrxObj.akunMasuk2 || '').toUpperCase().trim())));
 const allowPelunasan = window.hasValidReferensiPelunasanPiutang(ketRaw, editTrxObj);
 ['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2'].forEach(id => {
 const sel = document.getElementById(id);
 if (!sel) return;
 Array.from(sel.options).forEach(opt => {
 const vUp = String(opt.value || '').toUpperCase().trim();
-if (vUp === 'KOMISI EDC') {
+if (komisiEdcSet.has(vUp)) {
 opt.disabled = !allowTedc;
 opt.textContent = allowBonusServer
-? '🎁 KOMISI EDC (Bonus / Komisi)'
-: (allowTedc ? 'KOMISI EDC (Khusus T EDC)' : '🔒 KOMISI EDC (Khusus T EDC / Bonus)');
+? `🎁 ${opt.value} (Bonus / Komisi)`
+: (allowTedc ? `${opt.value} (Khusus T EDC)` : `🔒 ${opt.value} (Khusus T EDC / Bonus)`);
 } else if (serverSet.has(vUp)) {
 opt.disabled = !allowBonusServer;
 opt.hidden = !allowBonusServer;
@@ -19212,21 +19294,25 @@ const allowTedcVlookup = window.isKeteranganT_EDC(vKetRaw);
 ['v_akunMasuk', 'v_akunMasuk2'].forEach(id => {
 const sel = document.getElementById(id);
 if (!sel) return;
-const optEdc = Array.from(sel.options).find(o => o.value === 'KOMISI EDC');
-if (optEdc) {
-optEdc.disabled = !allowTedcVlookup;
-optEdc.textContent = allowTedcVlookup ? 'KOMISI EDC (Khusus T EDC)' : '🔒 KOMISI EDC (Khusus T EDC)';
+Array.from(sel.options).forEach(opt => {
+const vUp = String(opt.value || '').toUpperCase().trim();
+if (komisiEdcSet.has(vUp)) {
+opt.disabled = !allowTedcVlookup;
+opt.textContent = allowTedcVlookup ? `${opt.value} (Khusus T EDC)` : `🔒 ${opt.value} (Khusus T EDC)`;
 }
+});
 });
 const vKetFastRaw = (document.getElementById('v_ket_fast')?.value || '').toUpperCase().trim();
 const allowTedcFast = window.isKeteranganT_EDC(vKetFastRaw);
 const selFast = document.getElementById('v_akunMasuk_fast');
 if (selFast) {
-const optEdcFast = Array.from(selFast.options).find(o => o.value === 'KOMISI EDC');
-if (optEdcFast) {
-optEdcFast.disabled = !allowTedcFast;
-optEdcFast.textContent = allowTedcFast ? 'KOMISI EDC (Khusus T EDC)' : '🔒 KOMISI EDC (Khusus T EDC)';
+Array.from(selFast.options).forEach(opt => {
+const vUp = String(opt.value || '').toUpperCase().trim();
+if (komisiEdcSet.has(vUp)) {
+opt.disabled = !allowTedcFast;
+opt.textContent = allowTedcFast ? `${opt.value} (Khusus T EDC)` : `🔒 ${opt.value} (Khusus T EDC)`;
 }
+});
 }
 };
 window.validasiAturanAkunKasir = function(opts) {
@@ -19235,9 +19321,10 @@ const masukList = (opts?.masukList || []).map(a => String(a || '').toUpperCase()
 const keluarList = (opts?.keluarList || []).map(a => String(a || '').toUpperCase().trim()).filter(Boolean);
 const isVlookupForm = Boolean(opts?.isVlookupForm);
 const editTrxObj = opts?.editTrxObj || null;
-const rules = window.ATURAN_AKUN_KASIR;
+const rules = window.getDynamicAturanAkunKasir ? window.getDynamicAturanAkunKasir() : window.ATURAN_AKUN_KASIR;
+const komisiEdcList = (rules.KHUSUS_MASUK_TEDC_LIST || [rules.KHUSUS_MASUK_TEDC || 'KOMISI EDC']).map(x => String(x).toUpperCase().trim());
 const matchedVlookup = !isVlookupForm && window.findMasterVlookupRule ? window.findMasterVlookupRule(ketRaw) : null;
-const vlookupUsesTedc = Boolean(matchedVlookup && (matchedVlookup.akunMasuk === 'KOMISI EDC' || matchedVlookup.akunMasuk2 === 'KOMISI EDC'));
+const vlookupUsesTedc = Boolean(matchedVlookup && (komisiEdcList.includes(String(matchedVlookup.akunMasuk || '').toUpperCase().trim()) || komisiEdcList.includes(String(matchedVlookup.akunMasuk2 || '').toUpperCase().trim())));
 const isBonusMode = !isVlookupForm && (Boolean(document.getElementById('chkIsBonusNonPelanggan')?.checked) || Boolean(editTrxObj && editTrxObj.isBonusNonPelanggan));
 const errors = [];
 masukList.forEach(ak => {
@@ -19252,9 +19339,9 @@ errors.push(`Dalam mode <b>🎁 Bonus / Komisi / Bunga App</b> ke Akun Server <b
 } else if (rules.BLOKIR_MASUK_STOK_PART.includes(ak)) {
 errors.push(`Akun Stok/Part <b>${ak}</b> tidak bisa menerima uang masuk di Kasir (penambahan nilai stok hanya melalui <b>Belanja Stok Opname / Sparepart</b>).`);
 } else if (rules.BLOKIR_MASUK_PIUTANG.includes(ak)) {
-errors.push(`Akun <b>PIUTANG</b> tidak bisa menjadi Akun Masuk di Kasir (gunakan menu <b>Catat Piutang Baru</b> untuk mencatat orang berutang).`);
-} else if (ak === rules.KHUSUS_MASUK_TEDC && !isBonusMode && !window.isKeteranganT_EDC(ketRaw) && !vlookupUsesTedc) {
-errors.push(`Akun Masuk <b>KOMISI EDC</b> hanya boleh digunakan untuk transaksi <b>"T EDC"</b> atau dengan mencentang <b>🎁 Bonus / Komisi / Bunga App</b>.`);
+errors.push(`Akun <b>${ak}</b> tidak bisa menjadi Akun Masuk di Kasir (gunakan menu khusus <b>Piutang / Operasional</b>).`);
+} else if (komisiEdcList.includes(ak) && !isBonusMode && !window.isKeteranganT_EDC(ketRaw) && !vlookupUsesTedc) {
+errors.push(`Akun Masuk <b>${ak}</b> hanya boleh digunakan untuk transaksi <b>"T EDC"</b> atau dengan mencentang <b>🎁 Bonus / Komisi / Bunga App</b>.`);
 }
 });
 keluarList.forEach(ak => {
@@ -19900,13 +19987,14 @@ const isHideSrvKasir = typeof window.isHideServiceMode === 'function'
 ? window.isHideServiceMode()
 : ((window.pengaturanToko && window.pengaturanToko.hideServiceMode !== undefined) ? Boolean(window.pengaturanToko.hideServiceMode) : true);
 const hiddenSrvAccSet = isHideSrvKasir ? new Set(['KAS SERVICE', 'SPAREPART']) : new Set();
-const rules = window.ATURAN_AKUN_KASIR || {
+const rules = window.getDynamicAturanAkunKasir ? window.getDynamicAturanAkunKasir() : (window.ATURAN_AKUN_KASIR || {
 BLOKIR_PENUH_KASIR: ['BRANKAS', 'BRANGKAS'],
 BLOKIR_MASUK_SERVER: ['O KUOTA', 'ORDER KUOTA', 'RITA', 'SIDIVA', 'SIMPEL', 'PROPANA', 'DIGIPOS'],
 BLOKIR_MASUK_STOK_PART: ['ACC', 'VOUCHER', 'SP', 'SPAREPART'],
 BLOKIR_MASUK_PIUTANG: ['PIUTANG', 'OPERASIONAL'],
-BLOKIR_KELUAR_CAIR: ['QRIS', 'QRIS (PIPIT)', 'KOMISI EDC']
-};
+BLOKIR_KELUAR_CAIR: ['QRIS', 'QRIS (PIPIT)', 'KOMISI EDC'],
+KHUSUS_MASUK_TEDC_LIST: ['KOMISI EDC']
+});
 if (stokKas) {
 stokKas.innerHTML = '<option value="TIDAK POTONG SALDO">TIDAK POTONG SALDO (AUDIT SAJA)</option>';
 window.saldoList.forEach(s => { if (!window.AKUN_DATA_OTOMATIS.includes(s) && !hiddenSrvAccSet.has(String(s).toUpperCase().trim())) stokKas.innerHTML += `<option value="${s}">${s}</option>`; });
@@ -19941,6 +20029,7 @@ const excludeMasukHard = new Set([
 ...rules.BLOKIR_MASUK_PIUTANG
 ]);
 const serverMasukSet = new Set((rules.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim()));
+const komisiEdcMasukSet = new Set((rules.KHUSUS_MASUK_TEDC_LIST || ['KOMISI EDC']).map(x => String(x).toUpperCase().trim()));
 const isBonusCurrentlyChecked = Boolean(document.getElementById('chkIsBonusNonPelanggan')?.checked);
 ['akunMasuk1', 'splitAkunMasuk1', 'akunMasuk2'].forEach(id => {
 const el = document.getElementById(id);
@@ -19949,10 +20038,10 @@ el.innerHTML = '<option value="">-- Pilih Akun Masuk --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
 if (excludeMasukHard.has(sUp) || hiddenSrvAccSet.has(sUp)) return;
-if (sUp === 'KOMISI EDC') {
+if (komisiEdcMasukSet.has(sUp)) {
 el.innerHTML += isBonusCurrentlyChecked
-? `<option value="${s}">🎁 KOMISI EDC (Bonus / Komisi)</option>`
-: `<option value="${s}" disabled>🔒 KOMISI EDC (Khusus T EDC / Bonus)</option>`;
+? `<option value="${s}">🎁 ${s} (Bonus / Komisi)</option>`
+: `<option value="${s}" disabled>🔒 ${s} (Khusus T EDC / Bonus)</option>`;
 } else if (serverMasukSet.has(sUp)) {
 el.innerHTML += isBonusCurrentlyChecked
 ? `<option value="${s}">🎁 ${s} (Cashback / Bonus Server)</option>`
@@ -19970,8 +20059,8 @@ el.innerHTML = '<option value="">-- Pilih Akun Masuk --</option>';
 window.saldoList.forEach(s => {
 const sUp = String(s).toUpperCase().trim();
 if (excludeMasukHard.has(sUp) || serverMasukSet.has(sUp) || hiddenSrvAccSet.has(sUp)) return;
-if (sUp === 'KOMISI EDC') {
-el.innerHTML += `<option value="${s}" disabled>🔒 KOMISI EDC (Khusus T EDC)</option>`;
+if (komisiEdcMasukSet.has(sUp)) {
+el.innerHTML += `<option value="${s}" disabled>🔒 ${s} (Khusus T EDC)</option>`;
 } else {
 el.innerHTML += `<option value="${s}">${s}</option>`;
 }
@@ -20071,10 +20160,12 @@ const inpAwal = document.getElementById('cfgTambahSaldoAwal');
 const inpAwalD = document.getElementById('cfgTambahSaldoAwalDisplay');
 const inpMin = document.getElementById('cfgTambahBatasMin');
 const inpMinD = document.getElementById('cfgTambahBatasMinDisplay');
+const selTambahTipe = document.getElementById('cfgTambahTipeAkun');
 if (inpAwal) inpAwal.value = '0';
 if (inpAwalD) inpAwalD.value = '';
 if (inpMin) inpMin.value = '0';
 if (inpMinD) inpMinD.value = '';
+if (selTambahTipe) selTambahTipe.value = 'KAS_BANK';
 }
 };
 window.tambahAkunSaldoBaru = function() {
@@ -20095,6 +20186,7 @@ return;
 }
 const awal = parseFloat(document.getElementById('cfgTambahSaldoAwal')?.value) || 0;
 const min = parseFloat(document.getElementById('cfgTambahBatasMin')?.value) || 0;
+const tipeAkun = (document.getElementById('cfgTambahTipeAkun')?.value || 'KAS_BANK').trim();
 if (!Array.isArray(window.saldoList)) window.saldoList = window.STANDARD_SALDO_ORDER.slice();
 const insertBeforeIdx = window.saldoList.findIndex(s => ['VOUCHER', 'SP', 'ACC', 'KOMISI EDC'].includes(s));
 if (insertBeforeIdx !== -1) {
@@ -20106,6 +20198,12 @@ if (!window.masterSaldoAwal) window.masterSaldoAwal = {};
 if (!window.masterBatasMinSaldo) window.masterBatasMinSaldo = {};
 window.masterSaldoAwal[rawNama] = awal;
 window.masterBatasMinSaldo[rawNama] = min;
+if (!window.pengaturanToko) window.pengaturanToko = {};
+if (!window.pengaturanToko.akunTipeMap || typeof window.pengaturanToko.akunTipeMap !== 'object') {
+window.pengaturanToko.akunTipeMap = {};
+}
+window.pengaturanToko.akunTipeMap[rawNama] = ['KAS_BANK', 'SERVER', 'QRIS', 'KOMISI_EDC'].includes(tipeAkun) ? tipeAkun : 'KAS_BANK';
+try { localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko)); } catch (_) {}
 if (awal !== 0) {
 window._isExplicitZeroSaldoAwal = false;
 try { localStorage.removeItem('zencell_explicit_zero_saldo_awal'); } catch (_) {}
@@ -20120,9 +20218,10 @@ const nodesPayload = {
 saldoListCustom: window.saldoList,
 saldoAwal: window.masterSaldoAwal,
 batasMinSaldo: window.masterBatasMinSaldo,
+pengaturan: window.pengaturanToko,
 isExplicitZeroSaldoAwal: Boolean(window._isExplicitZeroSaldoAwal || !window.hasNonZeroSaldoAwal(window.masterSaldoAwal))
 };
-window.catatLogAktivitas('TAMBAH AKUN SALDO', `Menambahkan akun saldo baru "${rawNama}" (Saldo Awal: ${window.formatRp(awal)}, Limit: ${window.formatRp(min)})`);
+window.catatLogAktivitas('TAMBAH AKUN SALDO', `Menambahkan akun saldo baru "${rawNama}" [Jenis: ${window.pengaturanToko.akunTipeMap[rawNama]}] (Saldo Awal: ${window.formatRp(awal)}, Limit: ${window.formatRp(min)})`);
 window.toggleFormTambahAkunSaldo(false);
 window.initDropdowns();
 const cfgSel = document.getElementById('cfgAkunTarget');
@@ -20138,7 +20237,7 @@ if (!target) {
 if (window.showToast) window.showToast("⚠️ Pilih akun saldo yang ingin dihapus terlebih dahulu!", "error");
 return;
 }
-const coreLockedList = window.CORE_LOCKED_SALDO_ACCOUNTS || ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC'];
+const coreLockedList = window.CORE_LOCKED_SALDO_ACCOUNTS || ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART'];
 if (coreLockedList.includes(target)) {
 if (window.showToast) window.showToast(`🔒 Akun sistem inti (${target}) tidak boleh dihapus agar rumus pembukuan tetap berjalan aman!`, "error");
 return;
@@ -20166,6 +20265,12 @@ delete window.masterSaldoAwal[target];
 if (window.masterBatasMinSaldo && window.masterBatasMinSaldo[target] !== undefined) {
 delete window.masterBatasMinSaldo[target];
 }
+let pengaturanDelChanged = false;
+if (window.pengaturanToko && window.pengaturanToko.akunTipeMap && window.pengaturanToko.akunTipeMap[target] !== undefined) {
+delete window.pengaturanToko.akunTipeMap[target];
+try { localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko)); } catch (_) {}
+pengaturanDelChanged = true;
+}
 if (window._checkedSaldoAccounts && window._checkedSaldoAccounts.has(target)) {
 window._checkedSaldoAccounts.delete(target);
 }
@@ -20181,6 +20286,7 @@ saldoAwal: window.masterSaldoAwal,
 batasMinSaldo: window.masterBatasMinSaldo,
 isExplicitZeroSaldoAwal: Boolean(window._isExplicitZeroSaldoAwal || !window.hasNonZeroSaldoAwal(window.masterSaldoAwal))
 };
+if (pengaturanDelChanged) nodesPayload.pengaturan = window.pengaturanToko;
 window.catatLogAktivitas('HAPUS AKUN SALDO', `Menghapus akun saldo "${target}" secara permanen`);
 window.initDropdowns();
 const nextTarget = window.saldoList[0] || 'LACI';
@@ -20194,7 +20300,7 @@ if (window.showToast) window.showToast(`🗑️ Akun saldo "${target}" berhasil 
 window.muatDataAkunConfig = function(namaAkun) {
 if (!namaAkun) return;
 const inpNamaBaru = document.getElementById('cfgNamaBaru');
-const isCoreLocked = (window.CORE_LOCKED_SALDO_ACCOUNTS || ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC']).includes(namaAkun);
+const isCoreLocked = (window.CORE_LOCKED_SALDO_ACCOUNTS || ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART']).includes(namaAkun);
 if (inpNamaBaru) {
 inpNamaBaru.value = namaAkun;
 inpNamaBaru.readOnly = isCoreLocked;
@@ -20202,6 +20308,18 @@ inpNamaBaru.style.backgroundColor = isCoreLocked ? '#F1F5F9' : '';
 inpNamaBaru.title = isCoreLocked
 ? `🔒 Nama akun sistem inti (${namaAkun}) dikunci permanen agar rumus pembukuan tetap aman.`
 : 'Ketik nama baru jika ingin mengganti nama akun saldo ini';
+}
+const selTipe = document.getElementById('cfgTipeAkun');
+if (selTipe) {
+if (isCoreLocked) {
+selTipe.value = 'CORE_SYSTEM';
+selTipe.disabled = true;
+selTipe.style.backgroundColor = '#F1F5F9';
+} else {
+selTipe.disabled = false;
+selTipe.style.backgroundColor = '';
+selTipe.value = window.getTipeAkunSaldo ? window.getTipeAkunSaldo(namaAkun) : 'KAS_BANK';
+}
 }
 const btnHapus = document.getElementById('btnHapusAkunSaldo');
 if (btnHapus) {
@@ -20228,7 +20346,7 @@ document.getElementById('cfgBatasMinDisplay').value = Number(min).toLocaleString
 window.simpanPengaturanAkun = function() {
 const lama = (document.getElementById('cfgAkunTarget').value || '').trim().toUpperCase();
 const baru = (document.getElementById('cfgNamaBaru').value.trim() || lama).toUpperCase();
-const coreLockedList = window.CORE_LOCKED_SALDO_ACCOUNTS || ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART', 'KOMISI EDC'];
+const coreLockedList = window.CORE_LOCKED_SALDO_ACCOUNTS || ['LACI', 'KAS SERVICE', 'PIUTANG', 'OPERASIONAL', 'VOUCHER', 'SP', 'ACC', 'SPAREPART'];
 if (!lama || !baru) {
 if (window.showToast) window.showToast("⚠️ Pilih akun saldo terlebih dahulu!", "error");
 return;
@@ -20247,11 +20365,30 @@ const isAutoDataAkun = ['VOUCHER', 'SP', 'ACC', 'SPAREPART', 'PIUTANG', 'OPERASI
 const awal = isAutoDataAkun ? 0 : (parseFloat(document.getElementById('cfgSaldoAwal').value) || 0);
 const min = parseFloat(document.getElementById('cfgBatasMin').value) || 0;
 const awalLama = Number(window.masterSaldoAwal[lama] || 0);
-if ((awal !== awalLama || lama !== baru) && window.verifyOwnerAccessForKoreksi) {
-if (!window.verifyOwnerAccessForKoreksi('Ubah Saldo Awal / Nama Akun Master')) return;
+const isCoreAkun = coreLockedList.includes(baru);
+const prevTipe = window.getTipeAkunSaldo ? window.getTipeAkunSaldo(lama) : 'KAS_BANK';
+const rawTipeSel = (document.getElementById('cfgTipeAkun')?.value || prevTipe).trim();
+const nextTipe = (!isCoreAkun && ['KAS_BANK', 'SERVER', 'QRIS', 'KOMISI_EDC'].includes(rawTipeSel)) ? rawTipeSel : prevTipe;
+if ((awal !== awalLama || lama !== baru || (!isCoreAkun && nextTipe !== prevTipe)) && window.verifyOwnerAccessForKoreksi) {
+if (!window.verifyOwnerAccessForKoreksi('Ubah Saldo Awal / Nama / Jenis Akun Master')) return;
 }
 if (!window.masterBatasMinSaldo) window.masterBatasMinSaldo = {};
 const nodesPayload = {};
+let pengaturanTipeChanged = false;
+if (!isCoreAkun) {
+if (!window.pengaturanToko) window.pengaturanToko = {};
+if (!window.pengaturanToko.akunTipeMap || typeof window.pengaturanToko.akunTipeMap !== 'object') {
+window.pengaturanToko.akunTipeMap = {};
+}
+if (lama !== baru && window.pengaturanToko.akunTipeMap[lama] !== undefined) {
+delete window.pengaturanToko.akunTipeMap[lama];
+pengaturanTipeChanged = true;
+}
+if (window.pengaturanToko.akunTipeMap[baru] !== nextTipe) {
+window.pengaturanToko.akunTipeMap[baru] = nextTipe;
+pengaturanTipeChanged = true;
+}
+}
 if (lama !== baru) {
 if (window.saldoList.includes(baru)) {
 if (window.showToast) window.showToast("⚠️ Nama akun sudah ada di daftar aktif!", "error");
@@ -20431,7 +20568,11 @@ nodesPayload.saldoAwal = window.masterSaldoAwal;
 nodesPayload.saldoListCustom = window.saldoList;
 nodesPayload.batasMinSaldo = window.masterBatasMinSaldo;
 nodesPayload.isExplicitZeroSaldoAwal = nowAllZero;
-window.catatLogAktivitas('SETTING AKUN', `Mengubah pengaturan akun ${lama} menjadi ${baru} (Saldo Awal: ${window.formatRp(awal)}, Limit: ${window.formatRp(min)})`);
+if (pengaturanTipeChanged) {
+try { localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko)); } catch (_) {}
+nodesPayload.pengaturan = window.pengaturanToko;
+}
+window.catatLogAktivitas('SETTING AKUN', `Mengubah pengaturan akun ${lama} menjadi ${baru} [Jenis: ${nextTipe}] (Saldo Awal: ${window.formatRp(awal)}, Limit: ${window.formatRp(min)})`);
 window.initDropdowns();
 const cfgSel = document.getElementById('cfgAkunTarget');
 if (cfgSel) cfgSel.value = baru;
@@ -24272,7 +24413,7 @@ allAkun.forEach(akun => {
 if (!akun) return;
 const up = String(akun).trim().toUpperCase();
 if (excludedUpper.includes(up)) return;
-if (up.includes('KOMISI') || up.includes('EDC')) return;
+if (up.includes('KOMISI') || up.includes('EDC') || (window.getTipeAkunSaldo && window.getTipeAkunSaldo(up) === 'KOMISI_EDC')) return;
 if (!liquid.includes(up)) {
 liquid.push(up);
 }
@@ -25818,7 +25959,8 @@ document.getElementById('chkIsNewCustomer').checked = (t.isNewCustomer !== false
 const chkMutasiCab = document.getElementById('chkIsMutasiCabang');
 const isMutasiTrx = Boolean(window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(t));
 if (chkMutasiCab) chkMutasiCab.checked = isMutasiTrx;
-const serverListEdit = (window.ATURAN_AKUN_KASIR?.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim());
+const dynRulesEdit = window.getDynamicAturanAkunKasir ? window.getDynamicAturanAkunKasir() : (window.ATURAN_AKUN_KASIR || {});
+const serverListEdit = (dynRulesEdit.BLOKIR_MASUK_SERVER || []).map(x => String(x).toUpperCase().trim());
 const isServerMasukEdit = serverListEdit.includes(String(t.akunMasuk1 || '').toUpperCase().trim()) || serverListEdit.includes(String(t.akunMasuk2 || '').toUpperCase().trim());
 const isBonusTrxEdit = !isMutasiTrx && (isServerMasukEdit || (!t.akunKeluar1 && Number(t.hargaModal || 0) === 0 && t.isNewCustomer === false));
 const chkBonusEl = document.getElementById('chkIsBonusNonPelanggan');
@@ -40647,15 +40789,31 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.24-v4.5';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612241727);
-    window.APP_BUILD_CHANGELOG = 'Penyederhanaan Ringkasan Menu Cek Saldo (Hapus Baris Stok VCR/SP/ACC & Catatan Service/Part Disembunyikan)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.25-v4.7';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612252020);
+    window.APP_BUILD_CHANGELOG = 'Fleksibilitas Jenis Akun Saldo (Bank/Server/QRIS/Komisi EDC), Buka Kunci Komisi EDC, Default Z1 BNI→BSI, & Pengaman Sync Daftar Akun';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
+    let pendingCloudMeta = null;
     let snoozeUntilTs = 0;
     let hasPublishedToCloud = false;
     let isPreviewMode = false;
+
+    const isOfficialLiveWebHost = () => {
+        try {
+            const proto = window.location.protocol;
+            const href = window.location.href || '';
+            const host = (window.location.hostname || '').toLowerCase();
+            if (proto !== 'http:' && proto !== 'https:') return false;
+            if (href.startsWith('about:') || href.includes('srcdoc')) return false;
+            if (window._isInsideIframe || window.self !== window.top) return false;
+            if (/^(localhost|127\.0\.0\.1)$/.test(host) || /(run\.app|aistudio|webcontainer|googleusercontent\.com)/.test(host)) return false;
+            return true;
+        } catch (_) {
+            return false;
+        }
+    };
 
     const quickHash = (str) => {
         let h = 2166136261;
@@ -40665,6 +40823,15 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             h = Math.imul(h, 16777619);
         }
         return `${str.length}_${(h >>> 0).toString(16)}`;
+    };
+
+    const clearStaleUpdateIndicators = () => {
+        if (isPreviewMode) return;
+        detectedUpdateInfo = null;
+        const banner = document.getElementById('zencellUpdateBanner');
+        if (banner) banner.classList.remove('show');
+        const hdrBtn = document.getElementById('btnHeaderUpdateReady');
+        if (hdrBtn) hdrBtn.style.display = 'none';
     };
 
     window.showAppUpdateBanner = function(info = {}, preview = false) {
@@ -40740,28 +40907,38 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 return;
             }
         }
+        const doHardRedirect = () => {
+            try {
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                    window.location.replace(`${baseUrl}?v=${Date.now()}`);
+                    return;
+                }
+            } catch (_) {}
+            window.location.reload();
+        };
         try {
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
-            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                window.location.replace(`${baseUrl}?v=${Date.now()}`);
+            if (window.caches && typeof window.caches.keys === 'function') {
+                window.caches.keys().then(keys => Promise.all(keys.map(k => window.caches.delete(k)))).finally(doHardRedirect);
                 return;
             }
         } catch (_) {}
-        window.location.reload();
+        doHardRedirect();
     };
 
     window.handleCloudAppVersionMeta = function(remoteMeta) {
         if (!window._rtdbHelpers || !window._rtdbHelpers.db) return;
         const remoteTs = Number((remoteMeta && remoteMeta.buildTs) || 0);
-        const remoteVer = String((remoteMeta && remoteMeta.version) || '').trim();
         if (remoteTs > window.APP_BUILD_TS) {
-            window.showAppUpdateBanner({
-                version: remoteVer || 'Terbaru',
-                changelog: (remoteMeta && remoteMeta.changelog) || ''
-            }, false);
+            pendingCloudMeta = remoteMeta;
+            // Verifikasi dulu ke file index.html di server URL ini sebelum memunculkan pop-up (mencegah pop-up nyangkut / loop!)
+            if (isOfficialLiveWebHost()) {
+                window.checkForAppUpdateNow(false, true);
+            }
             return;
         }
-        if (!hasPublishedToCloud && window.APP_BUILD_TS > remoteTs && navigator.onLine) {
+        // Hanya host produksi resmi (GitHub Pages/domain konter) yang boleh mempublikasikan versi ke node cabang aktifnya
+        if (isOfficialLiveWebHost() && !hasPublishedToCloud && window.APP_BUILD_TS > remoteTs && navigator.onLine) {
             hasPublishedToCloud = true;
             const { db, ref, update } = window._rtdbHelpers;
             const metaPayload = {
@@ -40770,19 +40947,16 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 changelog: window.APP_BUILD_CHANGELOG,
                 updatedAt: Date.now()
             };
-            ['zencellNodes', 'zencell2Nodes'].forEach(node => {
-                try { update(ref(db, node), { appVersionMeta: metaPayload }).catch(() => {}); } catch (_) {}
-            });
+            const activeNode = window.FIREBASE_ROOT_NODE || 'zencellNodes';
+            try { update(ref(db, activeNode), { appVersionMeta: metaPayload }).catch(() => {}); } catch (_) {}
         }
     };
 
     let lastHeadSig = null;
     let lastAutoCheckTs = 0;
 
-    window.checkForAppUpdateNow = async function(isManual = false) {
-        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-        const isSrcDoc = window.location.href.startsWith('about:') || window.location.href.includes('srcdoc');
-        if (!isHttp || isSrcDoc) {
+    window.checkForAppUpdateNow = async function(isManual = false, forceCheck = false) {
+        if (!isOfficialLiveWebHost()) {
             if (isManual && window.showToast) {
                 window.showToast(`✅ Versi aktif: ${window.APP_BUILD_VERSION} (Mode preview lokal — deteksi otomatis aktif saat dibuka di web GitHub Pages)`, 'info');
             }
@@ -40792,12 +40966,12 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             if (isManual && window.showToast) window.showToast('⚠️ Koneksi internet sedang offline.', 'warn');
             return false;
         }
-        if (!isManual && (Date.now() - lastAutoCheckTs) < 120000) return false;
+        if (!isManual && !forceCheck && (Date.now() - lastAutoCheckTs) < 120000) return false;
         lastAutoCheckTs = Date.now();
         try {
             const cleanUrl = window.location.href.split('#')[0].split('?')[0];
             // Cek ringan via HEAD dulu agar tidak mengunduh file HTML 2MB terus-menerus
-            if (!isManual && baselineFingerprint !== null && lastHeadSig) {
+            if (!isManual && !forceCheck && baselineFingerprint !== null && lastHeadSig) {
                 try {
                     const headRes = await fetch(`${cleanUrl}?__zchk=${Date.now()}`, {
                         method: 'HEAD',
@@ -40830,26 +41004,43 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             const tsMatch = htmlText.match(/<meta\s+name=["']zencell-app-build-ts["']\s+content=["']([^"']+)["']/i);
             const remoteVer = verMatch ? verMatch[1].trim() : '';
             const remoteTs = tsMatch ? Number(tsMatch[1].trim()) : 0;
-            const fp = `${etag}|${lastMod}|${quickHash(htmlText)}`;
+            // Gunakan hash isi HTML saja (tanpa header ETag/Last-Modified CDN yang bisa berubah-ubah antar server edge)
+            const contentHash = quickHash(htmlText);
 
-            if (baselineFingerprint === null) {
-                baselineFingerprint = fp;
-                if (remoteTs > window.APP_BUILD_TS || (remoteVer && remoteVer !== window.APP_BUILD_VERSION)) {
-                    window.showAppUpdateBanner({ version: remoteVer || 'Terbaru' }, false);
-                    return true;
-                }
+            const hasStrictlyNewerBuild = remoteTs > 0 && remoteTs > window.APP_BUILD_TS;
+            const isSameOrOlderKnownBuild = (remoteTs > 0 && remoteTs <= window.APP_BUILD_TS) || (remoteVer && remoteVer === window.APP_BUILD_VERSION);
+
+            if (hasStrictlyNewerBuild) {
+                const cloudNote = (pendingCloudMeta && Number(pendingCloudMeta.buildTs || 0) === remoteTs && pendingCloudMeta.changelog) ? pendingCloudMeta.changelog : '';
+                window.showAppUpdateBanner({
+                    version: remoteVer || 'Versi Baru',
+                    changelog: cloudNote
+                }, false);
+                return true;
+            }
+
+            if (isSameOrOlderKnownBuild) {
+                baselineFingerprint = contentHash;
+                clearStaleUpdateIndicators();
                 if (isManual && window.showToast) {
                     window.showToast(`✅ Aplikasi Anda sudah versi terbaru (${window.APP_BUILD_VERSION}).`, 'success');
                 }
                 return false;
             }
 
-            const hasNewerMeta = (remoteTs > window.APP_BUILD_TS) || (remoteVer && remoteVer !== window.APP_BUILD_VERSION);
-            const hasFileChanged = fp !== baselineFingerprint;
-            if (hasNewerMeta || hasFileChanged) {
+            // Fallback khusus hanya jika file di server tidak memiliki tag meta build-ts sama sekali
+            if (baselineFingerprint === null) {
+                baselineFingerprint = contentHash;
+                if (isManual && window.showToast) {
+                    window.showToast(`✅ Aplikasi Anda sudah versi terbaru (${window.APP_BUILD_VERSION}).`, 'success');
+                }
+                return false;
+            }
+
+            if (contentHash !== baselineFingerprint) {
                 window.showAppUpdateBanner({
                     version: remoteVer || 'Update Baru',
-                    changelog: hasNewerMeta ? '' : 'File index.html baru terdeteksi di server.'
+                    changelog: 'File index.html baru terdeteksi di server.'
                 }, false);
                 return true;
             }
