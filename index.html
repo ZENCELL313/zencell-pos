@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.25-v4.7">
-<meta name="zencell-app-build-ts" content="202612252020">
+<meta name="zencell-app-version" content="2026.12.25-v4.8">
+<meta name="zencell-app-build-ts" content="202612252125">
 <script>
 (function() {
   try {
@@ -5790,7 +5790,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.25-v4.7</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.25-v4.8</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -17389,7 +17389,7 @@ if (!skipStart && !window._loginAnimRaf) {
 window.initLoginLiveBackground();
 }
 };
-const SESSION_IDLE_LIMIT_OWNER_MS = 45 * 60 * 1000;
+const SESSION_IDLE_LIMIT_OWNER_MS = 4 * 60 * 60 * 1000;
 const SESSION_IDLE_LIMIT_KASIR_MS = 4 * 60 * 60 * 1000;
 const SESSION_MAX_DURATION_MS = 8 * 60 * 60 * 1000;
 window.isCurrentSessionExpired = function(activeUser) {
@@ -40789,9 +40789,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.25-v4.7';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612252020);
-    window.APP_BUILD_CHANGELOG = 'Fleksibilitas Jenis Akun Saldo (Bank/Server/QRIS/Komisi EDC), Buka Kunci Komisi EDC, Default Z1 BNI→BSI, & Pengaman Sync Daftar Akun';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.25-v4.8';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612252125);
+    window.APP_BUILD_CHANGELOG = 'Auto Logout Owner Disamakan 4 Jam (Sama dengan Kasir), Fleksibilitas Jenis Akun Saldo, & Pengaman Sync';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
