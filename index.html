@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.26-v4.9">
-<meta name="zencell-app-build-ts" content="202612260920">
+<meta name="zencell-app-version" content="2026.12.26-v4.10">
+<meta name="zencell-app-build-ts" content="202612261850">
 <script>
 (function() {
   try {
@@ -1045,6 +1045,159 @@ body.theme-dark .saldo-banner-val { color: #F8FAFC; }
 width: 32px; height: 32px; border-radius: 8px; background: var(--card);
 border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
 font-size: 16px; flex-shrink: 0;
+}
+#saldoBannerCenterBox {
+position: relative;
+min-width: 0;
+overflow: hidden;
+transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+#saldoBannerCenterBox.flip-theme-danger {
+background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important;
+border-color: #EF4444 !important;
+box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.14);
+}
+#saldoBannerCenterBox.flip-theme-warn {
+background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+border-color: #F59E0B !important;
+box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14);
+}
+body.theme-dark #saldoBannerCenterBox.flip-theme-danger {
+background: linear-gradient(135deg, rgba(127, 29, 29, 0.55) 0%, rgba(153, 27, 27, 0.45) 100%) !important;
+border-color: #F87171 !important;
+}
+body.theme-dark #saldoBannerCenterBox.flip-theme-warn {
+background: linear-gradient(135deg, rgba(120, 53, 15, 0.52) 0%, rgba(146, 64, 14, 0.42) 100%) !important;
+border-color: #FBBF24 !important;
+}
+.saldo-flip-stage {
+display: flex;
+align-items: center;
+justify-content: center;
+flex: 1;
+min-width: 0;
+overflow: hidden;
+perspective: 600px;
+}
+.saldo-flip-panel {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+min-width: 0;
+max-width: 100%;
+width: 100%;
+}
+.saldo-flip-panel.flip-enter {
+animation: saldoBannerFlipIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes saldoBannerFlipIn {
+0% { opacity: 0; transform: rotateX(-55deg) translateY(8px); }
+100% { opacity: 1; transform: rotateX(0deg) translateY(0); }
+}
+.saldo-flip-alert-panel {
+justify-content: flex-start;
+}
+.saldo-flip-alert-icon {
+background: #FFFFFF;
+}
+#saldoBannerCenterBox.flip-theme-danger .saldo-flip-alert-icon {
+background: #FEE2E2;
+border-color: #FCA5A5;
+}
+#saldoBannerCenterBox.flip-theme-warn .saldo-flip-alert-icon {
+background: #FEF3C7;
+border-color: #FCD34D;
+}
+.saldo-flip-alert-body {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+text-align: left;
+min-width: 0;
+flex: 1;
+line-height: 1.2;
+overflow: hidden;
+}
+.saldo-flip-alert-title {
+font-size: 9px;
+font-weight: 900;
+letter-spacing: 0.45px;
+text-transform: uppercase;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+max-width: 100%;
+}
+#saldoBannerCenterBox.flip-theme-danger .saldo-flip-alert-title { color: #DC2626; }
+#saldoBannerCenterBox.flip-theme-warn .saldo-flip-alert-title { color: #B45309; }
+body.theme-dark #saldoBannerCenterBox.flip-theme-danger .saldo-flip-alert-title { color: #FCA5A5; }
+body.theme-dark #saldoBannerCenterBox.flip-theme-warn .saldo-flip-alert-title { color: #FDE68A; }
+.saldo-flip-marquee-viewport {
+position: relative;
+width: 100%;
+overflow: hidden;
+white-space: nowrap;
+margin-top: 1px;
+}
+.saldo-flip-marquee-track {
+display: inline-block;
+font-size: 12px;
+font-weight: 800;
+white-space: nowrap;
+will-change: transform;
+}
+#saldoBannerCenterBox.flip-theme-danger .saldo-flip-marquee-track { color: #7F1D1D; }
+#saldoBannerCenterBox.flip-theme-warn .saldo-flip-marquee-track { color: #78350F; }
+body.theme-dark #saldoBannerCenterBox.flip-theme-danger .saldo-flip-marquee-track { color: #FEF2F2; }
+body.theme-dark #saldoBannerCenterBox.flip-theme-warn .saldo-flip-marquee-track { color: #FEF3C7; }
+.saldo-flip-marquee-track.is-scrolling {
+padding-left: 14px;
+animation: saldoFlipMarqueeScroll var(--saldo-marquee-dur, 11s) linear infinite;
+}
+#saldoBannerCenterBox:hover .saldo-flip-marquee-track.is-scrolling {
+animation-play-state: paused;
+}
+@keyframes saldoFlipMarqueeScroll {
+0%, 10% { transform: translateX(0); }
+92%, 100% { transform: translateX(var(--saldo-marquee-shift, -40%)); }
+}
+.saldo-flip-controls {
+display: inline-flex;
+align-items: center;
+gap: 2px;
+flex-shrink: 0;
+background: rgba(15, 23, 42, 0.07);
+border: 1px solid rgba(15, 23, 42, 0.12);
+border-radius: 999px;
+padding: 1.5px 4px;
+margin-left: 4px;
+}
+body.theme-dark .saldo-flip-controls {
+background: rgba(255, 255, 255, 0.08);
+border-color: rgba(255, 255, 255, 0.16);
+}
+.saldo-flip-nav-btn {
+border: none;
+background: transparent;
+color: inherit;
+font-size: 11px;
+font-weight: 900;
+line-height: 1;
+padding: 1px 4px;
+cursor: pointer;
+border-radius: 999px;
+opacity: 0.78;
+}
+.saldo-flip-nav-btn:hover { opacity: 1; background: rgba(15, 23, 42, 0.08); }
+.saldo-flip-counter {
+font-size: 9px;
+font-weight: 800;
+padding: 0 2px;
+cursor: pointer;
+opacity: 0.85;
+font-variant-numeric: tabular-nums;
+white-space: nowrap;
 }
 .left-sidebar {
 position: fixed; top: 0; left: 0; width: 100%; max-width: 100vw; height: 100%; background: var(--card);
@@ -5847,7 +6000,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.26-v4.9</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.26-v4.10</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -6165,7 +6318,9 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <span>💰 CEK SALDO</span>
 <span>➔</span>
 </button>
-<div class="saldo-banner-center" onclick="toggleSaldoSidebar()" title="Klik untuk lihat rincian saldo">
+<div class="saldo-banner-center" id="saldoBannerCenterBox" onclick="toggleSaldoSidebar()" title="Klik untuk lihat rincian saldo">
+<div class="saldo-flip-stage" id="saldoBannerFlipStage">
+<div class="saldo-flip-panel" id="saldoFlipDefaultPanel">
 <div class="saldo-banner-icon">🏦</div>
 <div class="saldo-banner-info">
 <span class="saldo-banner-title">TOTAL SALDO KONTER</span>
@@ -6173,6 +6328,22 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <span class="saldo-banner-val" id="topTotalSaldoRiil">Rp0</span>
 <button type="button" id="badgeTopSelisihAuditModal" onclick="event.stopPropagation(); window.bukaModalBedahAuditModal();" style="display:none; border:none; border-radius:6px; padding:2.5px 7px; font-size:10px; font-weight:800; cursor:pointer; line-height:1.2; white-space:nowrap;" title="Klik untuk melacak penyebab selisih antara Total Saldo Konter dengan Rp250 Juta + Cuan Hari Ini"></button>
 </div>
+</div>
+</div>
+<div class="saldo-flip-panel saldo-flip-alert-panel" id="saldoFlipAlertPanel" style="display:none;">
+<div class="saldo-banner-icon saldo-flip-alert-icon" id="saldoFlipAlertIcon">🚨</div>
+<div class="saldo-flip-alert-body">
+<span class="saldo-flip-alert-title" id="saldoFlipAlertTitle">PERINGATAN SALDO</span>
+<div class="saldo-flip-marquee-viewport" id="saldoFlipMarqueeViewport">
+<span class="saldo-flip-marquee-track" id="saldoFlipAlertText"></span>
+</div>
+</div>
+</div>
+</div>
+<div class="saldo-flip-controls" id="saldoFlipControls" style="display:none;" onclick="event.stopPropagation();">
+<button type="button" class="saldo-flip-nav-btn" onclick="window.stepSaldoBannerFlip(-1, event)" title="Tampilan sebelumnya">‹</button>
+<span class="saldo-flip-counter" id="saldoFlipCounter" onclick="window.stepSaldoBannerFlip(1, event)" title="Klik untuk ganti tampilan">1/2</span>
+<button type="button" class="saldo-flip-nav-btn" onclick="window.stepSaldoBannerFlip(1, event)" title="Tampilan berikutnya">›</button>
 </div>
 </div>
 <div class="saldo-banner-actions-right" style="display:flex; align-items:center; gap:5px;">
@@ -10756,6 +10927,208 @@ box.style.background = rendered.isDanger ? '#FEF2F2' : '#FFFBEB';
 box.style.color = rendered.isDanger ? '#991B1B' : '#92400E';
 box.style.borderColor = rendered.isDanger ? '#DC2626' : '#F59E0B';
 box.innerHTML = rendered.html;
+};
+window._saldoBannerFlipState = {
+slides: [{ type: 'DEFAULT', duration: 7000 }],
+idx: 0,
+timer: null,
+paused: false,
+boundHover: false,
+lastSignature: ''
+};
+window.buildSaldoBannerAlertSlides = function(actualSaldoMap) {
+const slides = [{ type: 'DEFAULT', duration: 7000 }];
+const todayYm = window.getTodayIso ? window.getTodayIso().slice(0, 7) : new Date().toISOString().slice(0, 7);
+const akunOtomatis = ['VOUCHER', 'SP', 'ACC', 'SPAREPART', 'PIUTANG', 'OPERASIONAL'];
+const hideSrvMode = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
+const dangerLimits = [];
+const warnLimits = [];
+const lowSaldos = [];
+const saldoMap = actualSaldoMap || window._latestActualSaldoPerAkun || {};
+(window.saldoList || []).forEach(s => {
+if (!s) return;
+if (hideSrvMode && (s === 'KAS SERVICE' || s === 'SPAREPART')) return;
+if (window.hitungTotalMasukAkunBulanIni) {
+const limInfo = window.hitungTotalMasukAkunBulanIni(s, todayYm);
+if (limInfo && limInfo.limit > 0) {
+if (limInfo.status === 'BAHAYA' || limInfo.status === 'PENUH') {
+dangerLimits.push(limInfo);
+} else if (limInfo.status === 'WASPADA') {
+warnLimits.push(limInfo);
+}
+}
+}
+if (!akunOtomatis.includes(s) && saldoMap[s] !== undefined) {
+const akhir = Number(saldoMap[s] || 0);
+const minLimit = Number((window.masterBatasMinSaldo && window.masterBatasMinSaldo[s]) || 0);
+if ((minLimit > 0 && akhir < minLimit) || akhir < 0) {
+lowSaldos.push({ akun: s, akhir, minLimit });
+}
+}
+});
+if (dangerLimits.length > 0) {
+const txt = dangerLimits.map(info => {
+const pct = Math.round(info.persen || 0);
+const sisaPart = info.sisaKuota <= 0
+? 'LIMIT PENUH!'
+: `Sisa ${window.formatRp(info.sisaKuota)}`;
+return `${info.akun}: ${window.formatRp(info.totalMasuk)} / ${window.formatRp(info.limit)} (${pct}% • ${sisaPart})`;
+}).join('   •   ') + ' — Cek HP sebelum tarik tunai / transfer masuk atau ganti akun DANA!';
+slides.push({
+type: 'LIMIT_DANGER',
+theme: 'danger',
+icon: '🚨',
+title: `BAHAYA LIMIT MASUK BULANAN (${dangerLimits[0].bulanLabel}) • KLIK CEK SALDO`,
+text: txt,
+duration: 7000
+});
+}
+if (warnLimits.length > 0) {
+const txt = warnLimits.map(info => {
+const pct = Math.round(info.persen || 0);
+return `${info.akun}: ${window.formatRp(info.totalMasuk)} / ${window.formatRp(info.limit)} (${pct}% • Sisa ${window.formatRp(Math.max(0, info.sisaKuota))})`;
+}).join('   •   ') + ' — Mendekati batas masuk bulanan, siapkan akun DANA cadangan.';
+slides.push({
+type: 'LIMIT_WARN',
+theme: 'warn',
+icon: '⚠️',
+title: `WASPADA LIMIT MASUK BULANAN (${warnLimits[0].bulanLabel}) • KLIK CEK SALDO`,
+text: txt,
+duration: 5500
+});
+}
+if (lowSaldos.length > 0) {
+const txt = lowSaldos.map(item => {
+if (item.akhir < 0) return `${item.akun}: MINUS ${window.formatRp(item.akhir)}`;
+return `${item.akun}: ${window.formatRp(item.akhir)} (Min ${window.formatRp(item.minLimit)})`;
+}).join('   •   ') + ' — Saldo menipis, segera isi / pindah saldo!';
+slides.push({
+type: 'LOW_SALDO',
+theme: 'warn',
+icon: '💸',
+title: `SALDO PERLU DIISI (${lowSaldos.length} AKUN) • KLIK CEK SALDO`,
+text: txt,
+duration: 5500
+});
+}
+return slides;
+};
+window.scheduleNextSaldoBannerFlip = function(customDelayMs) {
+const st = window._saldoBannerFlipState;
+if (!st) return;
+if (st.timer) {
+clearTimeout(st.timer);
+st.timer = null;
+}
+if (st.paused || !st.slides || st.slides.length <= 1) return;
+const curSlide = st.slides[st.idx] || st.slides[0];
+const delay = Number(customDelayMs || (curSlide && curSlide.duration) || 6500);
+st.timer = setTimeout(() => {
+const nextIdx = (st.idx + 1) % st.slides.length;
+window.applySaldoBannerFlipSlide(nextIdx, true);
+}, delay);
+};
+window.applySaldoBannerFlipSlide = function(targetIdx, animateFlip = true) {
+const st = window._saldoBannerFlipState;
+const box = document.getElementById('saldoBannerCenterBox');
+const defPanel = document.getElementById('saldoFlipDefaultPanel');
+const alertPanel = document.getElementById('saldoFlipAlertPanel');
+const ctrlBox = document.getElementById('saldoFlipControls');
+const counterEl = document.getElementById('saldoFlipCounter');
+if (!st || !box || !defPanel || !alertPanel) return;
+const total = st.slides.length || 1;
+const safeIdx = ((targetIdx % total) + total) % total;
+st.idx = safeIdx;
+const slide = st.slides[safeIdx] || { type: 'DEFAULT', duration: 7000 };
+if (ctrlBox) ctrlBox.style.display = total > 1 ? 'inline-flex' : 'none';
+if (counterEl && total > 1) counterEl.textContent = `${safeIdx + 1}/${total}`;
+box.classList.remove('flip-theme-danger', 'flip-theme-warn');
+let effectiveDuration = slide.duration || 6500;
+if (slide.type === 'DEFAULT') {
+alertPanel.style.display = 'none';
+defPanel.style.display = 'flex';
+if (animateFlip) {
+defPanel.classList.remove('flip-enter');
+void defPanel.offsetWidth;
+defPanel.classList.add('flip-enter');
+}
+} else {
+defPanel.style.display = 'none';
+alertPanel.style.display = 'flex';
+if (slide.theme === 'danger') box.classList.add('flip-theme-danger');
+else if (slide.theme === 'warn') box.classList.add('flip-theme-warn');
+const iconEl = document.getElementById('saldoFlipAlertIcon');
+const titleEl = document.getElementById('saldoFlipAlertTitle');
+const textEl = document.getElementById('saldoFlipAlertText');
+const vpEl = document.getElementById('saldoFlipMarqueeViewport');
+if (iconEl) iconEl.textContent = slide.icon || '⚠️';
+if (titleEl) titleEl.textContent = slide.title || 'PERINGATAN SALDO';
+if (textEl) {
+textEl.classList.remove('is-scrolling');
+textEl.style.removeProperty('--saldo-marquee-dur');
+textEl.style.removeProperty('--saldo-marquee-shift');
+textEl.textContent = slide.text || '';
+}
+if (animateFlip) {
+alertPanel.classList.remove('flip-enter');
+void alertPanel.offsetWidth;
+alertPanel.classList.add('flip-enter');
+}
+if (textEl && vpEl) {
+requestAnimationFrame(() => {
+const overflowPx = textEl.scrollWidth - vpEl.clientWidth;
+if (overflowPx > 8) {
+const durSec = Math.max(7, Math.min(20, Math.round((overflowPx + 140) / 48)));
+textEl.style.setProperty('--saldo-marquee-shift', `-${overflowPx + 24}px`);
+textEl.style.setProperty('--saldo-marquee-dur', `${durSec}s`);
+textEl.classList.add('is-scrolling');
+const minHoldMs = Math.max(effectiveDuration, (durSec + 1) * 1000);
+if (st.idx === safeIdx && !st.paused && st.slides.length > 1) {
+window.scheduleNextSaldoBannerFlip(minHoldMs);
+}
+}
+});
+}
+}
+window.scheduleNextSaldoBannerFlip(effectiveDuration);
+};
+window.stepSaldoBannerFlip = function(delta, ev) {
+if (ev && ev.stopPropagation) ev.stopPropagation();
+const st = window._saldoBannerFlipState;
+if (!st || !st.slides || st.slides.length <= 1) return;
+window.applySaldoBannerFlipSlide(st.idx + Number(delta || 1), true);
+};
+window.refreshSaldoBannerFlipAlerts = function(actualSaldoMap) {
+const st = window._saldoBannerFlipState;
+const box = document.getElementById('saldoBannerCenterBox');
+if (!st || !box) return;
+if (!st.boundHover) {
+st.boundHover = true;
+box.addEventListener('mouseenter', () => {
+st.paused = true;
+if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+});
+box.addEventListener('mouseleave', () => {
+st.paused = false;
+window.scheduleNextSaldoBannerFlip();
+});
+}
+const nextSlides = window.buildSaldoBannerAlertSlides(actualSaldoMap);
+const sig = nextSlides.map(s => `${s.type}|${s.text || ''}`).join('##');
+const prevLen = st.slides.length;
+st.slides = nextSlides;
+if (nextSlides.length <= 1) {
+st.lastSignature = sig;
+window.applySaldoBannerFlipSlide(0, false);
+return;
+}
+if (st.idx >= nextSlides.length) st.idx = 0;
+if (sig !== st.lastSignature) {
+st.lastSignature = sig;
+window.applySaldoBannerFlipSlide(st.idx, false);
+} else if (prevLen <= 1 && !st.timer) {
+window.scheduleNextSaldoBannerFlip();
+}
 };
 window.extractSaldoListArray = function(rawList) {
 if (Array.isArray(rawList)) return rawList;
@@ -29230,20 +29603,7 @@ const footKorSbHtml = shownKoreksiList.length > 0 ? `
 const labelTanggalAktif = targetDateSidebar === todayIsoSb ? `HARI INI (${window.formatTanggalDDMMYY(targetDateSidebar)})` : window.formatTanggalDDMMYY(targetDateSidebar);
 const checkedSetSb = (window.initCheckedSaldoAccounts ? window.initCheckedSaldoAccounts() : new Set());
 const checkedCountSb = checkedSetSb ? checkedSetSb.size : 0;
-const dangerLimitItemsSb = (window.saldoList || []).map(ak =>
-window.hitungTotalMasukAkunBulanIni ? window.hitungTotalMasukAkunBulanIni(ak, String(targetDateSidebar || '').slice(0, 7)) : null
-).filter(info => info && info.limit > 0 && (info.status === 'BAHAYA' || info.status === 'PENUH'));
-const dangerLimitBannerSbHtml = dangerLimitItemsSb.length > 0 ? `
-                    <div class="limit-inflow-sidebar-banner">
-                        <div style="font-weight:900; margin-bottom:3px;">🚨 BAHAYA LIMIT MASUK BULANAN (${dangerLimitItemsSb[0].bulanLabel})</div>
-                        ${dangerLimitItemsSb.map(info => `
-                            <div style="margin-top:2px;">• <b>${info.akun}</b>: <b>${window.formatRp(info.totalMasuk)}</b> / ${window.formatRp(info.limit)} (<b>${Math.round(info.persen)}%</b>${info.sisaKuota <= 0 ? ' • <b>LIMIT PENUH!</b>' : ` • Sisa ${window.formatRp(info.sisaKuota)}`})</div>
-                        `).join('')}
-                        <div style="font-size:9.5px; margin-top:4px; opacity:0.9;">⚠️ Hati-hati terima tarik tunai / transfer masuk ke akun di atas—cek HP dulu atau alihkan ke akun lain!</div>
-                    </div>
-                ` : '';
 sidebarContent.innerHTML = `
-                    ${dangerLimitBannerSbHtml}
                     <!-- 1. TABEL 5 KOLOM SALDO & MUTASI HARIAN (ALA EXCEL) -->
                     <div class="sidebar-section-card">
                         <div class="sidebar-section-hdr">
@@ -29401,6 +29761,9 @@ badgeSelisihTopEl.innerHTML = `🔍 Lebih +${window.formatRp(selQ)} (Lacak)`;
 const topSaldoSub = document.getElementById('topTotalSaldoSub');
 if (topSaldoSub) {
 topSaldoSub.innerText = `Cair: ${window.formatRp(totalKasCair)}`;
+}
+if (typeof window.refreshSaldoBannerFlipAlerts === 'function') {
+window.refreshSaldoBannerFlipAlerts(window._latestActualSaldoPerAkun);
 }
 const bHistoriTf = document.getElementById('bodyHistoriPindahSaldo');
 if (bHistoriTf) {
@@ -41330,9 +41693,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.26-v4.9';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612260920);
-    window.APP_BUILD_CHANGELOG = 'Monitor Limit Masuk Bulanan Akun (Auto Rp40jt u/ DANA, Peringatan Bahaya ≥38jt termasuk Pindah Saldo & Transaksi)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.26-v4.10';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612261850);
+    window.APP_BUILD_CHANGELOG = 'Flip & Teks Berjalan Peringatan Limit DANA & Saldo Menipis di Bar Total Saldo Konter (Banner Atas Cek Saldo Dihapus)';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
