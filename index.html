@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.27-v4.11">
-<meta name="zencell-app-build-ts" content="202612270650">
+<meta name="zencell-app-version" content="2026.12.27-v4.12">
+<meta name="zencell-app-build-ts" content="202612270745">
 <script>
 (function() {
   try {
@@ -4928,6 +4928,267 @@ body.theme-dark .zc-aksi-trigger.is-open {
     max-width: calc(100vw - 20px);
   }
 }
+/* === v4.12: 7 ANIMASI UI OPTIMAL (GPU-ONLY, RINGAN & AMAN KLIK CEPAT) === */
+/* 1. 8 Kartu KPI: Hover micro-lift, icon pop, shimmer emas berkala di Total Cuan, & flash angka naik */
+#topKpiSection .summary-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
+}
+#topKpiSection .summary-card:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+body.theme-dark #topKpiSection .summary-card:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+#topKpiSection .summary-card .kpi-icon-box {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#topKpiSection .summary-card:hover .kpi-icon-box {
+  transform: scale(1.13) rotate(-5deg);
+}
+#topCardCuanTotal::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(251, 191, 36, 0.28) 48%, rgba(255, 255, 255, 0.45) 55%, transparent 100%);
+  transform: translate3d(-160%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+  animation: zcGoldShimmer 7.5s ease-in-out infinite;
+}
+@keyframes zcGoldShimmer {
+  0%, 78% { transform: translate3d(-160%, 0, 0) skewX(-20deg); opacity: 0; }
+  82% { opacity: 1; }
+  96% { transform: translate3d(320%, 0, 0) skewX(-20deg); opacity: 1; }
+  100% { transform: translate3d(320%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+@keyframes zcKpiUpFlash {
+  0% { color: #059669; transform: scale(1.05); }
+  55% { color: #10B981; transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+.kpi-val-up-flash {
+  display: inline-block;
+  animation: zcKpiUpFlash 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2. Ikon Header Bar (Gear putar, Tema goyang lembut, Log putar balik, Jam titik dua kedip, Sync radar pulse) */
+#btnHeaderSetting svg {
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#btnHeaderSetting:hover svg {
+  transform: rotate(90deg);
+}
+button[onclick="bukaModalLogAktivitas()"] svg {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+button[onclick="bukaModalLogAktivitas()"]:hover svg {
+  transform: rotate(-45deg);
+}
+@keyframes zcPaletteWobble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.1); }
+  55% { transform: rotate(12deg) scale(1.08); }
+  80% { transform: rotate(-6deg) scale(1.03); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+button[onclick="switchTheme()"]:hover svg {
+  animation: zcPaletteWobble 0.48s ease-in-out;
+}
+.zc-clock-colon {
+  display: inline-block;
+  animation: zcClockColonBlink 1s ease-in-out infinite;
+}
+@keyframes zcClockColonBlink {
+  0%, 45%, 100% { opacity: 1; }
+  55%, 85% { opacity: 0.25; }
+}
+#cloudStatus .realtime-dot {
+  position: relative;
+}
+#cloudStatus .realtime-dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid #4ADE80;
+  opacity: 0;
+  pointer-events: none;
+  animation: zcSyncPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes zcSyncPulseRing {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  75% { transform: scale(2.15); opacity: 0; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+/* 3. Transisi Tab & Sub-Tab (Fade + slide halus 0.2s, berakhir transform:none agar sticky tetap aman) */
+@keyframes zcTabEnter {
+  0% { opacity: 0; transform: translate3d(0, 7px, 0); }
+  100% { opacity: 1; transform: none; }
+}
+.tab-content.active,
+.sub-tab-content.active {
+  animation: zcTabEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4. Semua Modal Pop-up (Spring zoom-in + backdrop blur tipis, nonaktif saat drag agar 60fps) */
+.modal-overlay.show {
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+}
+.modal-overlay.show.is-modal-dragged {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.modal-content {
+  transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) scale(0.92);
+  opacity: 0.9;
+  transition: transform 0.24s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.18s ease, box-shadow 0.2s ease;
+}
+.modal-overlay.show .modal-content {
+  transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) scale(1);
+  opacity: 1;
+}
+
+/* 5. Tombol Melayang + (FAB) & Badge Merah Laporan & Radar */
+.fab-main {
+  position: relative;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, box-shadow 0.2s ease;
+}
+.fab-container:not(.show):not(.dragging) .fab-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  opacity: 0;
+  pointer-events: none;
+  animation: zcFabPulseRing 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes zcFabPulseRing {
+  0% { transform: scale(1); opacity: 0.55; }
+  65% { transform: scale(1.42); opacity: 0; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+.fab-container .fab-item {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.92);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1.15, 0.36, 1), box-shadow 0.14s ease;
+}
+.fab-container.show .fab-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.fab-container.show:not(.fab-open-down) .fab-item:nth-child(3) { transition-delay: 0ms; }
+.fab-container.show:not(.fab-open-down) .fab-item:nth-child(2) { transition-delay: 45ms; }
+.fab-container.show:not(.fab-open-down) .fab-item:nth-child(1) { transition-delay: 90ms; }
+.fab-container.show.fab-open-down .fab-item:nth-child(1) { transition-delay: 0ms; }
+.fab-container.show.fab-open-down .fab-item:nth-child(2) { transition-delay: 45ms; }
+.fab-container.show.fab-open-down .fab-item:nth-child(3) { transition-delay: 90ms; }
+.fab-container.show .fab-item:hover {
+  transition-delay: 0s !important;
+  transform: translateX(-3px) scale(1.01);
+}
+.fab-container.show.fab-align-left .fab-item:hover {
+  transition-delay: 0s !important;
+  transform: translateX(3px) scale(1.01);
+}
+@keyframes zcRadarBadgeBounce {
+  0%, 72%, 100% { transform: scale(1) translateY(0); }
+  80% { transform: scale(1.16) translateY(-2px); }
+  88% { transform: scale(0.96) translateY(0); }
+  94% { transform: scale(1.08) translateY(-1px); }
+}
+.radar-notif-badge {
+  display: inline-block;
+  animation: zcRadarBadgeBounce 2.8s ease-in-out infinite;
+}
+
+/* 6. Grafik 7 Hari Laporan & Radar + Shimmer Progress Bar Limit DANA */
+@keyframes zcBarGrowUp {
+  0% { transform: scaleY(0.06); opacity: 0.35; }
+  100% { transform: scaleY(1); }
+}
+.chart-bar-cuan {
+  transform-origin: bottom center;
+  animation: zcBarGrowUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--bar-idx, 0) * 45ms);
+}
+@keyframes zcBarGrowRight {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+.sector-prog-fill,
+.chart-7d-mini-fill {
+  transform-origin: left center;
+  animation: zcBarGrowRight 0.46s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.limit-inflow-bar-fill {
+  position: relative;
+  overflow: hidden;
+}
+.limit-inflow-bar-fill.status-waspada::after,
+.limit-inflow-bar-fill.status-bahaya::after,
+.limit-inflow-bar-fill.status-penuh::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.58) 50%, transparent 100%);
+  transform: translate3d(-120%, 0, 0);
+  animation: zcLimitSheen 2.1s linear infinite;
+  pointer-events: none;
+}
+@keyframes zcLimitSheen {
+  0% { transform: translate3d(-120%, 0, 0); }
+  100% { transform: translate3d(320%, 0, 0); }
+}
+
+/* 7. Notifikasi Toast dengan Progress Timer Bar di Bawah */
+#appGlobalToast {
+  overflow: hidden;
+}
+.zc-toast-timer-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.72);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: zcToastTimerShrink 3s linear forwards;
+}
+@keyframes zcToastTimerShrink {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+/* Hormati pengaturan perangkat hemat animasi (Reduced Motion) */
+@media (prefers-reduced-motion: reduce) {
+  #topCardCuanTotal::after,
+  .kpi-val-up-flash,
+  .zc-clock-colon,
+  #cloudStatus .realtime-dot::after,
+  .tab-content.active,
+  .sub-tab-content.active,
+  .fab-main::before,
+  .radar-notif-badge,
+  .chart-bar-cuan,
+  .sector-prog-fill,
+  .chart-7d-mini-fill,
+  .limit-inflow-bar-fill::after,
+  .zc-toast-timer-bar {
+    animation: none !important;
+  }
+}
 </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
@@ -6000,7 +6261,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.11</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.12</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -6364,7 +6625,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <span>Input Transaksi Kasir</span>
 <span class="icon-badge" style="background:#059669;">🛒</span>
 </div>
-<div class="fab-item" onclick="closeFabMenu(); openModalTiketServis();">
+<div class="fab-item" id="fabItemTiketServis" onclick="closeFabMenu(); openModalTiketServis();">
 <span>Buat Tiket Servis Baru</span>
 <span class="icon-badge" style="background:#9333EA;">🎫</span>
 </div>
@@ -6493,7 +6754,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <button type="button" class="btn" onclick="cetakLaporanShiftPDF()" style="background:#0284C7; font-weight:800;">🖨️ Cetak PDF Laporan</button>
 <button type="button" class="btn" onclick="kirimLaporanShiftWA()" style="background:#16A34A; font-weight:800;">📲 Kirim WA + Excel</button>
 </div>
-<button type="button" class="btn" onclick="window.downloadExcelLaporanShiftLengkap()" style="background:#047857; margin-top:7px; padding:8px; font-size:11.5px; font-weight:800;">📊 Download File Excel Lengkap (7 Sheet: Saldo, Trx, Servis, Stok, Piutang)</button>
+<button type="button" id="btnDownloadExcelShiftModal" class="btn" onclick="window.downloadExcelLaporanShiftLengkap()" style="background:#047857; margin-top:7px; padding:8px; font-size:11.5px; font-weight:800;">📊 Download File Excel Lengkap (Saldo, Trx, Stok, Piutang)</button>
 <button type="button" class="btn" onclick="closeModalLaporanShift()" style="background:#64748B; margin-top:7px; padding:8px; font-size:11.5px;">Tutup</button>
 </div>
 </div>
@@ -17977,6 +18238,7 @@ const _CLOCK_MONTHS_UPPER = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'A
 const _CLOCK_MONTHS_TITLE = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 let _lastHdrDateStr = '';
 let _lastLoginGreetStr = '';
+let _lastHdrTimeStr = '';
 window.updateHeaderAndLoginClock = function() {
 if (document.hidden) return;
 const now = new Date();
@@ -17995,7 +18257,10 @@ if (dateStr !== _lastHdrDateStr) {
 hdrDateEl.textContent = dateStr;
 _lastHdrDateStr = dateStr;
 }
-hdrTimeEl.textContent = timeColon;
+if (timeColon !== _lastHdrTimeStr) {
+hdrTimeEl.innerHTML = `${hh}<span class="zc-clock-colon">:</span>${mm}<span class="zc-clock-colon">:</span>${ss}`;
+_lastHdrTimeStr = timeColon;
+}
 }
 } else {
 const loginClock = document.getElementById('loginLiveClockText');
@@ -19315,7 +19580,7 @@ const rekapMap = {};
 (window.kategoriList || []).filter(k => k !== 'PIUTANG' && k !== 'PINDAH_SALDO').forEach(k => {
 rekapMap[k] = { count: 0, omset: 0, modal: 0, cuan: 0 };
 });
-let totalTrx = 0, totalOmset = 0, totalModal = 0, totalCuan = 0;
+let totalTrx = 0, totalCust = 0, totalOmset = 0, totalModal = 0, totalCuan = 0;
 let cuanAtm = 0, cuanKonter = 0, cuanService = 0;
 const activeDaysSet = new Set();
 (window.transaksiJurnal || []).forEach(t => {
@@ -19330,6 +19595,7 @@ const katAsli = (t.kat && t.kat !== 'PIUTANG') ? t.kat : ((pRef && pRef.kategori
 if (!rekapMap[katAsli]) rekapMap[katAsli] = { count: 0, omset: 0, modal: 0, cuan: 0 };
 rekapMap[katAsli].count += countWeight;
 totalTrx += countWeight;
+if (t.isNewCustomer !== false) totalCust += countWeight;
 if (cuanPiutang > 0) {
 rekapMap[katAsli].cuan += cuanPiutang;
 totalCuan += cuanPiutang;
@@ -19348,6 +19614,7 @@ rekapMap[t.kat].modal += mVal;
 rekapMap[t.kat].cuan += cVal;
 rekapMap[t.kat].count += countWeight;
 totalTrx += countWeight;
+if (t.isNewCustomer !== false) totalCust += countWeight;
 totalOmset += jVal;
 totalModal += mVal;
 totalCuan += cVal;
@@ -19397,6 +19664,7 @@ return {
 meta,
 rekapMap,
 totalTrx,
+totalCust,
 totalOmset,
 totalModal,
 totalCuan,
@@ -19446,16 +19714,18 @@ const piutangAktif = Number(window._lastRealtimePiutang || 0);
 const statusAuditStr = r.infoHarta.selisihAudit === 0
 ? '🟢 PAS / BALANCE (Rp 0)'
 : (r.infoHarta.selisihAudit < 0 ? `🔴 KURANG ${window.formatRp(r.infoHarta.selisihAudit)}` : `🔵 LEBIH +${window.formatRp(r.infoHarta.selisihAudit)}`);
+const hideSrvWaClosing = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 const lines = [
 `*${judulMode} - ${cabangNama}*`,
 `Periode: *${r.meta.labelPeriode}*`,
 `--------------------------------`,
 `📊 *RINGKASAN OMSET & CUAN KOTOR*`,
 `• Total Transaksi: *${r.totalTrx} TRX* (${r.activeDaysCount || 1} Hari Aktif)`,
+`• Total Customer: *${r.totalCust || 0} Orang*`,
 `• Total Omset Masuk: *${window.formatRp(r.totalOmset)}*`,
 `• Cuan ATM Link: *${window.formatRp(r.cuanAtm)}*`,
 `• Cuan Konter: *${window.formatRp(r.cuanKonter)}*`,
-`• Cuan Service: *${window.formatRp(r.cuanService)}*`,
+...(hideSrvWaClosing ? [] : [`• Cuan Service: *${window.formatRp(r.cuanService)}*`]),
 `🔥 *TOTAL CUAN KOTOR: ${window.formatRp(r.totalCuan)}*`,
 `--------------------------------`,
 `🧮 *PERHITUNGAN LABA BERSIH & CLOSING*`,
@@ -19467,7 +19737,7 @@ const lines = [
 `--------------------------------`,
 `🏦 *POSISI HARTA & MODAL POKOK SAAT INI*`,
 `• Kas & Bank Cair: ${window.formatRp(r.infoHarta.kasCairAktual)}`,
-`• Stok Fisik & Sparepart: ${window.formatRp(stokDanPart)}`,
+`• ${hideSrvWaClosing ? 'Stok Fisik Barang' : 'Stok Fisik & Sparepart'}: ${window.formatRp(stokDanPart)}`,
 `• Piutang Pelanggan: ${window.formatRp(piutangAktif)}`,
 `• *Total Harta Riil Konter: ${window.formatRp(r.infoHarta.totalHartaAktual)}*`,
 `• *Target Modal Pokok: ${window.formatRp(r.infoHarta.targetModalPokok)}*`,
@@ -24804,8 +25074,10 @@ window.setoranOwnerList.forEach(s => { if (s.isoDate === shiftDate) totalSetor +
 const auditLaci = window.hitungAuditLaciSistem(shiftDate);
 const laciSistem = auditLaci.laciSistem;
 const selisihKas = fisikLaci > 0 ? (fisikLaci - laciSistem) : 0;
+const hideSrvShiftPdf = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 const pctMarginOmset = omsetTotal > 0 ? ((cuanTotal / omsetTotal) * 100).toFixed(1) : '0.0';
-const totalCuanSektorBase = (cuanAtm + cuanKonter + cuanService) > 0 ? (cuanAtm + cuanKonter + cuanService) : (cuanTotal > 0 ? cuanTotal : 0);
+const sumSektorPdf = hideSrvShiftPdf ? (cuanAtm + cuanKonter) : (cuanAtm + cuanKonter + cuanService);
+const totalCuanSektorBase = sumSektorPdf > 0 ? sumSektorPdf : (cuanTotal > 0 ? cuanTotal : 0);
 const pctAtm = totalCuanSektorBase > 0 ? ((cuanAtm / totalCuanSektorBase) * 100).toFixed(1) : '0.0';
 const pctKonter = totalCuanSektorBase > 0 ? ((cuanKonter / totalCuanSektorBase) * 100).toFixed(1) : '0.0';
 const pctService = totalCuanSektorBase > 0 ? ((cuanService / totalCuanSektorBase) * 100).toFixed(1) : '0.0';
@@ -24917,11 +25189,11 @@ printReport.innerHTML = `
                                 <td style="text-align:center; padding:4px 8px; border:1px solid #CBD5E1; font-weight:bold; color:#15803D;">${pctKonter}%</td>
                                 <td style="text-align:right; padding:4px 8px; border:1px solid #CBD5E1; font-weight:bold; color:#16A34A;">${window.formatRp(cuanKonter)}</td>
                             </tr>
-                            <tr>
+                            ${hideSrvShiftPdf ? '' : `<tr>
                                 <td style="padding:4px 8px; border:1px solid #CBD5E1;">Sektor Service HP &amp; Sparepart</td>
                                 <td style="text-align:center; padding:4px 8px; border:1px solid #CBD5E1; font-weight:bold; color:#7E22CE;">${pctService}%</td>
                                 <td style="text-align:right; padding:4px 8px; border:1px solid #CBD5E1; font-weight:bold; color:#9333EA;">${window.formatRp(cuanService)}</td>
-                            </tr>
+                            </tr>`}
                             <tr style="background:#FEF3C7; font-weight:bold;">
                                 <td style="padding:4px 8px; border:1px solid #CBD5E1;">TOTAL PEROLEHAN CUAN SEKTOR</td>
                                 <td style="text-align:center; padding:4px 8px; border:1px solid #CBD5E1; color:#92400E;">${cuanTotal > 0 ? '100.0%' : '0.0%'}</td>
@@ -25021,7 +25293,9 @@ excelData.push([`LAPORAN PEMBUKUAN, LABA BERSIH & CLOSING - ${cabangNama}`]);
 excelData.push([`Periode: ${meta.labelPeriode}`]);
 excelData.push([]);
 excelData.push(["KATEGORI TRANSAKSI", "JUMLAH TRX", "OMSET (Uang Masuk)", "MODAL (Uang Keluar)", "CUAN (Keuntungan)"]);
+const hideSrvExpXls = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 Object.keys(rekapMap).forEach(k => {
+if (hideSrvExpXls && (window.katService || ['SERVICE']).includes(k) && Number(rekapMap[k].count || 0) === 0 && Number(rekapMap[k].cuan || 0) === 0) return;
 let r = rekapMap[k];
 excelData.push([k, r.count, r.omset, r.modal, r.cuan]);
 });
@@ -25029,7 +25303,7 @@ excelData.push([]);
 excelData.push(["TOTAL KESELURUHAN", totalTrx, totalOmset, totalModal, totalCuan]);
 excelData.push([]);
 excelData.push(["RAPOR LABA BERSIH, OPERASIONAL & CLOSING (KEMBALI KE MODAL POKOK)", "NILAI (RP)", "KETERANGAN"]);
-excelData.push(["(+) Total Cuan Kotor (ATM + Konter + Service)", rapor.totalCuan, `${rapor.totalTrx} Transaksi (${rapor.activeDaysCount || 1} Hari Aktif)`]);
+excelData.push([`(+) Total Cuan Kotor (${hideSrvExpXls ? 'ATM + Konter' : 'ATM + Konter + Service'})`, rapor.totalCuan, `${rapor.totalTrx} Transaksi • ${rapor.totalCust || 0} Customer (${rapor.activeDaysCount || 1} Hari Aktif)`]);
 excelData.push(["(-) Biaya Operasional Toko", -rapor.totalOperasional, `${rapor.countOperasional} Pengeluaran Operasional`]);
 excelData.push(["(=) LABA BERSIH MURNI TOKO", rapor.labaBersihMurni, `Rata-rata Rp ${rapor.avgLabaBersihPerHari.toLocaleString('id-ID')} / hari aktif`]);
 excelData.push(["(-) Sudah Disetor / Ditarik Owner", -rapor.totalSetoranOwner, `${rapor.countSetoranOwner}x Penarikan Profit`]);
@@ -25057,6 +25331,8 @@ const printLunas = document.getElementById('printAreaNotaLunasService');
 if (printService) printService.style.display = 'none';
 if (printLunas) printLunas.style.display = 'none';
 if (window.setPrintPageMode) window.setPrintPageMode('REPORT_A4');
+const hideSrvExpPdf = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
+const visibleRekapKeysPdf = Object.keys(rekapMap).filter(k => !(hideSrvExpPdf && (window.katService || ['SERVICE']).includes(k) && Number(rekapMap[k].count || 0) === 0 && Number(rekapMap[k].cuan || 0) === 0));
 printReport.style.display = 'block';
 printReport.innerHTML = `
                 <div style="font-family: sans-serif; color: #000; max-width: 720px; margin: 0 auto; padding: 14px;">
@@ -25084,7 +25360,7 @@ printReport.innerHTML = `
                             </tr>
                         </thead>
                         <tbody>
-                            ${Object.keys(rekapMap).map(k => `
+                            ${visibleRekapKeysPdf.map(k => `
                                 <tr>
                                     <td style="padding:4px 6px; border:1px solid #CBD5E1;"><b>${k}</b></td>
                                     <td style="text-align:center; padding:4px 6px; border:1px solid #CBD5E1;">${rekapMap[k].count} TRX</td>
@@ -25094,7 +25370,7 @@ printReport.innerHTML = `
                                 </tr>
                             `).join('')}
                             <tr style="background:#FEF3C7; font-weight:bold;">
-                                <td style="padding:6px; border:1px solid #CBD5E1;">TOTAL KESELURUHAN</td>
+                                <td style="padding:6px; border:1px solid #CBD5E1;">TOTAL KESELURUHAN (${rapor.totalCust || 0} Customer)</td>
                                 <td style="padding:6px; border:1px solid #CBD5E1; text-align:center;">${totalTrx} TRX</td>
                                 <td style="text-align:right; padding:6px; border:1px solid #CBD5E1; color:#16A34A;">${window.formatRp(totalOmset)}</td>
                                 <td style="text-align:right; padding:6px; border:1px solid #CBD5E1; color:#EF4444;">${window.formatRp(totalModal)}</td>
@@ -25107,9 +25383,9 @@ printReport.innerHTML = `
                     <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 14px;">
                         <tbody>
                             <tr>
-                                <td style="padding:5px 8px; border:1px solid #CBD5E1;"><b>(+) Total Cuan Kotor (ATM + Konter + Service)</b></td>
+                                <td style="padding:5px 8px; border:1px solid #CBD5E1;"><b>(+) Total Cuan Kotor (${hideSrvExpPdf ? 'ATM + Konter' : 'ATM + Konter + Service'})</b></td>
                                 <td style="padding:5px 8px; border:1px solid #CBD5E1; text-align:right; font-weight:bold; color:#D97706;">${window.formatRp(rapor.totalCuan)}</td>
-                                <td style="padding:5px 8px; border:1px solid #CBD5E1; font-size:10px; color:#475569;">ATM: ${window.formatRp(rapor.cuanAtm)} • Konter: ${window.formatRp(rapor.cuanKonter)} • Service: ${window.formatRp(rapor.cuanService)}</td>
+                                <td style="padding:5px 8px; border:1px solid #CBD5E1; font-size:10px; color:#475569;">ATM: ${window.formatRp(rapor.cuanAtm)} • Konter: ${window.formatRp(rapor.cuanKonter)}${hideSrvExpPdf ? '' : ` • Service: ${window.formatRp(rapor.cuanService)}`}</td>
                             </tr>
                             <tr>
                                 <td style="padding:5px 8px; border:1px solid #CBD5E1;"><b>(-) Biaya Operasional Toko (${rapor.countOperasional}x)</b></td>
@@ -28553,7 +28829,9 @@ document.getElementById('valNilaiStokVoucher').innerText = window.formatRp(nVouc
 document.getElementById('valNilaiStokSp').innerText = window.formatRp(nSp);
 document.getElementById('valNilaiStokAcc').innerText = window.formatRp(nAcc);
 document.getElementById('valNilaiStokTotal').innerText = window.formatRp(nTotalStok);
-document.getElementById('topStokOpnameVal').innerText = window.formatRp(nTotalStok);
+const elTopStokVal = document.getElementById('topStokOpnameVal');
+if (window.animateKpiValue) window.animateKpiValue(elTopStokVal, nTotalStok, window.formatRp);
+else if (elTopStokVal) elTopStokVal.innerText = window.formatRp(nTotalStok);
 const bHadiahAtm = document.getElementById('bodyStokHadiahAtm');
 if (bHadiahAtm) {
 const listHadiah = (window.stokHadiahAtmList || []).slice().sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id'));
@@ -29092,7 +29370,9 @@ return `
                     `;
 }).join('') || `<tr><td colspan="8" style="text-align:center; color:#94A3B8; padding:16px;">Belum ada arsip piutang lunas ${qTglArsip ? ('pada tanggal ' + window.formatTanggalDDMMYY(qTglArsip)) : 'pada periode ini'}.</td></tr>`;
 }
-document.getElementById('topTotalPiutangVal').innerText = window.formatRp(totalPiutang);
+const elTopPiutangVal = document.getElementById('topTotalPiutangVal');
+if (window.animateKpiValue) window.animateKpiValue(elTopPiutangVal, totalPiutang, window.formatRp);
+else if (elTopPiutangVal) elTopPiutangVal.innerText = window.formatRp(totalPiutang);
 const saldoMode = document.getElementById('saldoFilterMode')?.value || 'ALL';
 const saldoDate = (document.getElementById('saldoDatePicker')?.value || '').trim() || window.getTodayIso();
 const saldoMonth = (document.getElementById('saldoMonthPicker')?.value || '').trim() || window.getCurrentMonthIso();
@@ -29221,7 +29501,10 @@ const isHideSrvTopCard = typeof window.isHideServiceMode === 'function' ? window
 const elTopSparepart = document.getElementById('topModalSparepartVal');
 const elCardTopSparepart = document.getElementById('cardTopModalSparepart');
 if (!isHideSrvTopCard) {
-if (elTopSparepart) elTopSparepart.innerText = window.formatRp(totalSparepartStok);
+if (elTopSparepart) {
+if (window.animateKpiValue) window.animateKpiValue(elTopSparepart, totalSparepartStok, window.formatRp);
+else elTopSparepart.innerText = window.formatRp(totalSparepartStok);
+}
 if (elCardTopSparepart) {
 elCardTopSparepart.title = `Modal Sparepart Belum Cair: ${window.formatRp(totalSparepartStok)} (${countSparepartAktif} Part Aktif) — Klik untuk buka tab Service & Sparepart`;
 }
@@ -29353,7 +29636,10 @@ const limBadgeMain = (limInfoMain && window.buildLimitMasukBadgeHtml) ? window.b
 return `<tr data-mutasi-akun="${s}" class="${isBlinkRow ? 'mutasi-akun-blink-slow' : ''}"><td><b>${s}</b>${labelBadge}${blinkBadgeMain}${limBadgeMain}</td><td>${window.formatRp(awal)}</td><td class="text-kredit">+${window.formatRp(masukRow)}</td><td class="text-debit">-${window.formatRp(keluarRow)}</td><td class="${cellClassMain}" onclick="window.toggleCheckSaldoAkun('${s}', event)" title="${isCheckedMain ? 'Sudah dicentang cocok (Klik untuk batal)' : 'Klik untuk tandai sudah dicocokkan dengan HP (soft green)'}"><span class="${nomSpanClassMain}" title="${minLimit > 0 ? 'Batas Minimal: ' + window.formatRp(minLimit) : ''}">${checkIconMain}${window.formatRp(akhir)}</span></td></tr>`;
 }).join('');
 if (hideSrvModeMain) {
-if (elTopSparepart) elTopSparepart.innerText = window.formatRp(saldoLaciMainRealtime);
+if (elTopSparepart) {
+if (window.animateKpiValue) window.animateKpiValue(elTopSparepart, saldoLaciMainRealtime, window.formatRp);
+else elTopSparepart.innerText = window.formatRp(saldoLaciMainRealtime);
+}
 if (elCardTopSparepart) {
 elCardTopSparepart.title = `Saldo Tunai Laci Kasir Realtime: ${window.formatRp(saldoLaciMainRealtime)} — Klik untuk buka Panel Cek Saldo`;
 }
@@ -29593,7 +29879,10 @@ return `
                     `;
 }).join('');
 if (hideSrvModeMain) {
-if (elTopSparepart) elTopSparepart.innerText = window.formatRp(saldoLaciSbRow);
+if (elTopSparepart) {
+if (window.animateKpiValue) window.animateKpiValue(elTopSparepart, saldoLaciSbRow, window.formatRp);
+else elTopSparepart.innerText = window.formatRp(saldoLaciSbRow);
+}
 if (elCardTopSparepart) {
 elCardTopSparepart.title = `Saldo Tunai Laci Kasir (${targetDateSidebar === todayIsoSb ? 'Hari Ini' : targetDateSidebar}): ${window.formatRp(saldoLaciSbRow)} — Klik untuk buka Panel Cek Saldo`;
 }
@@ -29888,7 +30177,10 @@ if (typeof window.renderSeaBankBungaUI === 'function') {
 window.renderSeaBankBungaUI();
 }
 const topSaldoEl = document.getElementById('topTotalSaldoRiil');
-if (topSaldoEl) topSaldoEl.innerText = window.formatRp(totalSaldoKeseluruhan);
+if (topSaldoEl) {
+if (window.animateKpiValue) window.animateKpiValue(topSaldoEl, totalSaldoKeseluruhan, window.formatRp);
+else topSaldoEl.innerText = window.formatRp(totalSaldoKeseluruhan);
+}
 const badgeSelisihTopEl = document.getElementById('badgeTopSelisihAuditModal');
 if (badgeSelisihTopEl && window.hitungRingkasanProfitDanHarta) {
 const auditQuick = window.hitungRingkasanProfitDanHarta();
@@ -30230,15 +30522,26 @@ if (t.isNewCustomer !== false) topCustCount += countWeight;
 }
 });
 const elCuanTotal = document.getElementById('cuanTotalVal');
-if (elCuanTotal) elCuanTotal.innerText = window.formatRp(topCuanTotal);
+if (elCuanTotal) {
+if (window.animateKpiValue) window.animateKpiValue(elCuanTotal, topCuanTotal, window.formatRp);
+else elCuanTotal.innerText = window.formatRp(topCuanTotal);
+}
 const elCuanAtm = document.getElementById('cuanAtmVal');
-if (elCuanAtm) elCuanAtm.innerText = window.formatRp(topCuanAtm);
+if (elCuanAtm) {
+if (window.animateKpiValue) window.animateKpiValue(elCuanAtm, topCuanAtm, window.formatRp);
+else elCuanAtm.innerText = window.formatRp(topCuanAtm);
+}
 const elCuanKonter = document.getElementById('cuanKonterVal');
-if (elCuanKonter) elCuanKonter.innerText = window.formatRp(topCuanKonter);
+if (elCuanKonter) {
+if (window.animateKpiValue) window.animateKpiValue(elCuanKonter, topCuanKonter, window.formatRp);
+else elCuanKonter.innerText = window.formatRp(topCuanKonter);
+}
 const elCuanService = document.getElementById('cuanServiceVal');
 const hideSrvModeCuan = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 if (elCuanService) {
-elCuanService.innerText = window.formatRp(hideSrvModeCuan ? topCuanBulanIni : topCuanService);
+const valCard4 = hideSrvModeCuan ? topCuanBulanIni : topCuanService;
+if (window.animateKpiValue) window.animateKpiValue(elCuanService, valCard4, window.formatRp);
+else elCuanService.innerText = window.formatRp(valCard4);
 }
 if (hideSrvModeCuan) {
 const card4El = document.getElementById('topCardCuanService');
@@ -30247,9 +30550,15 @@ card4El.title = `Total Akumulasi Cuan Bulan ${targetMonthPrefixTop}: ${window.fo
 }
 }
 const elTotalTrx = document.getElementById('topTotalTrxVal');
-if (elTotalTrx) elTotalTrx.innerText = `${topTotalTrx} TRX`;
+if (elTotalTrx) {
+if (window.animateKpiValue) window.animateKpiValue(elTotalTrx, topTotalTrx, v => `${Math.round(v)} TRX`);
+else elTotalTrx.innerText = `${topTotalTrx} TRX`;
+}
 const elCustCount = document.getElementById('topTotalPelangganVal');
-if (elCustCount) elCustCount.innerText = `${topCustCount} ORG`;
+if (elCustCount) {
+if (window.animateKpiValue) window.animateKpiValue(elCustCount, topCustCount, v => `${Math.round(v)} ORG`);
+else elCustCount.innerText = `${topCustCount} ORG`;
+}
 const elCuanLbl = document.getElementById('topKpiCuanTitle');
 if (elCuanLbl) {
 if (jMode === 'DAILY') {
@@ -31134,18 +31443,60 @@ opsTot += Number(o.nominal || 0);
 const elOps = document.getElementById('histCardStatOps');
 if (elOps) elOps.innerText = `${opsCnt}x bulan ini • ${window.formatRp(opsTot)}`;
 };
+window.animateKpiValue = function(el, targetRaw, formatFn, opts) {
+if (!el) return;
+const target = Number(targetRaw || 0);
+const fmt = typeof formatFn === 'function' ? formatFn : (v => String(v));
+if (el._kpiRafId) {
+cancelAnimationFrame(el._kpiRafId);
+el._kpiRafId = null;
+}
+const prev = el._kpiLastVal;
+el._kpiLastVal = target;
+const reduceMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (prev === undefined || prev === target || document.hidden || reduceMotion) {
+el.textContent = fmt(target);
+return;
+}
+const isIncrease = target > prev;
+const duration = 280;
+const startTs = performance.now();
+const diff = target - prev;
+const step = (nowTs) => {
+const t = Math.min(1, (nowTs - startTs) / duration);
+const eased = 1 - Math.pow(1 - t, 3);
+const curVal = t >= 1 ? target : Math.round(prev + diff * eased);
+el.textContent = fmt(curVal);
+if (t < 1) {
+el._kpiRafId = requestAnimationFrame(step);
+} else {
+el._kpiRafId = null;
+}
+};
+el._kpiRafId = requestAnimationFrame(step);
+if (isIncrease && (!opts || opts.flashOnUp !== false)) {
+el.classList.remove('kpi-val-up-flash');
+void el.offsetWidth;
+el.classList.add('kpi-val-up-flash');
+if (el._kpiFlashTimer) clearTimeout(el._kpiFlashTimer);
+el._kpiFlashTimer = setTimeout(() => {
+el.classList.remove('kpi-val-up-flash');
+el._kpiFlashTimer = null;
+}, 580);
+}
+};
 window.showToast = function(msg, type = 'success') {
 let toast = document.getElementById('appGlobalToast');
 if (!toast) {
 toast = document.createElement('div');
 toast.id = 'appGlobalToast';
-toast.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-100px); z-index:999999; padding:10px 20px; border-radius:12px; font-weight:700; font-size:12.5px; display:flex; align-items:center; gap:8px; box-shadow:0 12px 30px rgba(0,0,0,0.35); transition:transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s; pointer-events:none; opacity:0; text-align:center; max-width:92vw;';
+toast.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-100px); z-index:999999; padding:10px 20px 12px 20px; border-radius:12px; font-weight:700; font-size:12.5px; display:flex; align-items:center; gap:8px; box-shadow:0 12px 30px rgba(0,0,0,0.35); transition:transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.28s ease; pointer-events:none; opacity:0; text-align:center; max-width:92vw; overflow:hidden;';
 document.body.appendChild(toast);
 }
-const bg = type === 'error' ? '#EF4444' : (type === 'warn' ? '#D97706' : '#059669');
+const bg = type === 'error' ? '#EF4444' : (type === 'warn' || type === 'warning' ? '#D97706' : (type === 'info' ? '#0284C7' : '#059669'));
 toast.style.background = bg;
 toast.style.color = '#FFFFFF';
-toast.innerHTML = msg;
+toast.innerHTML = `<span style="position:relative; z-index:1;">${msg}</span><span class="zc-toast-timer-bar"></span>`;
 toast.style.transform = 'translateX(-50%) translateY(0)';
 toast.style.opacity = '1';
 if (window._toastTimeout) clearTimeout(window._toastTimeout);
@@ -33466,11 +33817,12 @@ if ((minLimit > 0 && akhir < minLimit) || akhir < 0) {
 lowBalanceAccounts.push({ akun: s, akhir, minLimit });
 }
 });
+const hideSrvRadar = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 const activeServis = (window.tiketServisList || []).filter(tk => tk && !tk.isSettledInKasir && tk.status !== 'LUNAS' && tk.status !== 'SELESAI & LUNAS' && tk.status !== 'SELESAI' && tk.status !== 'CANCEL');
 const siapDiambilServis = activeServis.filter(tk => tk.status === 'SIAP DIAMBIL');
 const activePiutang = (window.piutangList || []).filter(p => p && p.status !== 'LUNAS' && Number(p.sisa || 0) > 0);
 const totalSisaPiutang = activePiutang.reduce((acc, p) => acc + Number(p.sisa || 0), 0);
-const totalRadarAlerts = lowStokList.length + lowBalanceAccounts.length + siapDiambilServis.length;
+const totalRadarAlerts = lowStokList.length + lowBalanceAccounts.length + (hideSrvRadar ? 0 : siapDiambilServis.length);
 if (badgeAlertEl) {
 if (totalRadarAlerts > 0) {
 badgeAlertEl.style.display = 'inline-block';
@@ -33489,14 +33841,14 @@ totalCuan7d += Number(d.cuan || 0);
 totalTrx7d += Number(d.trx || 0);
 });
 const avgCuan7d = Math.round(totalCuan7d / 7);
-const chartColsHtml = last7Days.map(d => {
+const chartColsHtml = last7Days.map((d, idx) => {
 const hCuan = d.cuan > 0 ? Math.max(12, Math.round((d.cuan / maxCuan7d) * 128)) : 4;
 const isToday = d.iso === todayIso;
 return `
                     <div class="chart-7d-col" title="${d.lbl} (${d.iso})\nCuan Bersih: ${window.formatRp(d.cuan)}\nTransaksi: ${d.trx} TRX">
                         <div class="chart-7d-val" style="color:${d.cuan > 0 ? (isToday ? '#047857' : '#059669') : '#94A3B8'};">${d.cuan > 0 ? window.formatCompactRp(d.cuan) : '-'}</div>
                         <div class="chart-7d-bars-pair">
-                            <div class="chart-bar-cuan" style="height:${hCuan}px; opacity:${d.cuan > 0 ? '1' : '0.22'}; ${isToday ? 'background:linear-gradient(180deg, #10B981 0%, #047857 100%); box-shadow:0 0 0 2px rgba(16,185,129,0.28);' : ''}"></div>
+                            <div class="chart-bar-cuan" style="--bar-idx:${idx}; height:${hCuan}px; opacity:${d.cuan > 0 ? '1' : '0.22'}; ${isToday ? 'background:linear-gradient(180deg, #10B981 0%, #047857 100%); box-shadow:0 0 0 2px rgba(16,185,129,0.28);' : ''}"></div>
                         </div>
                         <div class="chart-7d-lbl" style="${isToday ? 'color:#047857; font-weight:900;' : ''}">${d.lbl}</div>
                         <div style="font-size:8px; color:#64748B; font-weight:700; margin-top:1px;">${d.trx}x</div>
@@ -33511,7 +33863,7 @@ return `
                         <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
                             <span style="font-weight:${isToday ? '900' : '700'}; color:${isToday ? '#047857' : 'var(--text)'}; min-width:54px;">${d.lbl}</span>
                             <div style="flex:1; height:6px; background:rgba(148,163,184,0.18); border-radius:999px; overflow:hidden;">
-                                <div style="width:${pctBar}%; height:100%; background:linear-gradient(90deg, #34D399, #059669); border-radius:999px;"></div>
+                                <div class="chart-7d-mini-fill" style="width:${pctBar}%; height:100%; background:linear-gradient(90deg, #34D399, #059669); border-radius:999px;"></div>
                             </div>
                         </div>
                         <div style="text-align:right; margin-left:8px; white-space:nowrap;">
@@ -33523,7 +33875,7 @@ return `
 }).join('');
 const isMonthMode = window._rightSectorMode === 'MONTH';
 const secData = isMonthMode ? secMonth : secToday;
-const totSec = Math.max(0, secData.ATM) + Math.max(0, secData.KONTER) + Math.max(0, secData.SERVICE);
+const totSec = Math.max(0, secData.ATM) + Math.max(0, secData.KONTER) + (hideSrvRadar ? 0 : Math.max(0, secData.SERVICE));
 const pctAtm = totSec > 0 ? Math.round((Math.max(0, secData.ATM) / totSec) * 100) : 0;
 const pctKonter = totSec > 0 ? Math.round((Math.max(0, secData.KONTER) / totSec) * 100) : 0;
 const pctService = totSec > 0 ? Math.round((Math.max(0, secData.SERVICE) / totSec) * 100) : 0;
@@ -33615,13 +33967,13 @@ container.innerHTML = `
                         </div>
                         <div class="sector-prog-track"><div class="sector-prog-fill" style="width:${pctKonter}%; background:linear-gradient(90deg, #34D399, #059669);"></div></div>
                     </div>
-                    <div class="sector-prog-row">
+                    ${hideSrvRadar ? '' : `<div class="sector-prog-row">
                         <div class="sector-prog-top">
                             <span>🛠️ Service HP & Sparepart</span>
                             <span style="color:#9333EA;">${window.formatRp(secData.SERVICE)} (${pctService}%)</span>
                         </div>
                         <div class="sector-prog-track"><div class="sector-prog-fill" style="width:${pctService}%; background:linear-gradient(90deg, #A855F7, #7E22CE);"></div></div>
-                    </div>
+                    </div>`}
                 </div>
 
                 <!-- 4. RADAR PERINGATAN KONTER (SMART ALERTS) -->
@@ -33632,11 +33984,11 @@ container.innerHTML = `
                     </div>
 
                     <!-- Ringkasan Antrean Servis & Piutang -->
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-                        <div onclick="toggleRightInsightSidebar(); activateMainTabById('tab-service');" style="cursor:pointer; background:var(--card); border:1px solid var(--border); border-left:3px solid #0284C7; padding:6px 8px; border-radius:7px;">
+                    <div style="display:grid; grid-template-columns:${hideSrvRadar ? '1fr' : '1fr 1fr'}; gap:6px; margin-bottom:8px;">
+                        ${hideSrvRadar ? '' : `<div onclick="toggleRightInsightSidebar(); activateMainTabById('tab-service');" style="cursor:pointer; background:var(--card); border:1px solid var(--border); border-left:3px solid #0284C7; padding:6px 8px; border-radius:7px;">
                             <div style="font-size:9px; color:#64748B; font-weight:700;">🛠️ SERVIS AKTIF</div>
                             <div style="font-size:11.5px; font-weight:900; color:#0284C7;">${activeServis.length} Unit ${siapDiambilServis.length > 0 ? `<span style="color:#16A34A; font-size:9.5px;">(${siapDiambilServis.length} Siap)</span>` : ''}</div>
-                        </div>
+                        </div>`}
                         <div onclick="toggleRightInsightSidebar(); activateMainTabById('tab-piutang');" style="cursor:pointer; background:var(--card); border:1px solid var(--border); border-left:3px solid #D97706; padding:6px 8px; border-radius:7px;">
                             <div style="font-size:9px; color:#64748B; font-weight:700;">🤝 PIUTANG AKTIF</div>
                             <div style="font-size:11.5px; font-weight:900; color:#D97706;">${activePiutang.length} Org (${window.formatCompactRp(totalSisaPiutang)})</div>
@@ -33768,6 +34120,16 @@ const navSrvBtns = document.querySelectorAll('.nav-item.nav-service');
 navSrvBtns.forEach(btn => {
 btn.style.display = hideTab ? 'none' : '';
 });
+const fabSrvEl = document.getElementById('fabItemTiketServis');
+if (fabSrvEl) {
+fabSrvEl.style.display = (hideSrv || hideTab) ? 'none' : '';
+}
+const btnXlsShift = document.getElementById('btnDownloadExcelShiftModal');
+if (btnXlsShift) {
+btnXlsShift.textContent = hideSrv
+? '📊 Download File Excel Lengkap (6 Sheet: Saldo, Trx, Stok, Piutang)'
+: '📊 Download File Excel Lengkap (7 Sheet: Saldo, Trx, Servis, Stok, Piutang)';
+}
 if (hideTab) {
 const srvTabEl = document.getElementById('tab-service');
 if (srvTabEl && srvTabEl.classList.contains('active') && typeof window.activateMainTabById === 'function') {
@@ -35418,11 +35780,13 @@ const kasirName = document.getElementById('shiftKasirName').value || 'FINA';
 const shiftName = document.getElementById('shiftJagaOption').value;
 const fisikLaci = parseFloat(document.getElementById('shiftFisikLaci').value) || 0;
 const catatan = document.getElementById('shiftCatatanText').value.trim() || 'Semua operasional shift berjalan lancar.';
-let omsetTotal = 0, modalTotal = 0, cuanTotal = 0, trxCount = 0;
+let omsetTotal = 0, modalTotal = 0, cuanTotal = 0, trxCount = 0, custCount = 0;
 let cuanAtm = 0, cuanKonter = 0, cuanService = 0;
+const hideSrvWaShift = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
 window.transaksiJurnal.forEach(t => {
 if (t.isoDate !== shiftDate) return;
 if (t.isPencatatanUtangAwal || t.kat === 'PIUTANG_INIT' || window.isTransaksiPindahSaldo(t) || window.isTransaksiMutasiCabang(t)) return;
+const countWeight = Number(t.archivedCount || 1);
 if (window.isTransaksiPelunasanPiutang(t)) {
 const cuanPiutang = Number(t.cuan || 0);
 if (cuanPiutang > 0) {
@@ -35433,13 +35797,15 @@ if (window.katAtm.includes(katAsli)) cuanAtm += cuanPiutang;
 else if (window.katKonter.includes(katAsli)) cuanKonter += cuanPiutang;
 else if (window.katService.includes(katAsli)) cuanService += cuanPiutang;
 }
-trxCount += 1;
+trxCount += countWeight;
+if (t.isNewCustomer !== false) custCount += countWeight;
 return;
 }
 omsetTotal += Number(t.hargaJual || 0);
 modalTotal += Number(t.hargaModal || 0);
 cuanTotal += Number(t.cuan || 0);
-trxCount += 1;
+trxCount += countWeight;
+if (t.isNewCustomer !== false) custCount += countWeight;
 if (window.katAtm.includes(t.kat)) cuanAtm += Number(t.cuan || 0);
 if (window.katKonter.includes(t.kat)) cuanKonter += Number(t.cuan || 0);
 if (window.katService.includes(t.kat)) cuanService += Number(t.cuan || 0);
@@ -35451,7 +35817,8 @@ const laciSistem = auditLaci.laciSistem;
 const selisihKas = fisikLaci > 0 ? (fisikLaci - laciSistem) : 0;
 const statusKas = fisikLaci === 0 ? '(Belum dihitung fisik)' : (selisihKas === 0 ? '✅ PAS / SESUAI (Rp0)' : (selisihKas > 0 ? `⚠️ SURPLUS +${window.formatRp(selisihKas)}` : `❌ MINUS ${window.formatRp(selisihKas)}`));
 const pctMarginOmset = omsetTotal > 0 ? ((cuanTotal / omsetTotal) * 100).toFixed(1) : '0.0';
-const totalCuanSektorBase = (cuanAtm + cuanKonter + cuanService) > 0 ? (cuanAtm + cuanKonter + cuanService) : (cuanTotal > 0 ? cuanTotal : 0);
+const sumSektorWa = hideSrvWaShift ? (cuanAtm + cuanKonter) : (cuanAtm + cuanKonter + cuanService);
+const totalCuanSektorBase = sumSektorWa > 0 ? sumSektorWa : (cuanTotal > 0 ? cuanTotal : 0);
 const pctAtm = totalCuanSektorBase > 0 ? ((cuanAtm / totalCuanSektorBase) * 100).toFixed(1) : '0.0';
 const pctKonter = totalCuanSektorBase > 0 ? ((cuanKonter / totalCuanSektorBase) * 100).toFixed(1) : '0.0';
 const pctService = totalCuanSektorBase > 0 ? ((cuanService / totalCuanSektorBase) * 100).toFixed(1) : '0.0';
@@ -35470,12 +35837,13 @@ const text = `*${namaToko} - LAPORAN AKHIR SHIFT KASIR* 📊\n` +
 `• Total Modal: ${window.formatRp(modalTotal)}\n` +
 `• *TOTAL CUAN BERSIH: ${window.formatRp(cuanTotal)} (${pctMarginOmset}%)*\n` +
 `• Total Transaksi: ${trxCount} TRX\n` +
+`• Total Customer: ${custCount} Orang\n` +
 `• Setoran Profit ke Owner: ${window.formatRp(totalSetor)}\n\n` +
 `*2. CUAN PER SEKTOR (%):*\n` +
 `• ATM Link: ${window.formatRp(cuanAtm)} (${pctAtm}%)\n` +
 `• Konter: ${window.formatRp(cuanKonter)} (${pctKonter}%)\n` +
-`• Servis HP: ${window.formatRp(cuanService)} (${pctService}%)\n\n` +
-`*3. AUDIT KAS FISIK LACI:*\n` +
+(hideSrvWaShift ? '' : `• Servis HP: ${window.formatRp(cuanService)} (${pctService}%)\n`) +
+`\n*3. AUDIT KAS FISIK LACI:*\n` +
 `• Saldo Akhir Laci (Sistem): ${window.formatRp(laciSistem)}\n` +
 `• Saldo Akhir Laci (Hitungan Kasir): ${fisikLaci > 0 ? window.formatRp(fisikLaci) : '(Belum diinput)'}\n` +
 `• Selisih Kas Laci: *${statusKas}*\n\n` +
@@ -35483,7 +35851,7 @@ const text = `*${namaToko} - LAPORAN AKHIR SHIFT KASIR* 📊\n` +
 `"${catatan}"\n` +
 `----------------------------------------\n` +
 `📎 *FILE BACKUP LENGKAP (EXCEL .XLSX + DATABASE .JSON):*\n` +
-`2 File cadangan otomatis terunduh ke komputer kasir: File Excel 7 Sheet (untuk dibaca/audit) + File JSON Database Lengkap (untuk cadangan restore darurat).\n` +
+`2 File cadangan otomatis terunduh ke komputer kasir: File Excel ${hideSrvWaShift ? '6 Sheet' : '7 Sheet'} (untuk dibaca/audit) + File JSON Database Lengkap (untuk cadangan restore darurat).\n` +
 `----------------------------------------\n` +
 `Laporan otomatis dari ${window.ACTIVE_CABANG === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1'}.`;
 try {
@@ -37094,7 +37462,8 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
             };
 
             // 1. Hitung Ringkasan Harian & Saldo Per Akun
-            let omsetHarian = 0, modalHarian = 0, cuanHarian = 0, trxHarianCount = 0;
+            const hideSrvExcelShift = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
+            let omsetHarian = 0, modalHarian = 0, cuanHarian = 0, trxHarianCount = 0, custHarianCount = 0;
             let cuanAtm = 0, cuanKonter = 0, cuanService = 0;
             const trxHariIniList = [];
             const allTrxList = (window.transaksiJurnal || []).slice();
@@ -37104,6 +37473,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 if (t.isoDate === shiftDate) {
                     trxHariIniList.push(t);
                     if (!t.isPencatatanUtangAwal && t.kat !== 'PIUTANG_INIT' && !(window.isTransaksiPindahSaldo && window.isTransaksiPindahSaldo(t)) && !(window.isTransaksiMutasiCabang && window.isTransaksiMutasiCabang(t))) {
+                        const w = Number(t.archivedCount || 1);
                         if (window.isTransaksiPelunasanPiutang && window.isTransaksiPelunasanPiutang(t)) {
                             const cp = Number(t.cuan || 0);
                             if (cp > 0) {
@@ -37114,12 +37484,14 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                                 else if ((window.katKonter || []).includes(katAsli)) cuanKonter += cp;
                                 else if ((window.katService || []).includes(katAsli)) cuanService += cp;
                             }
-                            trxHarianCount++;
+                            trxHarianCount += w;
+                            if (t.isNewCustomer !== false) custHarianCount += w;
                         } else {
                             omsetHarian += Number(t.hargaJual || 0);
                             modalHarian += Number(t.hargaModal || 0);
                             cuanHarian += Number(t.cuan || 0);
-                            trxHarianCount++;
+                            trxHarianCount += w;
+                            if (t.isNewCustomer !== false) custHarianCount += w;
                             if ((window.katAtm || []).includes(t.kat)) cuanAtm += Number(t.cuan || 0);
                             if ((window.katKonter || []).includes(t.kat)) cuanKonter += Number(t.cuan || 0);
                             if ((window.katService || []).includes(t.kat)) cuanService += Number(t.cuan || 0);
@@ -37266,7 +37638,8 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 
             let sumKemarin = 0, sumMasukH = 0, sumKeluarH = 0, sumAkhir = 0;
             let totalKasBankCair = 0;
-            const saldoRows = (window.saldoList || []).map((s, idx) => {
+            const visibleSaldoListExcel = (window.saldoList || []).filter(s => !(hideSrvExcelShift && (s === 'KAS SERVICE' || s === 'SPAREPART')));
+            const saldoRows = visibleSaldoListExcel.map((s, idx) => {
                 const isAuto = akunDataOtomatis.includes(s);
                 const awalMaster = isAuto ? 0 : Number((window.masterSaldoAwal && window.masterSaldoAwal[s]) || 0);
                 let akhirAktual = awalMaster + (masukAll[s] || 0) - (keluarAll[s] || 0);
@@ -37302,7 +37675,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 ];
             });
 
-            // Modifikasi 1: Laman 1 cukup menulis Cuan ATM Link, Cuan Konter, dan Cuan Service (tanpa penjelasan kategorinya)
+            // Ringkasan Laman 1 dinamis mengikuti status tampil/sembunyi Servis HP
             const sheet1Rows = [
                 [cellStr(`${cabangName} — LAPORAN AKHIR SHIFT & REKAP SEMUA SALDO AKUN (${shiftDate})`, 'sTitle', 6)],
                 [
@@ -37323,7 +37696,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     cellStr('CATATAN SHIFT', 'sHeader')
                 ],
                 [
-                    cellStr('Total Omset Penjualan', 'sBold'), cellStr(trxHarianCount + ' Transaksi Hari Ini', 'sCell'), cellNum(omsetHarian, 'sNumBold'),
+                    cellStr('Total Omset Penjualan', 'sBold'), cellStr(`${trxHarianCount} TRX • ${custHarianCount} Customer`, 'sCell'), cellNum(omsetHarian, 'sNumBold'),
                     cellStr('Saldo Akhir Laci (Sistem)', 'sBold'), cellStr('Menurut Mutasi Laci', 'sCell'), cellNum(laciSistem, 'sNumBold'),
                     cellStr(catatan, 'sCell')
                 ],
@@ -37342,18 +37715,27 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     cellStr('• Cuan Konter', 'sBold'), cellStr('-', 'sCenter'), cellNum(cuanKonter, 'sNumGreen'),
                     cellStr('', 'sCell')
                 ],
-                [
-                    cellStr('• Cuan Service', 'sBold'), cellStr('-', 'sCenter'), cellNum(cuanService, 'sNumGreen'),
-                    cellStr('Setoran Profit ke Owner', 'sCell'), cellStr('Diambil Owner Hari Ini', 'sCell'), cellNum(totalSetorHariIni, 'sNumRed'),
-                    cellStr('', 'sCell')
-                ],
-                [
-                    cellStr('Total Kas & Bank Cair', 'sBold'), cellStr('Uang Cair Semua Akun', 'sCell'), cellNum(totalKasBankCair, 'sNumBold'),
-                    cellStr('', 'sCell'), cellStr('', 'sCell'), cellStr('', 'sCell'),
-                    cellStr('', 'sCell')
-                ],
+                ...(hideSrvExcelShift
+                    ? [[
+                        cellStr('Total Kas & Bank Cair', 'sBold'), cellStr('Uang Cair Semua Akun', 'sCell'), cellNum(totalKasBankCair, 'sNumBold'),
+                        cellStr('Setoran Profit ke Owner', 'sCell'), cellStr('Diambil Owner Hari Ini', 'sCell'), cellNum(totalSetorHariIni, 'sNumRed'),
+                        cellStr('', 'sCell')
+                    ]]
+                    : [
+                        [
+                            cellStr('• Cuan Service', 'sBold'), cellStr('-', 'sCenter'), cellNum(cuanService, 'sNumGreen'),
+                            cellStr('Setoran Profit ke Owner', 'sCell'), cellStr('Diambil Owner Hari Ini', 'sCell'), cellNum(totalSetorHariIni, 'sNumRed'),
+                            cellStr('', 'sCell')
+                        ],
+                        [
+                            cellStr('Total Kas & Bank Cair', 'sBold'), cellStr('Uang Cair Semua Akun', 'sCell'), cellNum(totalKasBankCair, 'sNumBold'),
+                            cellStr('', 'sCell'), cellStr('', 'sCell'), cellStr('', 'sCell'),
+                            cellStr('', 'sCell')
+                        ]
+                    ]
+                ),
                 [],
-                [cellStr(`B. TABEL LENGKAP SEMUA SALDO AKUN & MUTASI REALTIME (${(window.saldoList || []).length} AKUN)`, 'sSection', 6)],
+                [cellStr(`B. TABEL LENGKAP SEMUA SALDO AKUN & MUTASI REALTIME (${visibleSaldoListExcel.length} AKUN)`, 'sSection', 6)],
                 [
                     cellStr('NO', 'sHeader'),
                     cellStr('NAMA AKUN SALDO', 'sHeader'),
@@ -37378,13 +37760,13 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                     cellNum(0, 'sNum'), cellNum(0, 'sNum'), cellNum(0, 'sNum'),
                     cellNum(nilaiVoucher + nilaiSp + nilaiAcc, 'sNumBold')
                 ],
-                [
+                ...(hideSrvExcelShift ? [] : [[
                     cellStr('', 'sCell'),
                     cellStr('TOTAL MODAL SPAREPART SERVIS BELUM CAIR', 'sBold'),
                     cellStr('Stok & Talangan Part Teknisi', 'sCell'),
                     cellNum(0, 'sNum'), cellNum(0, 'sNum'), cellNum(0, 'sNum'),
                     cellNum(totalSparepartAktif, 'sNumBold')
-                ],
+                ]]),
                 [
                     cellStr('', 'sCell'),
                     cellStr('TOTAL PIUTANG PELANGGAN BELUM LUNAS', 'sBold'),
@@ -37395,7 +37777,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 [
                     cellStr('', 'sTotalLabel'),
                     cellStr('TOTAL KESELURUHAN HARTA / SALDO KONTER', 'sTotalLabel'),
-                    cellStr('Kas Cair + Stok + Part + Piutang + Operasional', 'sTotalLabel'),
+                    cellStr(hideSrvExcelShift ? 'Kas Cair + Stok + Piutang + Operasional' : 'Kas Cair + Stok + Part + Piutang + Operasional', 'sTotalLabel'),
                     cellNum(sumKemarin, 'sTotalNum'),
                     cellNum(sumMasukH, 'sTotalNum'),
                     cellNum(sumKeluarH, 'sTotalNum'),
@@ -37995,29 +38377,28 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
   </cellStyles>
 </styleSheet>`;
 
+            const sheetsSpec = [
+                { suffix: 'RINGKASAN_DAN_SALDO', xml: sheet1Xml },
+                { suffix: 'TRANSAKSI_HARIAN', xml: sheet2Xml },
+                ...(hideSrvExcelShift ? [] : [{ suffix: 'SERVICE_DAN_SPAREPART', xml: sheet3Xml }]),
+                { suffix: 'STOK_OPNAME_DAN_HADIAH', xml: sheet4Xml },
+                { suffix: 'DATA_PIUTANG', xml: sheet5Xml },
+                { suffix: 'OPERASIONAL_DAN_SETORAN', xml: sheet6Xml },
+                { suffix: 'BACKUP_SEMUA_TRANSAKSI', xml: sheet7Xml }
+            ];
+            const workbookSheetsXml = sheetsSpec.map((sh, i) => `    <sheet name="${i + 1}_${sh.suffix}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('\n');
             const workbookOofXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="1_RINGKASAN_DAN_SALDO" sheetId="1" r:id="rId1"/>
-    <sheet name="2_TRANSAKSI_HARIAN" sheetId="2" r:id="rId2"/>
-    <sheet name="3_SERVICE_DAN_SPAREPART" sheetId="3" r:id="rId3"/>
-    <sheet name="4_STOK_OPNAME_DAN_HADIAH" sheetId="4" r:id="rId4"/>
-    <sheet name="5_DATA_PIUTANG" sheetId="5" r:id="rId5"/>
-    <sheet name="6_OPERASIONAL_DAN_SETORAN" sheetId="6" r:id="rId6"/>
-    <sheet name="7_BACKUP_SEMUA_TRANSAKSI" sheetId="7" r:id="rId7"/>
+${workbookSheetsXml}
   </sheets>
 </workbook>`;
 
+            const workbookRelsItems = sheetsSpec.map((_, i) => `  <Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('\n');
             const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
-  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
-  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>
-  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet5.xml"/>
-  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet6.xml"/>
-  <Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet7.xml"/>
-  <Relationship Id="rId8" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${workbookRelsItems}
+  <Relationship Id="rId${sheetsSpec.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`;
 
             const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -38025,19 +38406,14 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
 </Relationships>`;
 
+            const contentTypesSheetsXml = sheetsSpec.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('\n');
             const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet6.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet7.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+${contentTypesSheetsXml}
 </Types>`;
 
             const zipBytes = buildZipBuffer([
@@ -38046,13 +38422,7 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
                 { name: 'xl/workbook.xml', content: workbookOofXml },
                 { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
                 { name: 'xl/styles.xml', content: stylesXml },
-                { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml },
-                { name: 'xl/worksheets/sheet2.xml', content: sheet2Xml },
-                { name: 'xl/worksheets/sheet3.xml', content: sheet3Xml },
-                { name: 'xl/worksheets/sheet4.xml', content: sheet4Xml },
-                { name: 'xl/worksheets/sheet5.xml', content: sheet5Xml },
-                { name: 'xl/worksheets/sheet6.xml', content: sheet6Xml },
-                { name: 'xl/worksheets/sheet7.xml', content: sheet7Xml }
+                ...sheetsSpec.map((sh, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, content: sh.xml }))
             ]);
 
             const fileName = `LAPORAN_BACKUP_${cabangCode}_${shiftDate}_${kasirName.replace(/[^A-Z0-9]/gi, '') || 'SHIFT'}.xlsx`;
@@ -41848,9 +42218,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.11';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270650);
-    window.APP_BUILD_CHANGELOG = 'Tombol Reset Kuota Limit Bulanan (Ganti Akun DANA 1-Klik + Input Masuk Awal Akun Baru & Label HP Aktif)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.12';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270745);
+    window.APP_BUILD_CHANGELOG = '7 Animasi UI Ringan GPU + Total Customer di Laporan WA/Excel + Servis HP Dinamis Otomatis di WA, PDF, Excel & Radar';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
