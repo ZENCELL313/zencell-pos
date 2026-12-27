@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.26-v4.10">
-<meta name="zencell-app-build-ts" content="202612261850">
+<meta name="zencell-app-version" content="2026.12.27-v4.11">
+<meta name="zencell-app-build-ts" content="202612270650">
 <script>
 (function() {
   try {
@@ -6000,7 +6000,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.26-v4.10</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.11</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -6711,6 +6711,36 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <div class="row-2" style="margin-top:6px;">
 <button type="submit" id="btnSubmitTfFast" class="btn" style="background:#4F46E5;">🔀 Proses Pindah Saldo</button>
 <button type="button" class="btn" style="background:#64748B;" onclick="closeModalTfFast()">Batal</button>
+</div>
+</form>
+</div>
+</div>
+<div id="modalResetKuotaLimitOverlay" class="modal-overlay">
+<div class="modal-content" style="max-width: 450px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+<div>
+<h3 style="font-size:15px; color:#0284C7; margin:0; display:flex; align-items:center; gap:6px;">🔄 Reset Kuota Limit Bulanan</h3>
+<small style="font-size:10px; color:#64748B; font-weight:600;">Untuk ganti akun/HP DANA di tengah bulan tanpa ubah saldo, transaksi, atau VLOOKUP</small>
+</div>
+<button type="button" onclick="window.closeModalResetKuotaLimit()" style="background:#F1F5F9; border:1px solid #CBD5E1; width:28px; height:28px; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; color:var(--text); display:inline-flex; align-items:center; justify-content:center;">✕</button>
+</div>
+<form id="formResetKuotaLimit" onsubmit="window.simpanResetKuotaLimit(event)">
+<input type="hidden" id="resetKuotaAkunTarget" value="">
+<div id="resetKuotaStatusInfo" style="background:#F8FAFC; border:1.5px solid #CBD5E1; border-radius:8px; padding:8px 10px; font-size:11px; color:#334155; margin-bottom:10px; line-height:1.45;"></div>
+<div class="form-group">
+<label>Label Akun DANA Aktif di HP (Opsional)</label>
+<input type="text" id="resetKuotaAktifLabel" class="form-control" placeholder="Cth: DANA MININ / DANA ESYA (kosongkan jika tidak perlu)">
+</div>
+<div class="form-group">
+<label>Sudah Ada Masuk di Akun DANA Baru Ini? (Rp)</label>
+<input type="text" id="resetKuotaSudahMasukDisplay" class="form-control" placeholder="0 (Isi jika di akun baru sudah sempat masuk sedikit)" inputmode="decimal" pattern="[0-9.]*" oninput="formatNominal(this, 'resetKuotaSudahMasuk')">
+<input type="hidden" id="resetKuotaSudahMasuk" value="0">
+<small style="display:block; margin-top:3px; font-size:9.8px; color:#64748B; line-height:1.35;">💡 Biarkan <b>0</b> jika akun baru masih kosong, atau isi nominal yang sudah terlanjur masuk di akun baru. Otomatis kembali normal setiap <b>tanggal 1</b> bulan depan.</small>
+</div>
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+<button type="submit" class="btn" style="background:#0284C7; flex:1; min-width:165px; font-weight:800;">🔄 Reset Kuota Sekarang</button>
+<button type="button" id="btnBatalResetKuotaBulanIni" class="btn" style="display:none; background:#F59E0B; width:auto; padding:0 12px; font-size:11px; font-weight:800;" onclick="window.batalResetKuotaLimit()">↩️ Batalkan Reset</button>
+<button type="button" class="btn" style="background:#64748B; width:auto; padding:0 14px;" onclick="window.closeModalResetKuotaLimit()">Batal</button>
 </div>
 </form>
 </div>
@@ -10635,7 +10665,7 @@ const up = String(namaAkun || '').trim().toUpperCase();
 const todayYm = window.getTodayIso ? window.getTodayIso().slice(0, 7) : new Date().toISOString().slice(0, 7);
 const monthYm = (targetMonthYm && String(targetMonthYm).length >= 7) ? String(targetMonthYm).slice(0, 7) : todayYm;
 if (!up || (window.CORE_LOCKED_SALDO_ACCOUNTS || []).includes(up)) {
-return { akun: up, monthYm, limit: 0, koreksiNominal: 0, isDefaultDana: false, hasExplicit: false };
+return { akun: up, monthYm, limit: 0, koreksiNominal: 0, resetBaselineRaw: 0, aktifLabel: '', resetCount: 0, resetAt: '', isDefaultDana: false, hasExplicit: false };
 }
 const map = (window.pengaturanToko && window.pengaturanToko.akunLimitMasukMap && typeof window.pengaturanToko.akunLimitMasukMap === 'object')
 ? window.pengaturanToko.akunLimitMasukMap
@@ -10644,12 +10674,17 @@ if (map && Object.prototype.hasOwnProperty.call(map, up) && map[up] && typeof ma
 const entry = map[up];
 const lim = Math.max(0, Number(entry.limit || 0));
 const korNom = (entry.koreksiBulan === monthYm) ? Math.max(0, Number(entry.koreksiNominal || 0)) : 0;
-return { akun: up, monthYm, limit: lim, koreksiNominal: korNom, isDefaultDana: false, hasExplicit: true };
+const isSameResetMonth = entry.resetBulan === monthYm;
+const resetBaselineRaw = isSameResetMonth ? Math.max(0, Number(entry.resetBaselineRaw || 0)) : 0;
+const resetCount = isSameResetMonth ? Math.max(0, Number(entry.resetCount || 0)) : 0;
+const resetAt = isSameResetMonth ? String(entry.resetAt || '') : '';
+const aktifLabel = String(entry.aktifLabel || '').trim().toUpperCase();
+return { akun: up, monthYm, limit: lim, koreksiNominal: korNom, resetBaselineRaw, aktifLabel, resetCount, resetAt, isDefaultDana: false, hasExplicit: true };
 }
 if (/\bDANA\b/i.test(up)) {
-return { akun: up, monthYm, limit: window.DEFAULT_DANA_MONTHLY_LIMIT, koreksiNominal: 0, isDefaultDana: true, hasExplicit: false };
+return { akun: up, monthYm, limit: window.DEFAULT_DANA_MONTHLY_LIMIT, koreksiNominal: 0, resetBaselineRaw: 0, aktifLabel: '', resetCount: 0, resetAt: '', isDefaultDana: true, hasExplicit: false };
 }
-return { akun: up, monthYm, limit: 0, koreksiNominal: 0, isDefaultDana: false, hasExplicit: false };
+return { akun: up, monthYm, limit: 0, koreksiNominal: 0, resetBaselineRaw: 0, aktifLabel: '', resetCount: 0, resetAt: '', isDefaultDana: false, hasExplicit: false };
 };
 window.hitungTotalMasukAkunBulanIni = function(namaAkun, targetMonthYm, excludeTrxId) {
 const cfg = window.getAkunLimitMasukBulananConfig(namaAkun, targetMonthYm);
@@ -10708,7 +10743,9 @@ if (nom > 0) masukOperasional += nom;
 }
 });
 }
-const totalMasuk = masukTransaksi + masukPindahSaldo + masukOperasional + cfg.koreksiNominal;
+const rawPosMasuk = masukTransaksi + masukPindahSaldo + masukOperasional;
+const effectivePosMasuk = Math.max(0, rawPosMasuk - cfg.resetBaselineRaw);
+const totalMasuk = effectivePosMasuk + cfg.koreksiNominal;
 const limit = cfg.limit;
 const sisaKuota = limit > 0 ? (limit - totalMasuk) : 0;
 const persen = limit > 0 ? (totalMasuk / limit) * 100 : 0;
@@ -10727,7 +10764,13 @@ limit,
 masukTransaksi,
 masukPindahSaldo,
 masukOperasional,
+rawPosMasuk,
+resetBaselineRaw: cfg.resetBaselineRaw,
+effectivePosMasuk,
 koreksiNominal: cfg.koreksiNominal,
+aktifLabel: cfg.aktifLabel,
+resetCount: cfg.resetCount,
+resetAt: cfg.resetAt,
 totalMasuk,
 sisaKuota,
 persen,
@@ -10773,12 +10816,119 @@ const pillHtml = info.status === 'PENUH'
 : (info.status === 'WASPADA'
 ? `<span class="limit-inflow-pill status-waspada">⚠️ ${pctDisp}%</span>`
 : ''));
-const rincianTip = `Limit Masuk ${info.bulanLabel} ${info.akun}: ${window.formatRp(info.totalMasuk)} / ${window.formatRp(info.limit)} (${pctDisp}%)\n• Transaksi: ${window.formatRp(info.masukTransaksi)}\n• Pindah Saldo: ${window.formatRp(info.masukPindahSaldo)}${info.masukOperasional > 0 ? '\n• Ganti Operasional: ' + window.formatRp(info.masukOperasional) : ''}${info.koreksiNominal > 0 ? '\n• Penyesuaian Manual: ' + window.formatRp(info.koreksiNominal) : ''}\n• Sisa Kuota: ${window.formatRp(Math.max(0, info.sisaKuota))} (Reset tgl 1)`;
+const aktifTagTxt = info.aktifLabel ? ` (${info.aktifLabel})` : '';
+const rincianTip = `Limit Masuk ${info.bulanLabel} ${info.akun}${aktifTagTxt}: ${window.formatRp(info.totalMasuk)} / ${window.formatRp(info.limit)} (${pctDisp}%)\n• Total POS bln ini: ${window.formatRp(info.rawPosMasuk)} (Trx ${window.formatRp(info.masukTransaksi)} + Pindah Saldo ${window.formatRp(info.masukPindahSaldo)})${info.resetBaselineRaw > 0 ? '\n• Sudah Reset Kuota: -' + window.formatRp(info.resetBaselineRaw) + (info.resetAt ? ' (' + info.resetAt + ')' : '') : ''}${info.koreksiNominal > 0 ? '\n• Masuk Awal Akun Baru: +' + window.formatRp(info.koreksiNominal) : ''}\n• Sisa Kuota: ${window.formatRp(Math.max(0, info.sisaKuota))} • Klik untuk Reset Kuota (Ganti HP DANA)`;
 const safeTip = rincianTip.replace(/"/g, '&quot;').replace(/\n/g, ' | ');
+const safeAkunAttr = String(info.akun || '').replace(/'/g, "\\'");
 const labelTxt = compact
-? `In ${info.bulanLabel}: ${window.formatRpRingkasLimit(info.totalMasuk)}/${window.formatRpRingkasLimit(info.limit)} (${pctDisp}%)`
-: `Masuk ${info.bulanLabel}: ${window.formatRpRingkasLimit(info.totalMasuk)} / ${window.formatRpRingkasLimit(info.limit)} (${pctDisp}%) • Sisa ${window.formatRpRingkasLimit(Math.max(0, info.sisaKuota))}`;
-return `${pillHtml}<div class="limit-inflow-mini ${stClass}" title="${safeTip}">${labelTxt}<div class="limit-inflow-bar-track"><div class="limit-inflow-bar-fill ${stClass}" style="width:${pct}%;"></div></div></div>`;
+? `In ${info.bulanLabel}: ${window.formatRpRingkasLimit(info.totalMasuk)}/${window.formatRpRingkasLimit(info.limit)} (${pctDisp}%)${info.aktifLabel ? ' • ' + info.aktifLabel : ''}`
+: `Masuk ${info.bulanLabel}: ${window.formatRpRingkasLimit(info.totalMasuk)} / ${window.formatRpRingkasLimit(info.limit)} (${pctDisp}%) • Sisa ${window.formatRpRingkasLimit(Math.max(0, info.sisaKuota))}${aktifTagTxt}`;
+return `${pillHtml}<div class="limit-inflow-mini ${stClass}" style="cursor:pointer;" onclick="event.stopPropagation(); window.openModalResetKuotaLimit('${safeAkunAttr}')" title="${safeTip}">${labelTxt}<div class="limit-inflow-bar-track"><div class="limit-inflow-bar-fill ${stClass}" style="width:${pct}%;"></div></div></div>`;
+};
+window.openModalResetKuotaLimit = function(namaAkun) {
+const up = String(namaAkun || document.getElementById('cfgAkunTarget')?.value || '').trim().toUpperCase();
+if (!up) return;
+const info = window.hitungTotalMasukAkunBulanIni ? window.hitungTotalMasukAkunBulanIni(up) : null;
+if (!info || !info.limit || info.limit <= 0) {
+if (window.showToast) window.showToast(`ℹ️ Akun ${up} belum memiliki Limit Masuk Bulanan.`, 'info');
+return;
+}
+const elTarget = document.getElementById('resetKuotaAkunTarget');
+const elInfo = document.getElementById('resetKuotaStatusInfo');
+const elLabel = document.getElementById('resetKuotaAktifLabel');
+const elSudah = document.getElementById('resetKuotaSudahMasuk');
+const elSudahDisp = document.getElementById('resetKuotaSudahMasukDisplay');
+const btnUndo = document.getElementById('btnBatalResetKuotaBulanIni');
+if (elTarget) elTarget.value = up;
+if (elLabel) elLabel.value = info.aktifLabel || '';
+if (elSudah) elSudah.value = '0';
+if (elSudahDisp) elSudahDisp.value = '';
+if (btnUndo) btnUndo.style.display = (info.resetBaselineRaw > 0 || info.resetCount > 0) ? 'inline-flex' : 'none';
+if (elInfo) {
+elInfo.innerHTML = `<b>Akun Slot: ${up}</b> (${info.bulanLabel})<br>` +
+`• Terhitung saat ini: <b>${window.formatRp(info.totalMasuk)}</b> / ${window.formatRp(info.limit)} (<b>${Math.round(info.persen)}%</b>)<br>` +
+`• Total masuk POS bulan ini: <b>${window.formatRp(info.rawPosMasuk)}</b>` +
+(info.resetBaselineRaw > 0 ? `<br>• <span style="color:#0284C7; font-weight:700;">Sudah pernah di-reset ${info.resetCount || 1}x bulan ini${info.resetAt ? ' (terakhir ' + info.resetAt + ')' : ''}${info.aktifLabel ? ' • Aktif: ' + info.aktifLabel : ''}</span>` : '');
+}
+const ov = document.getElementById('modalResetKuotaLimitOverlay');
+if (ov) ov.classList.add('show');
+if (elSudahDisp) setTimeout(() => elSudahDisp.focus(), 60);
+};
+window.closeModalResetKuotaLimit = function() {
+const ov = document.getElementById('modalResetKuotaLimitOverlay');
+if (ov) ov.classList.remove('show');
+};
+window.simpanResetKuotaLimit = function(e) {
+if (e && e.preventDefault) e.preventDefault();
+const up = String(document.getElementById('resetKuotaAkunTarget')?.value || '').trim().toUpperCase();
+if (!up) return;
+const infoNow = window.hitungTotalMasukAkunBulanIni ? window.hitungTotalMasukAkunBulanIni(up) : null;
+if (!infoNow) return;
+const todayIso = window.getTodayIso ? window.getTodayIso() : new Date().toISOString().slice(0, 10);
+const todayYm = todayIso.slice(0, 7);
+const sudahMasukBaru = Math.max(0, parseFloat(document.getElementById('resetKuotaSudahMasuk')?.value) || 0);
+const aktifLabelBaru = String(document.getElementById('resetKuotaAktifLabel')?.value || '').trim().toUpperCase();
+if (!window.pengaturanToko) window.pengaturanToko = {};
+if (!window.pengaturanToko.akunLimitMasukMap || typeof window.pengaturanToko.akunLimitMasukMap !== 'object') {
+window.pengaturanToko.akunLimitMasukMap = {};
+}
+const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+const resetAtStr = `${window.formatTanggalDDMMYY ? window.formatTanggalDDMMYY(todayIso) : todayIso} ${nowTime}`;
+window.pengaturanToko.akunLimitMasukMap[up] = {
+limit: infoNow.limit > 0 ? infoNow.limit : (window.DEFAULT_DANA_MONTHLY_LIMIT || 40000000),
+resetBulan: todayYm,
+resetBaselineRaw: infoNow.rawPosMasuk,
+resetCount: (infoNow.resetCount || 0) + 1,
+resetAt: resetAtStr,
+koreksiBulan: todayYm,
+koreksiNominal: sudahMasukBaru,
+aktifLabel: aktifLabelBaru
+};
+try { localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko)); } catch (_) {}
+if (window.saveToFirebaseNode) window.saveToFirebaseNode('pengaturan', window.pengaturanToko);
+if (window.catatLogAktivitas) {
+window.catatLogAktivitas('RESET KUOTA LIMIT', `Reset kuota limit bulanan ${up}${aktifLabelBaru ? ' ➔ ' + aktifLabelBaru : ''} (posisi awal akun baru: ${window.formatRp(sudahMasukBaru)} / ${window.formatRp(window.pengaturanToko.akunLimitMasukMap[up].limit)})`);
+}
+window.closeModalResetKuotaLimit();
+if (document.getElementById('cfgAkunTarget')?.value === up && window.muatDataAkunConfig) {
+window.muatDataAkunConfig(up);
+}
+if (window.renderAll) window.renderAll();
+if (window.showToast) {
+window.showToast(`✅ Kuota ${up}${aktifLabelBaru ? ' (' + aktifLabelBaru + ')' : ''} berhasil di-reset ke ${window.formatRp(sudahMasukBaru)} / ${window.formatRp(window.pengaturanToko.akunLimitMasukMap[up].limit)}!`, 'success');
+}
+};
+window.batalResetKuotaLimit = function() {
+const up = String(document.getElementById('resetKuotaAkunTarget')?.value || document.getElementById('cfgAkunTarget')?.value || '').trim().toUpperCase();
+if (!up) return;
+if (!confirm(`Batalkan reset kuota bulan ini untuk akun "${up}" dan kembalikan hitungan ke total asli bulan ini?`)) return;
+const infoNow = window.hitungTotalMasukAkunBulanIni ? window.hitungTotalMasukAkunBulanIni(up) : null;
+const todayYm = window.getTodayIso ? window.getTodayIso().slice(0, 7) : new Date().toISOString().slice(0, 7);
+if (!window.pengaturanToko) window.pengaturanToko = {};
+if (!window.pengaturanToko.akunLimitMasukMap || typeof window.pengaturanToko.akunLimitMasukMap !== 'object') {
+window.pengaturanToko.akunLimitMasukMap = {};
+}
+window.pengaturanToko.akunLimitMasukMap[up] = {
+limit: infoNow && infoNow.limit > 0 ? infoNow.limit : (/\bDANA\b/i.test(up) ? (window.DEFAULT_DANA_MONTHLY_LIMIT || 40000000) : 0),
+resetBulan: '',
+resetBaselineRaw: 0,
+resetCount: 0,
+resetAt: '',
+koreksiBulan: todayYm,
+koreksiNominal: 0,
+aktifLabel: ''
+};
+try { localStorage.setItem('zencell_pengaturan', JSON.stringify(window.pengaturanToko)); } catch (_) {}
+if (window.saveToFirebaseNode) window.saveToFirebaseNode('pengaturan', window.pengaturanToko);
+if (window.catatLogAktivitas) {
+window.catatLogAktivitas('BATAL RESET KUOTA', `Membatalkan reset kuota limit bulanan ${up} (kembali ke hitungan asli)`);
+}
+window.closeModalResetKuotaLimit();
+if (document.getElementById('cfgAkunTarget')?.value === up && window.muatDataAkunConfig) {
+window.muatDataAkunConfig(up);
+}
+if (window.renderAll) window.renderAll();
+if (window.showToast) window.showToast(`↩️ Reset kuota ${up} dibatalkan, hitungan kembali ke total asli bulan ini.`, 'warn');
 };
 window.buildLimitMasukAlertBoxHtml = function(checksList) {
 const alerts = (checksList || []).filter(c => c && c.isWarning);
@@ -21171,7 +21321,11 @@ infoLimEl.style.display = 'block';
 infoLimEl.style.background = isBahaya ? '#FEF2F2' : (isWasp ? '#FFFBEB' : '#F0FDF4');
 infoLimEl.style.borderColor = isBahaya ? '#FCA5A5' : (isWasp ? '#FCD34D' : '#86EFAC');
 infoLimEl.style.color = isBahaya ? '#991B1B' : (isWasp ? '#92400E' : '#166534');
-infoLimEl.innerHTML = `📊 <b>Masuk ${limInfo.bulanLabel} (${namaAkun}): ${window.formatRp(limInfo.totalMasuk)} / ${window.formatRp(limVal)} (${pctD}%)</b>${limInfo.isDefaultDana ? ' <span style="opacity:0.8;">[Bawaan DANA]</span>' : ''}<br>Rincian: Transaksi <b>${window.formatRp(limInfo.masukTransaksi)}</b> + Pindah Saldo <b>${window.formatRp(limInfo.masukPindahSaldo)}</b>${limInfo.masukOperasional > 0 ? ` + Ganti Ops <b>${window.formatRp(limInfo.masukOperasional)}</b>` : ''}${limInfo.koreksiNominal > 0 ? ` + Penyesuaian <b>${window.formatRp(limInfo.koreksiNominal)}</b>` : ''} • Sisa Kuota: <b>${window.formatRp(Math.max(0, limInfo.sisaKuota))}</b>`;
+const safeNamaAccCfg = String(namaAkun || '').replace(/'/g, "\\'");
+const resetInfoPart = limInfo.resetBaselineRaw > 0
+? `<br>🔄 <span style="color:#0369A1; font-weight:700;">Sudah Reset Kuota ${limInfo.resetCount || 1}x bulan ini (-${window.formatRp(limInfo.resetBaselineRaw)})${limInfo.aktifLabel ? ` • HP Aktif: <b>${limInfo.aktifLabel}</b>` : ''}</span>`
+: '';
+infoLimEl.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;"><div style="flex:1; min-width:190px;">📊 <b>Masuk ${limInfo.bulanLabel} (${namaAkun}): ${window.formatRp(limInfo.totalMasuk)} / ${window.formatRp(limVal)} (${pctD}%)</b>${limInfo.isDefaultDana ? ' <span style="opacity:0.8;">[Bawaan DANA]</span>' : ''}<br>Rincian POS: Transaksi <b>${window.formatRp(limInfo.masukTransaksi)}</b> + Pindah Saldo <b>${window.formatRp(limInfo.masukPindahSaldo)}</b>${limInfo.masukOperasional > 0 ? ` + Ganti Ops <b>${window.formatRp(limInfo.masukOperasional)}</b>` : ''}${limInfo.koreksiNominal > 0 ? ` + Masuk Awal <b>${window.formatRp(limInfo.koreksiNominal)}</b>` : ''} • Sisa Kuota: <b>${window.formatRp(Math.max(0, limInfo.sisaKuota))}</b>${resetInfoPart}</div><div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"><button type="button" onclick="window.openModalResetKuotaLimit('${safeNamaAccCfg}')" style="background:#0284C7; color:#FFF; border:none; border-radius:6px; padding:5px 9px; font-size:10px; font-weight:800; cursor:pointer; white-space:nowrap;">🔄 Reset Kuota (Ganti HP)</button>${limInfo.resetBaselineRaw > 0 ? `<button type="button" onclick="window.batalResetKuotaLimit()" style="background:#F59E0B; color:#FFF; border:none; border-radius:6px; padding:5px 8px; font-size:10px; font-weight:800; cursor:pointer; white-space:nowrap;">↩️ Batal Reset</button>` : ''}</div></div>`;
 } else {
 infoLimEl.style.display = 'block';
 infoLimEl.style.background = '#F8FAFC';
@@ -21235,17 +21389,18 @@ pengaturanTipeChanged = true;
 if (!window.pengaturanToko.akunLimitMasukMap || typeof window.pengaturanToko.akunLimitMasukMap !== 'object') {
 window.pengaturanToko.akunLimitMasukMap = {};
 }
+const prevSavedLimEntry = window.pengaturanToko.akunLimitMasukMap[lama] ? Object.assign({}, window.pengaturanToko.akunLimitMasukMap[lama]) : null;
 if (lama !== baru && window.pengaturanToko.akunLimitMasukMap[lama] !== undefined) {
 delete window.pengaturanToko.akunLimitMasukMap[lama];
 pengaturanTipeChanged = true;
 }
 const limChanged = (nextLimitMasuk !== prevLimCfg.limit) || (nextKoreksiMasuk !== prevLimCfg.koreksiNominal) || (lama !== baru) || (nextLimitMasuk === 0 && /\bDANA\b/i.test(baru));
 if (limChanged) {
-window.pengaturanToko.akunLimitMasukMap[baru] = {
+window.pengaturanToko.akunLimitMasukMap[baru] = Object.assign({}, prevSavedLimEntry || {}, {
 limit: nextLimitMasuk,
 koreksiBulan: todayMonthYm,
 koreksiNominal: nextKoreksiMasuk
-};
+});
 pengaturanTipeChanged = true;
 }
 }
@@ -41693,9 +41848,9 @@ const nameLine = lines.find(l => /^[A-Z][A-Z\s.,']{3,30}$/.test(l.trim()) && !/\
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.26-v4.10';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612261850);
-    window.APP_BUILD_CHANGELOG = 'Flip & Teks Berjalan Peringatan Limit DANA & Saldo Menipis di Bar Total Saldo Konter (Banner Atas Cek Saldo Dihapus)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.11';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270650);
+    window.APP_BUILD_CHANGELOG = 'Tombol Reset Kuota Limit Bulanan (Ganti Akun DANA 1-Klik + Input Masuk Awal Akun Baru & Label HP Aktif)';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
