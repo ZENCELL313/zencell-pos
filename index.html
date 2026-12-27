@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.27-v4.13">
-<meta name="zencell-app-build-ts" content="202612270810">
+<meta name="zencell-app-version" content="2026.12.27-v4.14">
+<meta name="zencell-app-build-ts" content="202612270820">
 <script>
 (function() {
   try {
@@ -4045,12 +4045,12 @@ gap: 5px !important;
 order: -1;
 width: 100% !important;
 flex: 0 0 100% !important;
-justify-content: space-between !important;
-padding: 5px 10px !important;
+justify-content: center !important;
+padding: 6px 10px !important;
 }
 .saldo-banner-info {
-align-items: flex-start !important;
-text-align: left !important;
+align-items: center !important;
+text-align: center !important;
 flex: 0 1 auto;
 }
 .saldo-banner-title {
@@ -4058,18 +4058,21 @@ font-size: 8.5px !important;
 letter-spacing: 0.55px !important;
 }
 .saldo-banner-val {
-font-size: 14px !important;
+font-size: 14.5px !important;
 }
-.saldo-banner-btn {
+.saldo-banner-btn,
+.saldo-side-btn {
 flex: 1 !important;
+width: auto !important;
+min-width: 0 !important;
 justify-content: center !important;
-padding: 5px 6px !important;
-font-size: 9.5px !important;
+padding: 6px 8px !important;
+font-size: 10px !important;
 border-radius: 7px !important;
 }
 .saldo-banner-actions-right {
 display: flex !important;
-flex: 2 !important;
+flex: 1 !important;
 gap: 5px !important;
 }
 .tab-content {
@@ -5188,12 +5191,74 @@ button[onclick="switchTheme()"]:hover svg {
     animation: none !important;
   }
 }
-/* === v4.13: FINTECH / BANKING BAR UNTUK TOTAL SALDO KONTER === */
+/* === v4.14: BAR TOTAL SALDO KONTER SIMETRIS & DEAD-CENTER === */
+.saldo-banner-bar {
+  position: relative;
+  margin-top: 6px;
+}
+.saldo-side-btn {
+  width: 126px;
+  min-width: 126px;
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+}
+.kpi-fold-notch-btn {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 46px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--card);
+  color: #64748B;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.kpi-fold-notch-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 3px 9px rgba(16, 185, 129, 0.22);
+  transform: translateX(-50%) translateY(-1px);
+}
+.kpi-fold-notch-btn svg {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kpi-fold-notch-btn.is-collapsed {
+  background: #FEF3C7;
+  color: #B45309;
+  border-color: #F59E0B;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+}
+.kpi-fold-notch-btn.is-collapsed svg {
+  transform: rotate(180deg);
+}
+body.theme-dark .kpi-fold-notch-btn {
+  background: #1E293B;
+  color: #94A3B8;
+  border-color: #475569;
+}
+body.theme-dark .kpi-fold-notch-btn.is-collapsed {
+  background: rgba(245, 158, 11, 0.24);
+  color: #FDE68A;
+  border-color: #F59E0B;
+}
 #saldoBannerCenterBox {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 5px 12px;
+  padding: 5px 14px;
+  min-height: 44px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 #saldoBannerCenterBox:hover {
@@ -5207,17 +5272,9 @@ body.theme-dark #saldoBannerCenterBox {
 .saldo-fintech-panel {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-.saldo-fintech-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
 }
 .saldo-fintech-icon {
   width: 34px;
@@ -5240,123 +5297,116 @@ body.theme-dark .saldo-fintech-icon {
   border-color: rgba(52, 211, 153, 0.35);
   color: #34D399;
 }
-.saldo-fintech-left .saldo-banner-info {
+.saldo-fintech-panel .saldo-banner-info {
+  align-items: center;
+  text-align: center;
   gap: 1px;
   min-width: 0;
 }
-.saldo-fintech-left .saldo-banner-title {
+.saldo-fintech-panel .saldo-banner-title {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.75px;
   color: #64748B;
   line-height: 1.1;
 }
-.saldo-fintech-left .saldo-banner-val {
-  font-size: 16px;
+.saldo-fintech-panel .saldo-banner-val {
+  font-size: 16.5px;
   font-weight: 900;
   letter-spacing: -0.2px;
   line-height: 1.15;
   white-space: nowrap;
 }
-.saldo-fintech-divider {
-  width: 1px;
-  height: 24px;
-  background: var(--border);
-  opacity: 0.9;
-  flex-shrink: 0;
-}
-.saldo-audit-pill {
+.saldo-audit-square {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 4px 10px 4px 9px;
-  border-radius: 8px;
+  justify-content: center;
+  gap: 1.5px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 4px;
+  border-radius: 9px;
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  text-align: left;
   font-family: inherit;
-  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
 }
-.saldo-audit-pill:hover {
-  transform: translateY(-1px);
-  filter: brightness(0.98);
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+.saldo-audit-square.audit-is-exact {
+  width: 34px;
+  padding: 0;
 }
-.saldo-audit-pill:active {
-  transform: scale(0.97);
+.saldo-audit-square:hover {
+  transform: scale(1.07);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
 }
-.saldo-audit-pill.audit-tone-ok {
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.3);
+.saldo-audit-square:active {
+  transform: scale(0.95);
+}
+.saldo-audit-square.audit-tone-ok {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.07) 100%);
+  border-color: rgba(16, 185, 129, 0.32);
   color: #047857;
 }
-.saldo-audit-pill.audit-tone-err {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.32);
+.saldo-audit-square.audit-tone-err {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.36);
   color: #B91C1C;
+  padding: 0 8px;
 }
-.saldo-audit-pill.audit-tone-info {
-  background: rgba(2, 132, 199, 0.1);
-  border-color: rgba(2, 132, 199, 0.3);
+.saldo-audit-square.audit-tone-info {
+  background: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.34);
   color: #0369A1;
+  padding: 0 8px;
 }
-body.theme-dark .saldo-audit-pill.audit-tone-ok {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(52, 211, 153, 0.35);
+body.theme-dark .saldo-audit-square.audit-tone-ok {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.12) 100%);
+  border-color: rgba(52, 211, 153, 0.38);
   color: #6EE7B7;
 }
-body.theme-dark .saldo-audit-pill.audit-tone-err {
-  background: rgba(239, 68, 68, 0.18);
-  border-color: rgba(248, 113, 113, 0.4);
+body.theme-dark .saldo-audit-square.audit-tone-err {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.42);
   color: #FCA5A5;
 }
-body.theme-dark .saldo-audit-pill.audit-tone-info {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(125, 211, 252, 0.35);
+body.theme-dark .saldo-audit-square.audit-tone-info {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(125, 211, 252, 0.38);
   color: #7DD3FC;
 }
-.saldo-audit-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.saldo-audit-dot.dot-ok {
-  background: #10B981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-}
-.saldo-audit-dot.dot-err {
-  background: #EF4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
-}
-.saldo-audit-dot.dot-info {
-  background: #0284C7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
-}
-.saldo-audit-text-group {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.12;
-}
-.saldo-audit-main {
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.2px;
-}
-.saldo-audit-sub {
+.saldo-audit-sq-lbl {
   font-size: 8.5px;
-  font-weight: 700;
-  opacity: 0.82;
+  font-weight: 900;
+  letter-spacing: 0.35px;
+  line-height: 1;
+}
+.saldo-audit-sq-sub {
+  font-size: 7.5px;
+  font-weight: 800;
+  opacity: 0.85;
+  line-height: 1;
+}
+/* Flip controls mengambang di pojok kanan kotak tengah agar tidak menggeser senter saldo */
+#saldoBannerCenterBox .saldo-flip-controls {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0;
+  z-index: 3;
+}
+#saldoBannerCenterBox .saldo-flip-alert-panel {
+  padding-right: 66px;
 }
 @media (max-width: 480px) {
-  .saldo-fintech-panel { gap: 8px; }
-  .saldo-fintech-icon { width: 30px; height: 30px; border-radius: 8px; }
-  .saldo-fintech-divider { display: none !important; }
-  .saldo-audit-pill { padding: 3.5px 7.5px; gap: 5px; }
-  .saldo-audit-main { font-size: 9.5px; }
-  .saldo-audit-sub { font-size: 8px; }
+  .saldo-fintech-panel { gap: 9px; }
+  .saldo-fintech-icon { width: 31px; height: 31px; border-radius: 8px; }
+  .saldo-audit-square { min-width: 31px; height: 31px; border-radius: 8px; }
+  .saldo-audit-square.audit-is-exact { width: 31px; }
+  #saldoBannerCenterBox .saldo-flip-controls { right: 6px; padding: 1px 3px; }
 }
 </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
@@ -6430,7 +6480,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.13</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.14</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -6744,14 +6794,16 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 </div>
 </div>
 <div class="saldo-banner-bar">
-<button type="button" class="saldo-banner-btn" onclick="toggleSaldoSidebar()" title="Klik untuk lihat rincian kas cair, sparepart, dan piutang">
+<button type="button" id="btnToggleKpiCollapse" class="kpi-fold-notch-btn" onclick="toggleKpiCardsCollapse()" title="Lipat / Sembunyikan 8 Kartu Ringkasan KPI di atas agar layar lebih lega" aria-label="Lipat atau Buka Kartu KPI">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+</button>
+<button type="button" class="saldo-banner-btn saldo-side-btn" onclick="toggleSaldoSidebar()" title="Klik untuk lihat rincian kas cair, saldo bank, dan piutang">
 <span>💰 CEK SALDO</span>
 <span>➔</span>
 </button>
 <div class="saldo-banner-center" id="saldoBannerCenterBox" onclick="toggleSaldoSidebar()" title="Klik untuk lihat rincian saldo">
 <div class="saldo-flip-stage" id="saldoBannerFlipStage">
 <div class="saldo-flip-panel saldo-fintech-panel" id="saldoFlipDefaultPanel">
-<div class="saldo-fintech-left">
 <div class="saldo-banner-icon saldo-fintech-icon" aria-hidden="true">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"></path><path d="M3 7h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h6"></path><circle cx="16.5" cy="12" r="1"></circle></svg>
 </div>
@@ -6759,9 +6811,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <span class="saldo-banner-title">TOTAL SALDO KONTER</span>
 <span class="saldo-banner-val" id="topTotalSaldoRiil">Rp0</span>
 </div>
-</div>
-<div class="saldo-fintech-divider" id="saldoFintechDivider" style="display:none;"></div>
-<button type="button" id="badgeTopSelisihAuditModal" class="saldo-audit-pill" onclick="event.stopPropagation(); window.bukaModalBedahAuditModal();" style="display:none;" title="Klik untuk melacak detail audit antara Total Saldo Konter dengan Modal Pokok + Cuan"></button>
+<button type="button" id="badgeTopSelisihAuditModal" class="saldo-audit-square audit-is-exact audit-tone-ok" onclick="event.stopPropagation(); window.bukaModalBedahAuditModal();" style="display:none;" title="Status Audit Modal + Cuan — Klik untuk detail"></button>
 </div>
 <div class="saldo-flip-panel saldo-flip-alert-panel" id="saldoFlipAlertPanel" style="display:none;">
 <div class="saldo-banner-icon saldo-flip-alert-icon" id="saldoFlipAlertIcon">🚨</div>
@@ -6779,13 +6829,10 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 <button type="button" class="saldo-flip-nav-btn" onclick="window.stepSaldoBannerFlip(1, event)" title="Tampilan berikutnya">›</button>
 </div>
 </div>
-<div class="saldo-banner-actions-right" style="display:flex; align-items:center; gap:5px;">
-<button type="button" id="btnToggleKpiCollapse" class="saldo-banner-btn" onclick="toggleKpiCardsCollapse()" style="background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; padding:5px 9px; font-size:10px;" title="Sembunyikan / Tampilkan 8 Kotak Kartu KPI di atas agar tabel lebih lega">
-<span id="lblToggleKpiCollapse">🔼 LIPAT KPI</span>
-</button>
-<button type="button" class="saldo-banner-btn radar-btn" onclick="toggleRightInsightSidebar()" title="Buka Panel Laporan Shift, Kalkulator Hitung Laci, WA Cepat & Radar Cuan">
-<span>📊 LAPORAN &amp; RADAR</span>
-<span id="badgeRadarAlertCount" class="radar-notif-badge" style="display:none;">0</span>
+<div class="saldo-banner-actions-right" style="display:flex; align-items:center;">
+<button type="button" class="saldo-banner-btn radar-btn saldo-side-btn" onclick="toggleRightInsightSidebar()" title="Buka Panel Laporan Shift, Kalkulator Hitung Laci, WA Cepat & Grafik">
+<span>⬅</span>
+<span>📊 LAPORAN</span>
 </button>
 </div>
 </div>
@@ -19660,22 +19707,12 @@ const kpiEl = document.getElementById('topKpiSection');
 if (kpiEl) {
 kpiEl.style.display = isCollapsed ? 'none' : '';
 }
-const lbl = document.getElementById('lblToggleKpiCollapse');
-if (lbl) lbl.innerText = isCollapsed ? '🔽 BUKA KPI' : '🔼 LIPAT KPI';
 const btn = document.getElementById('btnToggleKpiCollapse');
 if (btn) {
-if (isCollapsed) {
-btn.style.background = '#FEF3C7';
-btn.style.color = '#B45309';
-btn.style.borderColor = '#F59E0B';
-} else {
-btn.style.background = '#F1F5F9';
-btn.style.color = '#334155';
-btn.style.borderColor = '#CBD5E1';
-}
+btn.classList.toggle('is-collapsed', Boolean(isCollapsed));
 btn.title = isCollapsed
-? 'Tampilkan kembali 8 Kartu Ringkasan KPI di atas'
-: 'Sembunyikan / Lipat 8 Kartu Ringkasan KPI agar layar lebih lega';
+? 'Buka kembali 8 Kartu Ringkasan KPI di atas'
+: 'Lipat / Sembunyikan 8 Kartu Ringkasan KPI agar layar lebih lega';
 }
 if (window.syncKasirStickyLayout) {
 requestAnimationFrame(window.syncKasirStickyLayout);
@@ -30354,22 +30391,23 @@ if (window.animateKpiValue) window.animateKpiValue(topSaldoEl, totalSaldoKeselur
 else topSaldoEl.innerText = window.formatRp(totalSaldoKeseluruhan);
 }
 const badgeSelisihTopEl = document.getElementById('badgeTopSelisihAuditModal');
-const saldoDividerEl = document.getElementById('saldoFintechDivider');
 if (badgeSelisihTopEl && window.hitungRingkasanProfitDanHarta) {
 const auditQuick = window.hitungRingkasanProfitDanHarta();
 const selQ = Number(auditQuick.selisihAudit || 0);
 badgeSelisihTopEl.style.display = 'inline-flex';
-if (saldoDividerEl) saldoDividerEl.style.display = 'block';
-badgeSelisihTopEl.classList.remove('audit-tone-ok', 'audit-tone-err', 'audit-tone-info');
+badgeSelisihTopEl.classList.remove('audit-tone-ok', 'audit-tone-err', 'audit-tone-info', 'audit-is-exact');
 if (selQ === 0) {
-badgeSelisihTopEl.classList.add('audit-tone-ok');
-badgeSelisihTopEl.innerHTML = '<span class="saldo-audit-dot dot-ok"></span><span class="saldo-audit-text-group"><span class="saldo-audit-main">PAS</span><span class="saldo-audit-sub">Modal + Cuan</span></span>';
+badgeSelisihTopEl.classList.add('audit-tone-ok', 'audit-is-exact');
+badgeSelisihTopEl.title = 'PAS (Modal Pokok + Cuan) — Klik untuk bedah audit';
+badgeSelisihTopEl.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span class="saldo-audit-sq-lbl">PAS</span>';
 } else if (selQ < 0) {
 badgeSelisihTopEl.classList.add('audit-tone-err');
-badgeSelisihTopEl.innerHTML = `<span class="saldo-audit-dot dot-err"></span><span class="saldo-audit-text-group"><span class="saldo-audit-main">SELISIH ${window.formatRp(selQ)}</span><span class="saldo-audit-sub">Klik lacak ›</span></span>`;
+badgeSelisihTopEl.title = `Selisih ${window.formatRp(selQ)} — Klik untuk lacak penyebab`;
+badgeSelisihTopEl.innerHTML = `<span class="saldo-audit-sq-lbl">${window.formatRp(selQ)}</span><span class="saldo-audit-sq-sub">LACAK ›</span>`;
 } else {
 badgeSelisihTopEl.classList.add('audit-tone-info');
-badgeSelisihTopEl.innerHTML = `<span class="saldo-audit-dot dot-info"></span><span class="saldo-audit-text-group"><span class="saldo-audit-main">LEBIH +${window.formatRp(selQ)}</span><span class="saldo-audit-sub">Klik lacak ›</span></span>`;
+badgeSelisihTopEl.title = `Lebih +${window.formatRp(selQ)} — Klik untuk lacak penyebab`;
+badgeSelisihTopEl.innerHTML = `<span class="saldo-audit-sq-lbl">+${window.formatRp(selQ)}</span><span class="saldo-audit-sq-sub">LACAK ›</span>`;
 }
 }
 const topSaldoSub = document.getElementById('topTotalSaldoSub');
@@ -42385,9 +42423,9 @@ ${contentTypesSheetsXml}
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.13';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270810);
-    window.APP_BUILD_CHANGELOG = 'Desain Ulang Bar Total Saldo Konter Gaya Banking/Fintech Kiri-Kanan (Ikon SVG Modern, Garis Pemisah & Status Audit Rapi)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.14';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270820);
+    window.APP_BUILD_CHANGELOG = 'Bar Total Saldo Konter Simetris & Dead-Center (CEK SALDO -> & <- LAPORAN sama lebar, Lipat KPI di puncak tengah, & ikon PAS sejajar 34x34px)';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
