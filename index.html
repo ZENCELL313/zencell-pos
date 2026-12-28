@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.27-v4.14">
-<meta name="zencell-app-build-ts" content="202612270820">
+<meta name="zencell-app-version" content="2026.12.27-v4.15">
+<meta name="zencell-app-build-ts" content="202612270910">
 <script>
 (function() {
   try {
@@ -5401,12 +5401,260 @@ body.theme-dark .saldo-audit-square.audit-tone-info {
 #saldoBannerCenterBox .saldo-flip-alert-panel {
   padding-right: 66px;
 }
+/* === MULTI-BRANCH REALTIME PROFIT COMPARISON SLIDE (v4.15) === */
+#saldoBannerCenterBox.flip-theme-profit {
+  border-color: rgba(245, 158, 11, 0.34);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 251, 235, 0.55) 100%);
+}
+body.theme-dark #saldoBannerCenterBox.flip-theme-profit {
+  border-color: rgba(251, 191, 36, 0.36);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(30, 41, 59, 0.72) 100%);
+}
+.saldo-profit-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 64px;
+  min-width: 0;
+}
+.profit-period-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 58px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(5, 150, 105, 0.06));
+  color: #047857;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
+}
+.profit-period-pill:hover {
+  transform: scale(1.05);
+}
+.profit-period-pill:active {
+  transform: scale(0.95);
+}
+.profit-period-pill.is-monthly {
+  border-color: rgba(99, 102, 241, 0.36);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(79, 70, 229, 0.06));
+  color: #4338CA;
+}
+body.theme-dark .profit-period-pill {
+  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+}
+body.theme-dark .profit-period-pill.is-monthly {
+  border-color: rgba(129, 140, 248, 0.42);
+  background: rgba(99, 102, 241, 0.22);
+  color: #C7D2FE;
+}
+.profit-period-main {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.45px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.profit-period-sub {
+  font-size: 7.5px;
+  font-weight: 700;
+  opacity: 0.8;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.profit-branch-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  max-width: 680px;
+}
+.profit-branch-chip {
+  flex: 1 1 0;
+  min-width: 96px;
+  max-width: 162px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5px;
+  padding: 3px 9px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+.profit-branch-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(100, 116, 139, 0.5);
+}
+body.theme-dark .profit-branch-chip {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(71, 85, 105, 0.75);
+}
+.profit-branch-chip.is-self {
+  border-color: rgba(16, 185, 129, 0.48);
+  background: rgba(236, 253, 245, 0.72);
+}
+body.theme-dark .profit-branch-chip.is-self {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(6, 78, 59, 0.34);
+}
+.profit-branch-chip.is-leader {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.56) 100%);
+  border-color: rgba(245, 158, 11, 0.75);
+  box-shadow: 0 2px 7px rgba(245, 158, 11, 0.18);
+}
+body.theme-dark .profit-branch-chip.is-leader {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.38) 0%, rgba(245, 158, 11, 0.18) 100%);
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.22);
+}
+.profit-branch-chip.is-standby {
+  opacity: 0.68;
+}
+.profit-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+.profit-chip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+body.theme-dark .profit-chip-name {
+  color: #CBD5E1;
+}
+.profit-branch-chip.is-leader .profit-chip-name {
+  color: #92400E;
+}
+body.theme-dark .profit-branch-chip.is-leader .profit-chip-name {
+  color: #FDE68A;
+}
+.profit-self-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #10B981;
+  flex-shrink: 0;
+  box-shadow: 0 0 4px rgba(16, 185, 129, 0.7);
+}
+.profit-chip-trx {
+  font-size: 8px;
+  font-weight: 800;
+  color: #64748B;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.1;
+}
+body.theme-dark .profit-chip-trx {
+  color: #94A3B8;
+}
+.profit-branch-chip.is-leader .profit-chip-trx {
+  color: #B45309;
+}
+body.theme-dark .profit-branch-chip.is-leader .profit-chip-trx {
+  color: #FCD34D;
+}
+.profit-chip-val {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.2px;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.theme-dark .profit-chip-val {
+  color: #F8FAFC;
+}
+.profit-branch-chip.is-leader .profit-chip-val {
+  color: #92400E;
+}
+body.theme-dark .profit-branch-chip.is-leader .profit-chip-val {
+  color: #FEF3C7;
+}
+.profit-crown-badge {
+  font-size: 9.5px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+/* Modal Detail Perbandingan Profit */
+.profit-modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+}
+.profit-modal-card.is-leader {
+  border-color: rgba(245, 158, 11, 0.75);
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.55) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+body.theme-dark .profit-modal-card.is-leader {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.28) 0%, rgba(15, 23, 42, 0.85) 100%);
+}
+@media (max-width: 960px) {
+  .saldo-profit-panel {
+    justify-content: flex-start;
+    padding: 0 60px 0 2px;
+    gap: 6px;
+  }
+  .profit-branch-grid {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 1px;
+  }
+  .profit-branch-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .profit-branch-chip {
+    flex: 0 0 auto;
+    min-width: 94px;
+    padding: 3px 8px;
+  }
+}
 @media (max-width: 480px) {
   .saldo-fintech-panel { gap: 9px; }
   .saldo-fintech-icon { width: 31px; height: 31px; border-radius: 8px; }
   .saldo-audit-square { min-width: 31px; height: 31px; border-radius: 8px; }
   .saldo-audit-square.audit-is-exact { width: 31px; }
   #saldoBannerCenterBox .saldo-flip-controls { right: 6px; padding: 1px 3px; }
+  .saldo-profit-panel { padding: 0 52px 0 0; gap: 5px; }
+  .profit-period-pill { min-width: 48px; height: 30px; padding: 0 6px; }
+  .profit-branch-chip { min-width: 86px; height: 30px; padding: 2px 7px; }
+  .profit-chip-val { font-size: 11px; }
 }
 </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
@@ -6813,6 +7061,13 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 </div>
 <button type="button" id="badgeTopSelisihAuditModal" class="saldo-audit-square audit-is-exact audit-tone-ok" onclick="event.stopPropagation(); window.bukaModalBedahAuditModal();" style="display:none;" title="Status Audit Modal + Cuan — Klik untuk detail"></button>
 </div>
+<div class="saldo-flip-panel saldo-profit-panel" id="saldoFlipProfitPanel" style="display:none;" onclick="event.stopPropagation(); window.openModalPerbandinganProfitCabang();" title="Perbandingan Profit Real-Time Antar Cabang — Klik untuk rincian">
+<button type="button" id="btnToggleProfitPeriodSlide" class="profit-period-pill" onclick="window.toggleProfitBannerPeriod(event)" title="Klik untuk tukar tampilan Hari Ini ↔ Bulan Ini">
+<span class="profit-period-main" id="profitPeriodMainLabel">HARI INI</span>
+<span class="profit-period-sub" id="profitPeriodSubLabel">⇄ Bln Ini</span>
+</button>
+<div class="profit-branch-grid" id="saldoFlipProfitGrid"></div>
+</div>
 <div class="saldo-flip-panel saldo-flip-alert-panel" id="saldoFlipAlertPanel" style="display:none;">
 <div class="saldo-banner-icon saldo-flip-alert-icon" id="saldoFlipAlertIcon">🚨</div>
 <div class="saldo-flip-alert-body">
@@ -6825,7 +7080,7 @@ Pasang foto wajah asli Anda atau logo untuk akun <b id="lblFotoUserAktif" style=
 </div>
 <div class="saldo-flip-controls" id="saldoFlipControls" style="display:none;" onclick="event.stopPropagation();">
 <button type="button" class="saldo-flip-nav-btn" onclick="window.stepSaldoBannerFlip(-1, event)" title="Tampilan sebelumnya">‹</button>
-<span class="saldo-flip-counter" id="saldoFlipCounter" onclick="window.stepSaldoBannerFlip(1, event)" title="Klik untuk ganti tampilan">1/2</span>
+<span class="saldo-flip-counter" id="saldoFlipCounter" onclick="window.stepSaldoBannerFlip(1, event)" title="Klik untuk ganti tampilan">1/3</span>
 <button type="button" class="saldo-flip-nav-btn" onclick="window.stepSaldoBannerFlip(1, event)" title="Tampilan berikutnya">›</button>
 </div>
 </div>
@@ -10606,6 +10861,26 @@ Menghitung otomatis Cuan Kotor dikurangi Biaya Operasional, Setoran Profit Owner
 </form>
 </div>
 </div>
+<div class="modal-overlay" id="modalPerbandinganProfitCabang" onclick="if(event.target===this) window.closeModalPerbandinganProfitCabang();">
+<div class="modal-box" style="max-width:560px; padding:16px 18px;">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+<div>
+<div style="font-size:14px; font-weight:900; color:var(--text);">📊 Perbandingan Profit Antar Cabang</div>
+<div id="profitModalSubtitle" style="font-size:10.5px; font-weight:700; color:#64748B; margin-top:2px;">Update real-time • Zencell 1, Zencell 2, Zencell 3 &amp; Service</div>
+</div>
+<div style="display:flex; align-items:center; gap:6px;">
+<button type="button" onclick="window.refreshMultiBranchProfitNow()" style="background:rgba(16,185,129,0.12); color:#047857; border:1px solid rgba(16,185,129,0.35); border-radius:8px; padding:5px 9px; font-size:10.5px; font-weight:800; cursor:pointer;">🔄 Segarkan</button>
+<button type="button" onclick="window.closeModalPerbandinganProfitCabang()" style="background:rgba(100,116,139,0.14); color:var(--text); border:none; border-radius:8px; width:28px; height:28px; font-size:13px; font-weight:900; cursor:pointer;">✕</button>
+</div>
+</div>
+<div style="display:flex; gap:6px; margin-bottom:12px;">
+<button type="button" id="btnProfitModalTabDaily" onclick="window.setProfitModalMode('DAILY')" style="flex:1; padding:7px 10px; border-radius:9px; border:1.5px solid #10B981; background:#ECFDF5; color:#047857; font-size:11.5px; font-weight:900; cursor:pointer;">Hari Ini</button>
+<button type="button" id="btnProfitModalTabMonthly" onclick="window.setProfitModalMode('MONTHLY')" style="flex:1; padding:7px 10px; border-radius:9px; border:1.5px solid var(--border); background:var(--card); color:#64748B; font-size:11.5px; font-weight:800; cursor:pointer;">Bulan Ini</button>
+</div>
+<div id="profitModalBranchGrid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px;"></div>
+<div id="profitModalSummaryFoot" style="margin-top:11px; padding:9px 11px; border-radius:9px; background:rgba(15,23,42,0.04); border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800;"></div>
+</div>
+</div>
 <script>
 (function initSafeIframeStorageGuard() {
 window._memLsMap = window._memLsMap || {};
@@ -11039,6 +11314,33 @@ window._firebaseAuth = auth;
 window._firebaseAuthState = 'INIT';
 window._firebaseAuthUid = null;
 window._firebaseAuthErrorMsg = '';
+// === KONEKSI READ-ONLY FIREBASE POS ZENCELL SERVICE (PROJECT TERPISAH) ===
+const posServiceFirebaseConfig = {
+apiKey: "AIzaSyCXq7oqhWkzHrkVYFB59BhfHsvVG3On7Xg",
+authDomain: "pos-zencell-service.firebaseapp.com",
+databaseURL: "https://pos-zencell-service-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "pos-zencell-service",
+storageBucket: "pos-zencell-service.firebasestorage.app",
+messagingSenderId: "453873684767",
+appId: "1:453873684767:web:76614e09ecd9196e26a02a",
+measurementId: "G-82LVTX1L00"
+};
+let posServiceApp = null;
+let posServiceAuth = null;
+let posServiceDb = null;
+try {
+posServiceApp = initializeApp(posServiceFirebaseConfig, 'posZencellService');
+try {
+posServiceAuth = initializeAuth(posServiceApp, { persistence: inMemoryPersistence });
+} catch (_) {
+posServiceAuth = getAuth(posServiceApp);
+try { setPersistence(posServiceAuth, inMemoryPersistence).catch(() => {}); } catch (__) {}
+}
+posServiceDb = getDatabase(posServiceApp);
+} catch (errSvcInit) {
+console.warn('Init POS Service Firebase skipped:', errSvcInit);
+}
+window._posServiceFirebase = { app: posServiceApp, auth: posServiceAuth, db: posServiceDb };
 function sanitizeKey(str) {
 if (!str) return '';
 return String(str).trim().replace(/[\/.#$\[\]]/g, '-');
@@ -11558,8 +11860,347 @@ box.style.color = rendered.isDanger ? '#991B1B' : '#92400E';
 box.style.borderColor = rendered.isDanger ? '#DC2626' : '#F59E0B';
 box.innerHTML = rendered.html;
 };
+window.formatRpTanpaRatusan = function(val) {
+const num = Number(val || 0);
+if (!Number.isFinite(num) || num === 0) return 'Rp0';
+const neg = num < 0;
+const abs = Math.abs(num);
+const ribu = Math.trunc(abs / 1000);
+if (ribu === 0) return neg ? '-<1rb' : '<1rb';
+return `${neg ? '-' : ''}Rp${ribu.toLocaleString('id-ID')}rb`;
+};
+window.computeMultiBranchProfitStats = function(rawTransaksi, todayIsoOpt, monthPrefixOpt) {
+const todayIso = todayIsoOpt || (window.getTodayIso ? window.getTodayIso() : new Date().toISOString().slice(0, 10));
+const monthPrefix = monthPrefixOpt || todayIso.slice(0, 7);
+const list = Array.isArray(rawTransaksi)
+? rawTransaksi
+: (rawTransaksi && typeof rawTransaksi === 'object' ? Object.values(rawTransaksi) : []);
+let dailyCuan = 0;
+let dailyTrx = 0;
+let monthlyCuan = 0;
+let monthlyTrx = 0;
+for (let i = 0; i < list.length; i++) {
+const t = list[i];
+if (!t || typeof t !== 'object') continue;
+const iso = String(t.isoDate || '').slice(0, 10);
+if (!iso) continue;
+const isMonth = iso.startsWith(monthPrefix);
+if (!isMonth) continue;
+const ketUp = String(t.ket || '').toUpperCase();
+if (t.isPencatatanUtangAwal === true || t.kat === 'PIUTANG_INIT') continue;
+if (t.isPindahSaldo === true || t.kat === 'PINDAH_SALDO' || t.kat === 'PINDAH SALDO' || ketUp.includes('[PINDAH SALDO]')) continue;
+if (t.isMutasiStokCabang === true || t.isMutasiAntarCabang === true || t.kat === 'MUTASI_CABANG' || ketUp.includes('[MUTASI KE ') || ketUp.includes('[MUTASI CABANG]') || ketUp.includes('[TERIMA DARI ')) continue;
+const isPelunasan = Boolean(
+t.kat === 'PIUTANG' ||
+t.idPiutangRef ||
+t.piutangGroupNama ||
+t.akunKeluar1 === 'PIUTANG' ||
+t.akunKeluar2 === 'PIUTANG' ||
+ketUp.includes('[PELUNASAN UTANG]')
+);
+const rawCuan = Number(t.cuan || 0);
+const cuanEff = isPelunasan ? (rawCuan > 0 ? rawCuan : 0) : rawCuan;
+const trxWeight = Math.max(1, Number(t.archivedCount || 1));
+monthlyCuan += cuanEff;
+monthlyTrx += trxWeight;
+if (iso === todayIso) {
+dailyCuan += cuanEff;
+dailyTrx += trxWeight;
+}
+}
+return {
+dailyCuan: Math.round(dailyCuan),
+dailyTrx: Math.round(dailyTrx),
+monthlyCuan: Math.round(monthlyCuan),
+monthlyTrx: Math.round(monthlyTrx),
+todayIso,
+monthPrefix
+};
+};
+window._multiBranchProfitState = {
+branches: {
+z1: { key: 'z1', label: 'Zencell 1', shortLabel: 'Zencell 1', dailyCuan: 0, dailyTrx: 0, monthlyCuan: 0, monthlyTrx: 0, status: 'SYNC', updatedAt: 0 },
+z2: { key: 'z2', label: 'Zencell 2', shortLabel: 'Zencell 2', dailyCuan: 0, dailyTrx: 0, monthlyCuan: 0, monthlyTrx: 0, status: 'SYNC', updatedAt: 0 },
+z3: { key: 'z3', label: 'Zencell 3', shortLabel: 'Zencell 3', dailyCuan: 0, dailyTrx: 0, monthlyCuan: 0, monthlyTrx: 0, status: 'STANDBY', updatedAt: 0 },
+service: { key: 'service', label: 'Service', shortLabel: 'Service', dailyCuan: 0, dailyTrx: 0, monthlyCuan: 0, monthlyTrx: 0, status: 'SYNC', updatedAt: 0 }
+},
+siblingUnsub: null,
+serviceUnsub: null,
+listenersStarted: false,
+serviceAuthInFlight: false,
+modalMode: 'DAILY',
+lastRenderSig: ''
+};
+window.getShortMonthLabelId = function(ymStr) {
+const bulan = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+const parts = String(ymStr || '').split('-');
+const mIdx = Number(parts[1] || 1) - 1;
+const yr = String(parts[0] || '').slice(-2);
+return `${bulan[mIdx] || 'BLN'} ${yr}`.trim();
+};
+window.syncActiveBranchProfitMetrics = function() {
+const st = window._multiBranchProfitState;
+if (!st) return;
+const activeKey = window.ACTIVE_CABANG === '2' ? 'z2' : 'z1';
+const stats = window.computeMultiBranchProfitStats(window.transaksiJurnal || []);
+const b = st.branches[activeKey];
+if (b) {
+b.dailyCuan = stats.dailyCuan;
+b.dailyTrx = stats.dailyTrx;
+b.monthlyCuan = stats.monthlyCuan;
+b.monthlyTrx = stats.monthlyTrx;
+b.status = 'LIVE';
+b.updatedAt = Date.now();
+}
+};
+window.renderMultiBranchProfitPanel = function(periodMode) {
+const grid = document.getElementById('saldoFlipProfitGrid');
+const mainLbl = document.getElementById('profitPeriodMainLabel');
+const subLbl = document.getElementById('profitPeriodSubLabel');
+const pillBtn = document.getElementById('btnToggleProfitPeriodSlide');
+const st = window._multiBranchProfitState;
+if (!grid || !st) return;
+const isMonthly = periodMode === 'MONTHLY';
+const todayIso = window.getTodayIso ? window.getTodayIso() : new Date().toISOString().slice(0, 10);
+if (pillBtn) pillBtn.classList.toggle('is-monthly', isMonthly);
+if (mainLbl) mainLbl.textContent = isMonthly ? window.getShortMonthLabelId(todayIso.slice(0, 7)) : 'HARI INI';
+if (subLbl) subLbl.textContent = isMonthly ? '⇄ Hari Ini' : '⇄ Bln Ini';
+const activeKey = window.ACTIVE_CABANG === '2' ? 'z2' : 'z1';
+const order = ['z1', 'z2', 'z3', 'service'];
+const items = order.map(k => {
+const b = st.branches[k];
+return {
+key: k,
+label: b.shortLabel,
+cuan: isMonthly ? Number(b.monthlyCuan || 0) : Number(b.dailyCuan || 0),
+trx: isMonthly ? Number(b.monthlyTrx || 0) : Number(b.dailyTrx || 0),
+status: b.status,
+isSelf: k === activeKey
+};
+});
+const maxCuan = items.reduce((mx, it) => Math.max(mx, it.cuan), 0);
+const html = items.map(it => {
+const isLeader = maxCuan > 0 && it.cuan === maxCuan;
+const isStandby = it.status === 'STANDBY' && it.cuan === 0 && it.trx === 0;
+const cls = ['profit-branch-chip'];
+if (isLeader) cls.push('is-leader');
+else if (it.isSelf) cls.push('is-self');
+if (isStandby) cls.push('is-standby');
+const crownHtml = isLeader ? '<span class="profit-crown-badge" aria-label="Tertinggi">👑</span>' : '';
+const selfDotHtml = (!isLeader && it.isSelf) ? '<span class="profit-self-dot" title="Cabang aktif"></span>' : '';
+const valStr = (it.status === 'SYNC' && it.cuan === 0 && it.trx === 0 && !it.isSelf)
+? 'Sync...'
+: window.formatRpTanpaRatusan(it.cuan);
+const trxStr = `${it.trx} trx`;
+return `<div class="${cls.join(' ')}"><div class="profit-chip-top"><span class="profit-chip-name">${crownHtml}${selfDotHtml}${it.label}</span><span class="profit-chip-trx">${trxStr}</span></div><div class="profit-chip-val">${valStr}</div></div>`;
+}).join('');
+grid.innerHTML = html;
+};
+window.renderModalPerbandinganProfitCabang = function() {
+const modal = document.getElementById('modalPerbandinganProfitCabang');
+const grid = document.getElementById('profitModalBranchGrid');
+const foot = document.getElementById('profitModalSummaryFoot');
+const btnD = document.getElementById('btnProfitModalTabDaily');
+const btnM = document.getElementById('btnProfitModalTabMonthly');
+const st = window._multiBranchProfitState;
+if (!modal || !grid || !st) return;
+window.syncActiveBranchProfitMetrics();
+const isMonthly = st.modalMode === 'MONTHLY';
+const todayIso = window.getTodayIso ? window.getTodayIso() : new Date().toISOString().slice(0, 10);
+if (btnD) {
+btnD.style.borderColor = !isMonthly ? '#10B981' : 'var(--border)';
+btnD.style.background = !isMonthly ? 'rgba(16,185,129,0.12)' : 'var(--card)';
+btnD.style.color = !isMonthly ? '#047857' : '#64748B';
+}
+if (btnM) {
+btnM.style.borderColor = isMonthly ? '#6366F1' : 'var(--border)';
+btnM.style.background = isMonthly ? 'rgba(99,102,241,0.12)' : 'var(--card)';
+btnM.style.color = isMonthly ? '#4338CA' : '#64748B';
+btnM.textContent = `Bulan Ini (${window.getShortMonthLabelId(todayIso.slice(0, 7))})`;
+}
+const activeKey = window.ACTIVE_CABANG === '2' ? 'z2' : 'z1';
+const order = ['z1', 'z2', 'z3', 'service'];
+const items = order.map(k => {
+const b = st.branches[k];
+return {
+key: k,
+label: b.label,
+cuan: isMonthly ? Number(b.monthlyCuan || 0) : Number(b.dailyCuan || 0),
+trx: isMonthly ? Number(b.monthlyTrx || 0) : Number(b.dailyTrx || 0),
+altCuan: isMonthly ? Number(b.dailyCuan || 0) : Number(b.monthlyCuan || 0),
+altTrx: isMonthly ? Number(b.dailyTrx || 0) : Number(b.monthlyTrx || 0),
+status: b.status,
+isSelf: k === activeKey
+};
+});
+const maxCuan = items.reduce((mx, it) => Math.max(mx, it.cuan), 0);
+let totalAllCuan = 0;
+let totalAllTrx = 0;
+grid.innerHTML = items.map(it => {
+totalAllCuan += it.cuan;
+totalAllTrx += it.trx;
+const isLeader = maxCuan > 0 && it.cuan === maxCuan;
+const badgeStatus = it.status === 'LIVE'
+? '<span style="font-size:9px; font-weight:800; color:#059669;">● LIVE</span>'
+: (it.status === 'STANDBY'
+? '<span style="font-size:9px; font-weight:800; color:#94A3B8;">○ BELUM AKTIF</span>'
+: '<span style="font-size:9px; font-weight:800; color:#D97706;">◌ SYNC</span>');
+const selfTag = it.isSelf ? '<span style="font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:4px; background:rgba(16,185,129,0.14); color:#047857;">CABANG INI</span>' : '';
+const altLabel = isMonthly ? 'Hari ini' : 'Bulan ini';
+return `<div class="profit-modal-card${isLeader ? ' is-leader' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><div style="display:flex; align-items:center; gap:5px; font-size:12px; font-weight:900; color:var(--text);">${isLeader ? '<span>👑</span>' : ''}<span>${it.label}</span>${selfTag}</div>${badgeStatus}</div><div style="font-size:19px; font-weight:900; color:${isLeader ? '#B45309' : 'var(--text)'}; font-variant-numeric:tabular-nums; letter-spacing:-0.3px;">${window.formatRpTanpaRatusan(it.cuan)}</div><div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:700; color:#64748B;"><span>${it.trx.toLocaleString('id-ID')} Transaksi</span><span>${altLabel}: ${window.formatRpTanpaRatusan(it.altCuan)} (${it.altTrx})</span></div></div>`;
+}).join('');
+if (foot) {
+foot.innerHTML = `<span>Total 4 Cabang (${isMonthly ? 'Bulan Ini' : 'Hari Ini'})</span><span style="color:#059669; font-size:12.5px; font-weight:900;">${window.formatRpTanpaRatusan(totalAllCuan)} • ${totalAllTrx.toLocaleString('id-ID')} trx</span>`;
+}
+};
+window.openModalPerbandinganProfitCabang = function() {
+const modal = document.getElementById('modalPerbandinganProfitCabang');
+if (!modal) return;
+const flipSt = window._saldoBannerFlipState;
+const curSlide = flipSt && flipSt.slides ? flipSt.slides[flipSt.idx] : null;
+if (curSlide && curSlide.type === 'PROFIT_MONTHLY') window._multiBranchProfitState.modalMode = 'MONTHLY';
+else window._multiBranchProfitState.modalMode = 'DAILY';
+window.renderModalPerbandinganProfitCabang();
+modal.classList.add('active');
+};
+window.closeModalPerbandinganProfitCabang = function() {
+const modal = document.getElementById('modalPerbandinganProfitCabang');
+if (modal) modal.classList.remove('active');
+};
+window.setProfitModalMode = function(mode) {
+window._multiBranchProfitState.modalMode = mode === 'MONTHLY' ? 'MONTHLY' : 'DAILY';
+window.renderModalPerbandinganProfitCabang();
+};
+window.toggleProfitBannerPeriod = function(ev) {
+if (ev && ev.stopPropagation) ev.stopPropagation();
+const st = window._saldoBannerFlipState;
+if (!st || !st.slides) return;
+const cur = st.slides[st.idx];
+const targetType = (cur && cur.type === 'PROFIT_MONTHLY') ? 'PROFIT_DAILY' : 'PROFIT_MONTHLY';
+const targetIdx = st.slides.findIndex(s => s.type === targetType);
+if (targetIdx !== -1) {
+window.applySaldoBannerFlipSlide(targetIdx, true);
+}
+};
+window.notifyMultiBranchProfitUpdated = function() {
+const flipSt = window._saldoBannerFlipState;
+if (flipSt && flipSt.slides && flipSt.slides[flipSt.idx]) {
+const cur = flipSt.slides[flipSt.idx];
+if (cur.type === 'PROFIT_DAILY') window.renderMultiBranchProfitPanel('DAILY');
+else if (cur.type === 'PROFIT_MONTHLY') window.renderMultiBranchProfitPanel('MONTHLY');
+}
+const modal = document.getElementById('modalPerbandinganProfitCabang');
+if (modal && modal.classList.contains('active')) {
+window.renderModalPerbandinganProfitCabang();
+}
+};
+window.startMultiBranchProfitListeners = async function(forceRestart = false) {
+const st = window._multiBranchProfitState;
+if (!st) return;
+window.syncActiveBranchProfitMetrics();
+if (forceRestart) window.stopMultiBranchProfitListeners();
+if (st.listenersStarted) return;
+st.listenersStarted = true;
+// 1. Listener Cabang Sebelah (Z1 <-> Z2 di Firebase RTDB yang sama — khusus child /transaksi saja agar super ringan)
+try {
+const siblingKey = window.ACTIVE_CABANG === '2' ? 'z1' : 'z2';
+const siblingNode = siblingKey === 'z2' ? 'zencell2Nodes/transaksi' : 'zencellNodes/transaksi';
+const sibRef = ref(db, siblingNode);
+st.siblingUnsub = onValue(sibRef, (snap) => {
+const val = snap && snap.exists() ? snap.val() : [];
+const stats = window.computeMultiBranchProfitStats(val);
+const b = st.branches[siblingKey];
+b.dailyCuan = stats.dailyCuan;
+b.dailyTrx = stats.dailyTrx;
+b.monthlyCuan = stats.monthlyCuan;
+b.monthlyTrx = stats.monthlyTrx;
+b.status = 'LIVE';
+b.updatedAt = Date.now();
+window.notifyMultiBranchProfitUpdated();
+}, (err) => {
+console.warn('Multi-branch sibling listener warning:', err && err.code ? err.code : err);
+});
+} catch (eSib) {
+console.warn('Sibling profit listener init error:', eSib);
+}
+// 2. Listener POS Zencell Service (Project Firebase terpisah, Anonymous Auth + Read-Only /zencellNodes/transaksi)
+if (posServiceDb && posServiceAuth && !st.serviceAuthInFlight) {
+st.serviceAuthInFlight = true;
+try {
+try { goOnline(posServiceDb); } catch (_) {}
+if (!posServiceAuth.currentUser) {
+await window.raceWithTimeout(signInAnonymously(posServiceAuth), 7000, null);
+}
+if (posServiceAuth.currentUser) {
+await window.raceWithTimeout(posServiceAuth.currentUser.getIdToken(), 3500, null);
+}
+const srvRef = ref(posServiceDb, 'zencellNodes/transaksi');
+st.serviceUnsub = onValue(srvRef, (snap) => {
+const val = snap && snap.exists() ? snap.val() : [];
+const stats = window.computeMultiBranchProfitStats(val);
+const b = st.branches.service;
+b.dailyCuan = stats.dailyCuan;
+b.dailyTrx = stats.dailyTrx;
+b.monthlyCuan = stats.monthlyCuan;
+b.monthlyTrx = stats.monthlyTrx;
+b.status = 'LIVE';
+b.updatedAt = Date.now();
+window.notifyMultiBranchProfitUpdated();
+}, (err) => {
+console.warn('POS Service profit listener warning:', err && err.code ? err.code : err);
+st.branches.service.status = 'SYNC';
+});
+} catch (eSrv) {
+console.warn('POS Service auth/listener error:', eSrv);
+} finally {
+st.serviceAuthInFlight = false;
+}
+}
+};
+window.stopMultiBranchProfitListeners = function() {
+const st = window._multiBranchProfitState;
+if (!st) return;
+try { if (st.siblingUnsub) { st.siblingUnsub(); st.siblingUnsub = null; } } catch (_) {}
+try { if (st.serviceUnsub) { st.serviceUnsub(); st.serviceUnsub = null; } } catch (_) {}
+try { if (posServiceDb) goOffline(posServiceDb); } catch (_) {}
+st.listenersStarted = false;
+};
+window.refreshMultiBranchProfitNow = async function() {
+window.syncActiveBranchProfitMetrics();
+const st = window._multiBranchProfitState;
+if (st) {
+try {
+const siblingKey = window.ACTIVE_CABANG === '2' ? 'z1' : 'z2';
+const siblingNode = siblingKey === 'z2' ? 'zencell2Nodes/transaksi' : 'zencellNodes/transaksi';
+const snapSib = await window.raceWithTimeout(get(ref(db, siblingNode)), 6000, null);
+if (snapSib && snapSib.exists()) {
+const stats = window.computeMultiBranchProfitStats(snapSib.val());
+Object.assign(st.branches[siblingKey], stats, { status: 'LIVE', updatedAt: Date.now() });
+}
+} catch (_) {}
+try {
+if (posServiceDb && posServiceAuth) {
+try { goOnline(posServiceDb); } catch (_) {}
+if (!posServiceAuth.currentUser) {
+await window.raceWithTimeout(signInAnonymously(posServiceAuth), 6000, null);
+}
+const snapSrv = await window.raceWithTimeout(get(ref(posServiceDb, 'zencellNodes/transaksi')), 6000, null);
+if (snapSrv && snapSrv.exists()) {
+const stats = window.computeMultiBranchProfitStats(snapSrv.val());
+Object.assign(st.branches.service, stats, { status: 'LIVE', updatedAt: Date.now() });
+}
+}
+} catch (_) {}
+}
+window.notifyMultiBranchProfitUpdated();
+if (window.showToast) window.showToast('✅ Perbandingan profit cabang diperbarui!', 'success');
+};
 window._saldoBannerFlipState = {
-slides: [{ type: 'DEFAULT', duration: 7000 }],
+slides: [
+{ type: 'DEFAULT', duration: 7000 },
+{ type: 'PROFIT_DAILY', duration: 7000 },
+{ type: 'PROFIT_MONTHLY', duration: 7000 }
+],
 idx: 0,
 timer: null,
 paused: false,
@@ -11567,7 +12208,11 @@ boundHover: false,
 lastSignature: ''
 };
 window.buildSaldoBannerAlertSlides = function(actualSaldoMap) {
-const slides = [{ type: 'DEFAULT', duration: 7000 }];
+const slides = [
+{ type: 'DEFAULT', duration: 7000 },
+{ type: 'PROFIT_DAILY', duration: 7000 },
+{ type: 'PROFIT_MONTHLY', duration: 7000 }
+];
 const todayYm = window.getTodayIso ? window.getTodayIso().slice(0, 7) : new Date().toISOString().slice(0, 7);
 const akunOtomatis = ['VOUCHER', 'SP', 'ACC', 'SPAREPART', 'PIUTANG', 'OPERASIONAL'];
 const hideSrvMode = typeof window.isHideServiceMode === 'function' ? window.isHideServiceMode() : true;
@@ -11652,7 +12297,7 @@ st.timer = null;
 }
 if (st.paused || !st.slides || st.slides.length <= 1) return;
 const curSlide = st.slides[st.idx] || st.slides[0];
-const delay = Number(customDelayMs || (curSlide && curSlide.duration) || 6500);
+const delay = Number(customDelayMs || (curSlide && curSlide.duration) || 7000);
 st.timer = setTimeout(() => {
 const nextIdx = (st.idx + 1) % st.slides.length;
 window.applySaldoBannerFlipSlide(nextIdx, true);
@@ -11662,6 +12307,7 @@ window.applySaldoBannerFlipSlide = function(targetIdx, animateFlip = true) {
 const st = window._saldoBannerFlipState;
 const box = document.getElementById('saldoBannerCenterBox');
 const defPanel = document.getElementById('saldoFlipDefaultPanel');
+const profitPanel = document.getElementById('saldoFlipProfitPanel');
 const alertPanel = document.getElementById('saldoFlipAlertPanel');
 const ctrlBox = document.getElementById('saldoFlipControls');
 const counterEl = document.getElementById('saldoFlipCounter');
@@ -11672,18 +12318,34 @@ st.idx = safeIdx;
 const slide = st.slides[safeIdx] || { type: 'DEFAULT', duration: 7000 };
 if (ctrlBox) ctrlBox.style.display = total > 1 ? 'inline-flex' : 'none';
 if (counterEl && total > 1) counterEl.textContent = `${safeIdx + 1}/${total}`;
-box.classList.remove('flip-theme-danger', 'flip-theme-warn');
-let effectiveDuration = slide.duration || 6500;
+box.classList.remove('flip-theme-danger', 'flip-theme-warn', 'flip-theme-profit');
+let effectiveDuration = slide.duration || 7000;
 if (slide.type === 'DEFAULT') {
 alertPanel.style.display = 'none';
+if (profitPanel) profitPanel.style.display = 'none';
 defPanel.style.display = 'flex';
 if (animateFlip) {
 defPanel.classList.remove('flip-enter');
 void defPanel.offsetWidth;
 defPanel.classList.add('flip-enter');
 }
+} else if (slide.type === 'PROFIT_DAILY' || slide.type === 'PROFIT_MONTHLY') {
+defPanel.style.display = 'none';
+alertPanel.style.display = 'none';
+if (profitPanel) {
+profitPanel.style.display = 'flex';
+box.classList.add('flip-theme-profit');
+window.syncActiveBranchProfitMetrics();
+window.renderMultiBranchProfitPanel(slide.type === 'PROFIT_MONTHLY' ? 'MONTHLY' : 'DAILY');
+if (animateFlip) {
+profitPanel.classList.remove('flip-enter');
+void profitPanel.offsetWidth;
+profitPanel.classList.add('flip-enter');
+}
+}
 } else {
 defPanel.style.display = 'none';
+if (profitPanel) profitPanel.style.display = 'none';
 alertPanel.style.display = 'flex';
 if (slide.theme === 'danger') box.classList.add('flip-theme-danger');
 else if (slide.theme === 'warn') box.classList.add('flip-theme-warn');
@@ -11732,6 +12394,7 @@ window.refreshSaldoBannerFlipAlerts = function(actualSaldoMap) {
 const st = window._saldoBannerFlipState;
 const box = document.getElementById('saldoBannerCenterBox');
 if (!st || !box) return;
+window.syncActiveBranchProfitMetrics();
 if (!st.boundHover) {
 st.boundHover = true;
 box.addEventListener('mouseenter', () => {
@@ -11756,8 +12419,11 @@ if (st.idx >= nextSlides.length) st.idx = 0;
 if (sig !== st.lastSignature) {
 st.lastSignature = sig;
 window.applySaldoBannerFlipSlide(st.idx, false);
-} else if (prevLen <= 1 && !st.timer) {
+} else {
+window.notifyMultiBranchProfitUpdated();
+if ((prevLen <= 1 || !st.timer) && !st.paused) {
 window.scheduleNextSaldoBannerFlip();
+}
 }
 };
 window.extractSaldoListArray = function(rawList) {
@@ -13702,6 +14368,9 @@ applyCloudSnapshotData(snap.val());
 } catch (_) {}
 }
 }, 45000);
+if (typeof window.startMultiBranchProfitListeners === 'function') {
+window.startMultiBranchProfitListeners(forceRestart);
+}
 window._rtdbUnsubscribe = onValue(zencellRef, (snapshot) => {
 if (window._cloudSyncWatchdogTimer) {
 clearTimeout(window._cloudSyncWatchdogTimer);
@@ -13773,6 +14442,9 @@ window._rtdbUnsubscribe = null;
 off(ref(db, window.FIREBASE_ROOT_NODE || 'zencellNodes'));
 }
 } catch (e) {}
+if (typeof window.stopMultiBranchProfitListeners === 'function') {
+window.stopMultiBranchProfitListeners();
+}
 window._rtdbListenerAttached = false;
 };
 window.forceRefreshCloudSync = async function(silent = true) {
@@ -42423,9 +43095,9 @@ ${contentTypesSheetsXml}
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.14';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270820);
-    window.APP_BUILD_CHANGELOG = 'Bar Total Saldo Konter Simetris & Dead-Center (CEK SALDO -> & <- LAPORAN sama lebar, Lipat KPI di puncak tengah, & ikon PAS sejajar 34x34px)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.15';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270910);
+    window.APP_BUILD_CHANGELOG = 'Perbandingan Profit Real-Time Antar Cabang (Zencell 1, 2, 3 & POS Zencell Service Harian + Bulanan) dengan penanda mahkota pemimpin & format ringkas tanpa ratusan';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
