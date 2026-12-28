@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.27-v4.15">
-<meta name="zencell-app-build-ts" content="202612270910">
+<meta name="zencell-app-version" content="2026.12.27-v4.16">
+<meta name="zencell-app-build-ts" content="202612270940">
 <script>
 (function() {
   try {
@@ -5476,55 +5476,68 @@ body.theme-dark .profit-period-pill.is-monthly {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   flex: 1;
   min-width: 0;
-  max-width: 680px;
+  max-width: 760px;
 }
 .profit-branch-chip {
   flex: 1 1 0;
-  min-width: 96px;
-  max-width: 162px;
+  min-width: 118px;
+  max-width: 185px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 1.5px;
-  padding: 3px 9px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(248, 250, 252, 0.92);
-  border: 1px solid rgba(203, 213, 225, 0.85);
+  padding: 3px 10px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(248, 250, 252, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.88);
   transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   box-sizing: border-box;
 }
 .profit-branch-chip:hover {
   transform: translateY(-1px);
-  border-color: rgba(100, 116, 139, 0.5);
+  border-color: rgba(100, 116, 139, 0.55);
 }
 body.theme-dark .profit-branch-chip {
   background: rgba(30, 41, 59, 0.72);
   border-color: rgba(71, 85, 105, 0.75);
 }
 .profit-branch-chip.is-self {
-  border-color: rgba(16, 185, 129, 0.48);
-  background: rgba(236, 253, 245, 0.72);
+  border-color: rgba(16, 185, 129, 0.45);
 }
-body.theme-dark .profit-branch-chip.is-self {
-  border-color: rgba(52, 211, 153, 0.45);
-  background: rgba(6, 78, 59, 0.34);
-}
-.profit-branch-chip.is-leader {
+.profit-branch-chip.is-rank-1 {
   background: linear-gradient(135deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.56) 100%);
-  border-color: rgba(245, 158, 11, 0.75);
+  border-color: rgba(245, 158, 11, 0.78);
   box-shadow: 0 2px 7px rgba(245, 158, 11, 0.18);
 }
-body.theme-dark .profit-branch-chip.is-leader {
-  background: linear-gradient(135deg, rgba(180, 83, 9, 0.38) 0%, rgba(245, 158, 11, 0.18) 100%);
-  border-color: rgba(251, 191, 36, 0.65);
+body.theme-dark .profit-branch-chip.is-rank-1 {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.40) 0%, rgba(245, 158, 11, 0.18) 100%);
+  border-color: rgba(251, 191, 36, 0.68);
   box-shadow: 0 2px 8px rgba(245, 158, 11, 0.22);
 }
+.profit-branch-chip.is-rank-2 {
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.98) 0%, rgba(226, 232, 240, 0.68) 100%);
+  border-color: rgba(148, 163, 184, 0.75);
+  box-shadow: 0 1px 4px rgba(100, 116, 139, 0.10);
+}
+body.theme-dark .profit-branch-chip.is-rank-2 {
+  background: linear-gradient(135deg, rgba(71, 85, 105, 0.45) 0%, rgba(51, 65, 85, 0.35) 100%);
+  border-color: rgba(148, 163, 184, 0.58);
+}
+.profit-branch-chip.is-rank-3 {
+  background: linear-gradient(135deg, rgba(255, 237, 213, 0.90) 0%, rgba(254, 215, 170, 0.44) 100%);
+  border-color: rgba(217, 119, 6, 0.52);
+  box-shadow: 0 1px 4px rgba(180, 83, 9, 0.10);
+}
+body.theme-dark .profit-branch-chip.is-rank-3 {
+  background: linear-gradient(135deg, rgba(154, 52, 18, 0.32) 0%, rgba(194, 65, 12, 0.16) 100%);
+  border-color: rgba(251, 146, 60, 0.52);
+}
 .profit-branch-chip.is-standby {
-  opacity: 0.68;
+  opacity: 0.65;
 }
 .profit-chip-top {
   display: flex;
@@ -5536,8 +5549,8 @@ body.theme-dark .profit-branch-chip.is-leader {
 .profit-chip-name {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  font-size: 8.5px;
+  gap: 3.5px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.2px;
   color: #475569;
@@ -5549,11 +5562,17 @@ body.theme-dark .profit-branch-chip.is-leader {
 body.theme-dark .profit-chip-name {
   color: #CBD5E1;
 }
-.profit-branch-chip.is-leader .profit-chip-name {
+.profit-branch-chip.is-rank-1 .profit-chip-name {
   color: #92400E;
 }
-body.theme-dark .profit-branch-chip.is-leader .profit-chip-name {
+body.theme-dark .profit-branch-chip.is-rank-1 .profit-chip-name {
   color: #FDE68A;
+}
+.profit-branch-chip.is-rank-3 .profit-chip-name {
+  color: #9A3412;
+}
+body.theme-dark .profit-branch-chip.is-rank-3 .profit-chip-name {
+  color: #FDBA74;
 }
 .profit-self-dot {
   width: 5px;
@@ -5561,24 +5580,14 @@ body.theme-dark .profit-branch-chip.is-leader .profit-chip-name {
   border-radius: 50%;
   background: #10B981;
   flex-shrink: 0;
-  box-shadow: 0 0 4px rgba(16, 185, 129, 0.7);
+  box-shadow: 0 0 4px rgba(16, 185, 129, 0.75);
 }
-.profit-chip-trx {
-  font-size: 8px;
-  font-weight: 800;
-  color: #64748B;
-  white-space: nowrap;
-  flex-shrink: 0;
+.profit-chip-metrics {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   line-height: 1.1;
-}
-body.theme-dark .profit-chip-trx {
-  color: #94A3B8;
-}
-.profit-branch-chip.is-leader .profit-chip-trx {
-  color: #B45309;
-}
-body.theme-dark .profit-branch-chip.is-leader .profit-chip-trx {
-  color: #FCD34D;
 }
 .profit-chip-val {
   font-size: 12px;
@@ -5588,20 +5597,64 @@ body.theme-dark .profit-branch-chip.is-leader .profit-chip-trx {
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 body.theme-dark .profit-chip-val {
   color: #F8FAFC;
 }
-.profit-branch-chip.is-leader .profit-chip-val {
+.profit-branch-chip.is-rank-1 .profit-chip-val {
   color: #92400E;
 }
-body.theme-dark .profit-branch-chip.is-leader .profit-chip-val {
+body.theme-dark .profit-branch-chip.is-rank-1 .profit-chip-val {
   color: #FEF3C7;
 }
-.profit-crown-badge {
-  font-size: 9.5px;
+.profit-branch-chip.is-rank-3 .profit-chip-val {
+  color: #9A3412;
+}
+body.theme-dark .profit-branch-chip.is-rank-3 .profit-chip-val {
+  color: #FFEDD5;
+}
+.profit-val-sep {
+  width: 1.5px;
+  height: 11px;
+  border-radius: 1px;
+  background: rgba(100, 116, 139, 0.34);
+  flex-shrink: 0;
+}
+body.theme-dark .profit-val-sep {
+  background: rgba(148, 163, 184, 0.38);
+}
+.profit-branch-chip.is-rank-1 .profit-val-sep {
+  background: rgba(180, 83, 9, 0.34);
+}
+body.theme-dark .profit-branch-chip.is-rank-1 .profit-val-sep {
+  background: rgba(251, 191, 36, 0.42);
+}
+.profit-chip-trx {
+  font-size: 10px;
+  font-weight: 800;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.1;
+}
+body.theme-dark .profit-chip-trx {
+  color: #CBD5E1;
+}
+.profit-branch-chip.is-rank-1 .profit-chip-trx {
+  color: #B45309;
+}
+body.theme-dark .profit-branch-chip.is-rank-1 .profit-chip-trx {
+  color: #FCD34D;
+}
+.profit-branch-chip.is-rank-3 .profit-chip-trx {
+  color: #C2410C;
+}
+body.theme-dark .profit-branch-chip.is-rank-3 .profit-chip-trx {
+  color: #FDBA74;
+}
+.profit-medal-badge {
+  font-size: 10.5px;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -5615,13 +5668,29 @@ body.theme-dark .profit-branch-chip.is-leader .profit-chip-val {
   border: 1.5px solid var(--border);
   background: var(--card);
 }
-.profit-modal-card.is-leader {
-  border-color: rgba(245, 158, 11, 0.75);
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.55) 0%, rgba(255, 255, 255, 0.96) 100%);
+.profit-modal-card.is-rank-1 {
+  border-color: rgba(245, 158, 11, 0.78);
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.58) 0%, rgba(255, 255, 255, 0.96) 100%);
 }
-body.theme-dark .profit-modal-card.is-leader {
-  border-color: rgba(251, 191, 36, 0.6);
-  background: linear-gradient(135deg, rgba(180, 83, 9, 0.28) 0%, rgba(15, 23, 42, 0.85) 100%);
+body.theme-dark .profit-modal-card.is-rank-1 {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.30) 0%, rgba(15, 23, 42, 0.85) 100%);
+}
+.profit-modal-card.is-rank-2 {
+  border-color: rgba(148, 163, 184, 0.72);
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.78) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+body.theme-dark .profit-modal-card.is-rank-2 {
+  border-color: rgba(148, 163, 184, 0.55);
+  background: linear-gradient(135deg, rgba(71, 85, 105, 0.30) 0%, rgba(15, 23, 42, 0.85) 100%);
+}
+.profit-modal-card.is-rank-3 {
+  border-color: rgba(217, 119, 6, 0.52);
+  background: linear-gradient(135deg, rgba(255, 237, 213, 0.55) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+body.theme-dark .profit-modal-card.is-rank-3 {
+  border-color: rgba(251, 146, 60, 0.52);
+  background: linear-gradient(135deg, rgba(154, 52, 18, 0.24) 0%, rgba(15, 23, 42, 0.85) 100%);
 }
 @media (max-width: 960px) {
   .saldo-profit-panel {
@@ -5641,8 +5710,8 @@ body.theme-dark .profit-modal-card.is-leader {
   }
   .profit-branch-chip {
     flex: 0 0 auto;
-    min-width: 94px;
-    padding: 3px 8px;
+    min-width: 112px;
+    padding: 3px 9px;
   }
 }
 @media (max-width: 480px) {
@@ -11865,6 +11934,11 @@ const num = Number(val || 0);
 if (!Number.isFinite(num) || num === 0) return 'Rp0';
 const neg = num < 0;
 const abs = Math.abs(num);
+if (abs >= 1000000) {
+const jt = Math.round((abs / 1000000) * 10) / 10;
+const jtStr = Number.isInteger(jt) ? String(jt) : jt.toFixed(1).replace('.', ',');
+return `${neg ? '-' : ''}Rp${jtStr}jt`;
+}
 const ribu = Math.trunc(abs / 1000);
 if (ribu === 0) return neg ? '-<1rb' : '<1rb';
 return `${neg ? '-' : ''}Rp${ribu.toLocaleString('id-ID')}rb`;
@@ -11953,6 +12027,42 @@ b.status = 'LIVE';
 b.updatedAt = Date.now();
 }
 };
+window.getSortedMultiBranchProfitItems = function(isMonthly) {
+const st = window._multiBranchProfitState;
+if (!st) return [];
+const activeKey = window.ACTIVE_CABANG === '2' ? 'z2' : 'z1';
+const defaultRankIdx = { z1: 0, z2: 1, service: 2, z3: 3 };
+const items = ['z1', 'z2', 'z3', 'service'].map(k => {
+const b = st.branches[k];
+return {
+key: k,
+label: b.label,
+shortLabel: b.shortLabel,
+cuan: isMonthly ? Number(b.monthlyCuan || 0) : Number(b.dailyCuan || 0),
+trx: isMonthly ? Number(b.monthlyTrx || 0) : Number(b.dailyTrx || 0),
+altCuan: isMonthly ? Number(b.dailyCuan || 0) : Number(b.monthlyCuan || 0),
+altTrx: isMonthly ? Number(b.dailyTrx || 0) : Number(b.monthlyTrx || 0),
+status: b.status,
+isSelf: k === activeKey
+};
+});
+items.sort((a, b) => {
+if (b.cuan !== a.cuan) return b.cuan - a.cuan;
+if (b.trx !== a.trx) return b.trx - a.trx;
+return (defaultRankIdx[a.key] ?? 9) - (defaultRankIdx[b.key] ?? 9);
+});
+const medals = ['🥇', '🥈', '🥉'];
+items.forEach((it, idx) => {
+if (it.cuan > 0 && idx < 3) {
+it.rank = idx + 1;
+it.medal = medals[idx];
+} else {
+it.rank = 0;
+it.medal = '';
+}
+});
+return items;
+};
 window.renderMultiBranchProfitPanel = function(periodMode) {
 const grid = document.getElementById('saldoFlipProfitGrid');
 const mainLbl = document.getElementById('profitPeriodMainLabel');
@@ -11965,34 +12075,22 @@ const todayIso = window.getTodayIso ? window.getTodayIso() : new Date().toISOStr
 if (pillBtn) pillBtn.classList.toggle('is-monthly', isMonthly);
 if (mainLbl) mainLbl.textContent = isMonthly ? window.getShortMonthLabelId(todayIso.slice(0, 7)) : 'HARI INI';
 if (subLbl) subLbl.textContent = isMonthly ? '⇄ Hari Ini' : '⇄ Bln Ini';
-const activeKey = window.ACTIVE_CABANG === '2' ? 'z2' : 'z1';
-const order = ['z1', 'z2', 'z3', 'service'];
-const items = order.map(k => {
-const b = st.branches[k];
-return {
-key: k,
-label: b.shortLabel,
-cuan: isMonthly ? Number(b.monthlyCuan || 0) : Number(b.dailyCuan || 0),
-trx: isMonthly ? Number(b.monthlyTrx || 0) : Number(b.dailyTrx || 0),
-status: b.status,
-isSelf: k === activeKey
-};
-});
-const maxCuan = items.reduce((mx, it) => Math.max(mx, it.cuan), 0);
+const items = window.getSortedMultiBranchProfitItems(isMonthly);
 const html = items.map(it => {
-const isLeader = maxCuan > 0 && it.cuan === maxCuan;
 const isStandby = it.status === 'STANDBY' && it.cuan === 0 && it.trx === 0;
 const cls = ['profit-branch-chip'];
-if (isLeader) cls.push('is-leader');
-else if (it.isSelf) cls.push('is-self');
+if (it.rank === 1) cls.push('is-rank-1');
+else if (it.rank === 2) cls.push('is-rank-2');
+else if (it.rank === 3) cls.push('is-rank-3');
+if (it.isSelf) cls.push('is-self');
 if (isStandby) cls.push('is-standby');
-const crownHtml = isLeader ? '<span class="profit-crown-badge" aria-label="Tertinggi">👑</span>' : '';
-const selfDotHtml = (!isLeader && it.isSelf) ? '<span class="profit-self-dot" title="Cabang aktif"></span>' : '';
+const medalHtml = it.medal ? `<span class="profit-medal-badge" aria-label="Peringkat ${it.rank}">${it.medal}</span>` : '';
+const selfDotHtml = it.isSelf ? '<span class="profit-self-dot" title="Cabang aktif"></span>' : '';
 const valStr = (it.status === 'SYNC' && it.cuan === 0 && it.trx === 0 && !it.isSelf)
 ? 'Sync...'
 : window.formatRpTanpaRatusan(it.cuan);
-const trxStr = `${it.trx} trx`;
-return `<div class="${cls.join(' ')}"><div class="profit-chip-top"><span class="profit-chip-name">${crownHtml}${selfDotHtml}${it.label}</span><span class="profit-chip-trx">${trxStr}</span></div><div class="profit-chip-val">${valStr}</div></div>`;
+const trxStr = `${it.trx.toLocaleString('id-ID')} trx`;
+return `<div class="${cls.join(' ')}"><div class="profit-chip-top"><span class="profit-chip-name">${medalHtml}${it.shortLabel}</span>${selfDotHtml}</div><div class="profit-chip-metrics"><span class="profit-chip-val">${valStr}</span><span class="profit-val-sep" aria-hidden="true"></span><span class="profit-chip-trx">${trxStr}</span></div></div>`;
 }).join('');
 grid.innerHTML = html;
 };
@@ -12018,28 +12116,14 @@ btnM.style.background = isMonthly ? 'rgba(99,102,241,0.12)' : 'var(--card)';
 btnM.style.color = isMonthly ? '#4338CA' : '#64748B';
 btnM.textContent = `Bulan Ini (${window.getShortMonthLabelId(todayIso.slice(0, 7))})`;
 }
-const activeKey = window.ACTIVE_CABANG === '2' ? 'z2' : 'z1';
-const order = ['z1', 'z2', 'z3', 'service'];
-const items = order.map(k => {
-const b = st.branches[k];
-return {
-key: k,
-label: b.label,
-cuan: isMonthly ? Number(b.monthlyCuan || 0) : Number(b.dailyCuan || 0),
-trx: isMonthly ? Number(b.monthlyTrx || 0) : Number(b.dailyTrx || 0),
-altCuan: isMonthly ? Number(b.dailyCuan || 0) : Number(b.monthlyCuan || 0),
-altTrx: isMonthly ? Number(b.dailyTrx || 0) : Number(b.monthlyTrx || 0),
-status: b.status,
-isSelf: k === activeKey
-};
-});
-const maxCuan = items.reduce((mx, it) => Math.max(mx, it.cuan), 0);
+const items = window.getSortedMultiBranchProfitItems(isMonthly);
 let totalAllCuan = 0;
 let totalAllTrx = 0;
 grid.innerHTML = items.map(it => {
 totalAllCuan += it.cuan;
 totalAllTrx += it.trx;
-const isLeader = maxCuan > 0 && it.cuan === maxCuan;
+const rankCls = it.rank ? ` is-rank-${it.rank}` : '';
+const valColor = it.rank === 1 ? '#B45309' : (it.rank === 3 ? '#9A3412' : 'var(--text)');
 const badgeStatus = it.status === 'LIVE'
 ? '<span style="font-size:9px; font-weight:800; color:#059669;">● LIVE</span>'
 : (it.status === 'STANDBY'
@@ -12047,10 +12131,10 @@ const badgeStatus = it.status === 'LIVE'
 : '<span style="font-size:9px; font-weight:800; color:#D97706;">◌ SYNC</span>');
 const selfTag = it.isSelf ? '<span style="font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:4px; background:rgba(16,185,129,0.14); color:#047857;">CABANG INI</span>' : '';
 const altLabel = isMonthly ? 'Hari ini' : 'Bulan ini';
-return `<div class="profit-modal-card${isLeader ? ' is-leader' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><div style="display:flex; align-items:center; gap:5px; font-size:12px; font-weight:900; color:var(--text);">${isLeader ? '<span>👑</span>' : ''}<span>${it.label}</span>${selfTag}</div>${badgeStatus}</div><div style="font-size:19px; font-weight:900; color:${isLeader ? '#B45309' : 'var(--text)'}; font-variant-numeric:tabular-nums; letter-spacing:-0.3px;">${window.formatRpTanpaRatusan(it.cuan)}</div><div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:700; color:#64748B;"><span>${it.trx.toLocaleString('id-ID')} Transaksi</span><span>${altLabel}: ${window.formatRpTanpaRatusan(it.altCuan)} (${it.altTrx})</span></div></div>`;
+return `<div class="profit-modal-card${rankCls}"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><div style="display:flex; align-items:center; gap:5px; font-size:12px; font-weight:900; color:var(--text);">${it.medal ? `<span>${it.medal}</span>` : ''}<span>${it.label}</span>${selfTag}</div>${badgeStatus}</div><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:19px; font-weight:900; color:${valColor}; font-variant-numeric:tabular-nums; letter-spacing:-0.3px;">${window.formatRpTanpaRatusan(it.cuan)}</span><span style="width:1.5px; height:16px; background:rgba(100,116,139,0.32); border-radius:1px;"></span><span style="font-size:12.5px; font-weight:800; color:#475569;">${it.trx.toLocaleString('id-ID')} trx</span></div><div style="font-size:10.5px; font-weight:700; color:#64748B;">${altLabel}: <b>${window.formatRpTanpaRatusan(it.altCuan)}</b> | ${it.altTrx.toLocaleString('id-ID')} trx</div></div>`;
 }).join('');
 if (foot) {
-foot.innerHTML = `<span>Total 4 Cabang (${isMonthly ? 'Bulan Ini' : 'Hari Ini'})</span><span style="color:#059669; font-size:12.5px; font-weight:900;">${window.formatRpTanpaRatusan(totalAllCuan)} • ${totalAllTrx.toLocaleString('id-ID')} trx</span>`;
+foot.innerHTML = `<span>Total 4 Cabang (${isMonthly ? 'Bulan Ini' : 'Hari Ini'})</span><span style="color:#059669; font-size:12.5px; font-weight:900;">${window.formatRpTanpaRatusan(totalAllCuan)} | ${totalAllTrx.toLocaleString('id-ID')} trx</span>`;
 }
 };
 window.openModalPerbandinganProfitCabang = function() {
@@ -43095,9 +43179,9 @@ ${contentTypesSheetsXml}
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.15';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270910);
-    window.APP_BUILD_CHANGELOG = 'Perbandingan Profit Real-Time Antar Cabang (Zencell 1, 2, 3 & POS Zencell Service Harian + Bulanan) dengan penanda mahkota pemimpin & format ringkas tanpa ratusan';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.16';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612270940);
+    window.APP_BUILD_CHANGELOG = 'Format ringkas RpX,Xjt otomatis, pemisah vertikal nominal | transaksi lebih jelas, urutan dinamis terbesar ke terkecil, & medali emas/perak/perunggu';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
