@@ -14,15 +14,29 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="zencell-app-version" content="2026.12.27-v4.17">
-<meta name="zencell-app-build-ts" content="202612271005">
+<meta name="zencell-app-version" content="2026.12.27-v4.18">
+<meta name="zencell-app-build-ts" content="202612271030">
 <script>
 (function() {
   try {
+    var headCabang = '1';
+    try {
+      var hp = new URLSearchParams(window.location.search);
+      var hq = (hp.get('cabang') || hp.get('toko') || '').trim();
+      if (hq === '2' || hq.toUpperCase() === 'ZENCELL2') headCabang = '2';
+      else if (hq === '1' || hq.toUpperCase() === 'ZENCELL1') headCabang = '1';
+      else {
+        var hTab = '';
+        try { hTab = sessionStorage.getItem('zencell_tab_branch') || ''; } catch (_) {}
+        if (hTab === '2' || hTab === '1') headCabang = hTab;
+        else headCabang = localStorage.getItem('zencell_active_branch') === '2' ? '2' : '1';
+      }
+    } catch (_) {}
     var saved = {};
-    try { saved = JSON.parse(localStorage.getItem('zencell_pengaturan') || '{}') || {}; } catch (_) {}
-    var sName = saved.namaToko || 'POS ZENCELL 1';
-    var short = sName.length <= 12 ? sName : (sName.replace(/^POS\s+/i, '').slice(0, 12) || 'ZENCELL 1');
+    var cfgKey = headCabang === '2' ? 'zencell2_pengaturan' : 'zencell_pengaturan';
+    try { saved = JSON.parse(localStorage.getItem(cfgKey) || '{}') || {}; } catch (_) {}
+    var sName = saved.namaToko || (headCabang === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1');
+    var short = sName.length <= 12 ? sName : (sName.replace(/^POS\s+/i, '').slice(0, 12) || (headCabang === '2' ? 'ZENCELL 2' : 'ZENCELL 1'));
     var defaultIcon256 = 'https://cdn-icons-png.flaticon.com/256/2845/2845701.png';
     var defaultIcon512 = 'https://cdn-icons-png.flaticon.com/512/2845/2845701.png';
     var isCanvasPreset = saved.appIconUrl === 'PRESET_EMERALD' || saved.appIconUrl === 'PRESET_GOLD' || saved.appIconUrl === 'PRESET_BLUE';
@@ -53,6 +67,7 @@
           { src: defaultIcon256, sizes: '256x256', type: 'image/png', purpose: 'any' },
           { src: defaultIcon512, sizes: '512x512', type: 'image/png', purpose: 'any' }
         ];
+    var branchThemeHex = headCabang === '2' ? '#0284C7' : '#059669';
     var mData = {
       id: cleanStartUrl,
       name: sName,
@@ -61,8 +76,8 @@
       start_url: cleanStartUrl,
       scope: cleanScopeUrl,
       display: 'standalone',
-      background_color: '#059669',
-      theme_color: '#059669',
+      background_color: branchThemeHex,
+      theme_color: branchThemeHex,
       icons: iconsArr
     };
     var strM = JSON.stringify(mData);
@@ -4627,7 +4642,40 @@ body:not(.theme-cream):not(.theme-blue):not(.theme-dark) #rightInsightSidebar .s
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
+}
+.zc-rem-head-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.zc-rem-branch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.24);
+  color: #6EE7B7;
+  white-space: nowrap;
+}
+.zc-rem-branch-badge.branch-2 {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(2, 132, 199, 0.3);
+  color: #7DD3FC;
+}
+#zencellSmartReminderPopup.branch-z1 {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+#zencellSmartReminderPopup.branch-z2 {
+  border-color: rgba(56, 189, 248, 0.45);
 }
 .zc-rem-kicker {
   display: inline-flex;
@@ -6164,12 +6212,14 @@ Sembunyikan akun <b>KAS SERVICE &amp; SPAREPART</b> dari daftar saldo &amp; drop
 </label>
 </div>
 <div class="form-group" style="background:linear-gradient(135deg, #FFFBEB 0%, #F0F9FF 100%); border:1.5px solid #FCD34D; padding:11px 13px; border-radius:10px; margin-top:10px;">
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-<label style="font-size:11.5px; font-weight:900; color:#92400E; margin:0; display:flex; align-items:center; gap:6px;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+<label style="font-size:11.5px; font-weight:900; color:#92400E; margin:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
 <span>🔔 Pengingat Pop-up Berkala Kasir (Atas-Tengah • 30 Detik)</span>
+<span id="setSmartRemBranchBadge" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; background:#DCFCE7; color:#166534; border:1px solid #86EFAC;">🏢 KHUSUS ZENCELL 1</span>
 </label>
 <button type="button" class="btn" style="background:#0F172A; width:auto; font-size:10px; font-weight:800; padding:4px 9px; margin:0;" onclick="window.previewSmartReminderPopup()">✨ Preview Pop-up</button>
 </div>
+<div style="font-size:10px; color:#475569; font-weight:600; margin-bottom:7px;">Setelan notifikasi ini tersimpan <b>terpisah per cabang</b> (tidak memengaruhi cabang lain).</div>
 <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-size:11px; font-weight:800; color:#0F172A; margin-bottom:7px;">
 <input type="checkbox" id="setRemEnabled" style="width:16px; height:16px; accent-color:#059669;" checked>
 <span>Aktifkan Pop-up Pengingat Otomatis (bergantian, tidak mengganggu saat kasir mengetik)</span>
@@ -6946,7 +6996,7 @@ Menggabungkan ribuan baris transaksi reguler dari bulan-bulan lalu menjadi baris
 <div style="background:#F0F9FF; border:1.5px solid #7DD3FC; border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
 <div style="flex:1; min-width:190px;">
 <b style="font-size:11.5px; color:#0C4A6E; display:block; margin-bottom:2px;">🚀 Versi Aplikasi &amp; Deteksi Update Otomatis</b>
-<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.14</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
+<p id="lblAppVersionInfo" style="font-size:10.5px; color:#0369A1; margin:0;">Versi aktif: <b>2026.12.27-v4.18</b> • Otomatis mendeteksi file index.html baru &amp; menampilkan notifikasi di semua komputer kasir.</p>
 </div>
 <div style="display:flex; gap:6px; flex-wrap:wrap;">
 <button type="button" class="btn" style="background:#0284C7; width:auto; font-size:10.5px; font-weight:800; padding:6px 11px; margin:0;" onclick="window.checkForAppUpdateNow(true)">🔍 Cek Update</button>
@@ -11227,16 +11277,51 @@ try { localStorage.removeItem(key); } catch (_) {}
 return fallbackVal;
 }
 };
+const rawSsGet = function(k) {
+try {
+if (nativeSs && origGet) {
+const v = origGet.call(nativeSs, k);
+if (v !== null && v !== undefined) return v;
+} else if (nativeSs && typeof nativeSs.getItem === 'function') {
+const v = nativeSs.getItem(k);
+if (v !== null && v !== undefined) return v;
+}
+} catch (_) {}
+return Object.prototype.hasOwnProperty.call(memSs, k) ? memSs[k] : null;
+};
+const rawSsSet = function(k, v) {
+const strVal = String(v);
+memSs[k] = strVal;
+try {
+if (nativeSs && origSet) origSet.call(nativeSs, k, strVal);
+else if (nativeSs && typeof nativeSs.setItem === 'function') nativeSs.setItem(k, strVal);
+} catch (_) {}
+};
+window._rawSsGet = rawSsGet;
+window._rawSsSet = rawSsSet;
+let resolvedBranch = '';
 try {
 const urlParams = new URLSearchParams(window.location.search);
 const qCabang = (urlParams.get('cabang') || urlParams.get('toko') || '').trim();
 if (qCabang === '2' || qCabang.toUpperCase() === 'ZENCELL2') {
+resolvedBranch = '2';
 rawLsSet('zencell_active_branch', '2');
 } else if (qCabang === '1' || qCabang.toUpperCase() === 'ZENCELL1') {
+resolvedBranch = '1';
 rawLsSet('zencell_active_branch', '1');
 }
 } catch (e) {}
-const savedBranch = rawLsGet('zencell_active_branch') === '2' ? '2' : '1';
+if (!resolvedBranch) {
+const tabLockedBranch = rawSsGet('zencell_tab_branch');
+if (tabLockedBranch === '2' || tabLockedBranch === '1') {
+resolvedBranch = tabLockedBranch;
+}
+}
+if (!resolvedBranch) {
+resolvedBranch = rawLsGet('zencell_active_branch') === '2' ? '2' : '1';
+}
+rawSsSet('zencell_tab_branch', resolvedBranch);
+const savedBranch = resolvedBranch;
 window.ACTIVE_CABANG = savedBranch;
 window.FIREBASE_ROOT_NODE = savedBranch === '2' ? 'zencell2Nodes' : 'zencellNodes';
 window.DEFAULT_SHOP_NAME_CABANG = savedBranch === '2' ? 'POS ZENCELL 2' : 'POS ZENCELL 1';
@@ -14541,6 +14626,13 @@ setBadge.style.background = isZ2 ? '#DBEAFE' : '#DCFCE7';
 setBadge.style.color = isZ2 ? '#1E40AF' : '#166534';
 setBadge.style.borderColor = isZ2 ? '#93C5FD' : '#86EFAC';
 }
+const setRemBadge = document.getElementById('setSmartRemBranchBadge');
+if (setRemBadge) {
+setRemBadge.innerText = isZ2 ? '🏢 KHUSUS ZENCELL 2' : '🏢 KHUSUS ZENCELL 1';
+setRemBadge.style.background = isZ2 ? '#DBEAFE' : '#DCFCE7';
+setRemBadge.style.color = isZ2 ? '#1E40AF' : '#166534';
+setRemBadge.style.borderColor = isZ2 ? '#93C5FD' : '#86EFAC';
+}
 const btnSet1 = document.getElementById('btnSetSwitchBranch1');
 const btnSet2 = document.getElementById('btnSetSwitchBranch2');
 if (btnSet1 && btnSet2) {
@@ -14561,6 +14653,11 @@ const isLoginScreenVisible = document.getElementById('loginOverlay')?.style.disp
 if (!isLoginScreenVisible && activeUser && activeUser !== 'OWNER' && !(window.isUserOwner && window.isUserOwner())) {
 if (window.showToast) window.showToast('⛔ Hanya akun OWNER yang dapat berpindah cabang secara langsung!', 'error');
 return;
+}
+if (window._rawSsSet) {
+window._rawSsSet('zencell_tab_branch', nextBranch);
+} else {
+try { sessionStorage.setItem('zencell_tab_branch', nextBranch); } catch (_) {}
 }
 if (window._rawLsSet) {
 window._rawLsSet('zencell_active_branch', nextBranch);
@@ -35147,8 +35244,11 @@ container.innerHTML = `
                 <!-- 4. RADAR PERINGATAN KONTER (SMART ALERTS) -->
                 <div class="insight-box" style="border-color:${totalRadarAlerts > 0 ? '#FCA5A5' : 'var(--border)'};">
                     <div class="insight-box-title" style="color:${totalRadarAlerts > 0 ? '#DC2626' : 'var(--primary)'};">
-                        <span>🚨 Radar Peringatan Konter</span>
-                        <span style="background:${totalRadarAlerts > 0 ? '#FEE2E2' : '#DCFCE7'}; color:${totalRadarAlerts > 0 ? '#991B1B' : '#166534'}; padding:1px 7px; border-radius:999px; font-size:9px;">${totalRadarAlerts > 0 ? `${totalRadarAlerts} Perlu Cek` : 'Aman'}</span>
+                        <span style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px;">
+                            <span>🚨 Radar Peringatan Konter</span>
+                            <span style="background:${String(window.ACTIVE_CABANG || '1') === '2' ? '#DBEAFE' : '#DCFCE7'}; color:${String(window.ACTIVE_CABANG || '1') === '2' ? '#1E40AF' : '#166534'}; border:1px solid ${String(window.ACTIVE_CABANG || '1') === '2' ? '#93C5FD' : '#86EFAC'}; padding:1px 6px; border-radius:999px; font-size:8.5px; font-weight:900; letter-spacing:0.4px;">${String(window.ACTIVE_CABANG || '1') === '2' ? 'ZENCELL 2' : 'ZENCELL 1'}</span>
+                        </span>
+                        <span style="background:${totalRadarAlerts > 0 ? '#FEE2E2' : '#DCFCE7'}; color:${totalRadarAlerts > 0 ? '#991B1B' : '#166534'}; padding:1px 7px; border-radius:999px; font-size:9px; white-space:nowrap;">${totalRadarAlerts > 0 ? `${totalRadarAlerts} Perlu Cek` : 'Aman'}</span>
                     </div>
 
                     <!-- Ringkasan Antrean Servis & Piutang -->
@@ -43386,9 +43486,9 @@ ${contentTypesSheetsXml}
 (function initLiveAppUpdateDetector() {
     const metaVer = document.querySelector('meta[name="zencell-app-version"]');
     const metaTs = document.querySelector('meta[name="zencell-app-build-ts"]');
-    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.17';
-    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612271005);
-    window.APP_BUILD_CHANGELOG = 'Label cabang kapital tebal (ZENCELL 1/2/3 & SERVICE) + animasi hebring GPU-optimal (stagger pop-in, kilau podium emas/perak/perunggu, medali joget, radar dot, & count-up roll)';
+    window.APP_BUILD_VERSION = (metaVer && metaVer.getAttribute('content')) || '2026.12.27-v4.18';
+    window.APP_BUILD_TS = Number((metaTs && metaTs.getAttribute('content')) || 202612271030);
+    window.APP_BUILD_CHANGELOG = 'Pemisahan identitas notifikasi per cabang (badge ZENCELL 1/2 di pop-up, Radar, & Pengaturan), kunci cabang per tab browser agar 2 tab tidak saling ketukar, & perbaikan deteksi jatuh tempo Gadai/Piutang';
 
     let baselineFingerprint = null;
     let detectedUpdateInfo = null;
@@ -43678,7 +43778,10 @@ ${contentTypesSheetsXml}
 <div class="zc-rem-icon" id="zcRemIcon">⚠️</div>
 <div class="zc-rem-content">
 <div class="zc-rem-head">
+<div class="zc-rem-head-left">
+<span class="zc-rem-branch-badge branch-1" id="zcRemBranchBadge">🏢 ZENCELL 1</span>
 <span class="zc-rem-kicker" id="zcRemKicker">PENGINGAT KASIR</span>
+</div>
 <div class="zc-rem-head-right">
 <span class="zc-rem-timer-pill" id="zcRemCountdown">30d</span>
 <button type="button" class="zc-rem-close-x" onclick="window.closeSmartReminderPopup()" title="Tutup">✕</button>
@@ -43705,6 +43808,7 @@ ${contentTypesSheetsXml}
     let previewCycleIdx = 0;
 
     const getCabangKey = () => String(window.ACTIVE_CABANG || '1');
+    const getCabangLabel = () => (getCabangKey() === '2' ? 'ZENCELL 2' : 'ZENCELL 1');
     const getToday = () => (typeof window.getTodayIso === 'function' ? window.getTodayIso() : new Date().toISOString().slice(0, 10));
 
     window.getSmartReminderConfig = function() {
@@ -43839,7 +43943,7 @@ ${contentTypesSheetsXml}
             if (!p) return;
             const sisa = Number(p.sisa || 0);
             if (p.status === 'LUNAS' || sisa <= 0) return;
-            const tempoIso = String(p.tglJatuhTempo || p.jatuhTempo || p.tglTempo || '').slice(0, 10);
+            const tempoIso = String(p.gadaiJatuhTempo || p.tglJatuhTempo || p.jatuhTempo || p.tglTempo || '').slice(0, 10);
             const tglBuat = String(p.isoDate || '').slice(0, 10);
             const isOverdue = Boolean(tempoIso && /^\d{4}-\d{2}-\d{2}$/.test(tempoIso) && tempoIso <= todayIso);
             let ageDays = 0;
@@ -43847,7 +43951,7 @@ ${contentTypesSheetsXml}
                 ageDays = Math.floor((todayMs - new Date(`${tglBuat}T00:00:00`).getTime()) / 86400000);
             }
             if (isOverdue) {
-                overdue.push({ nama: p.nama || 'Pelanggan', sisa });
+                overdue.push({ nama: p.nama || 'Pelanggan', sisa, tempoIso });
                 totalSisa += sisa;
             } else if (ageDays >= 7) {
                 lama.push({ nama: p.nama || 'Pelanggan', sisa, ageDays });
@@ -43855,6 +43959,8 @@ ${contentTypesSheetsXml}
             }
         });
         if (overdue.length === 0 && lama.length === 0) return null;
+        overdue.sort((a, b) => String(a.tempoIso || '').localeCompare(String(b.tempoIso || '')));
+        lama.sort((a, b) => (b.ageDays || 0) - (a.ageDays || 0));
         const fmt = (n) => (typeof window.formatRp === 'function' ? window.formatRp(n) : `Rp${Number(n || 0).toLocaleString('id-ID')}`);
         const seg = [];
         if (overdue.length > 0) seg.push(`<b>${overdue.length} lewat jatuh tempo</b>`);
@@ -43923,12 +44029,12 @@ ${contentTypesSheetsXml}
         if (mode === 'TODAY') {
             st[`muted_${type}`] = true;
             if (typeof window.showToast === 'function') {
-                window.showToast(`🔕 Pengingat ${type} dimatikan sampai besok.`, 'info');
+                window.showToast(`🔕 Pengingat ${type} (${getCabangLabel()}) dimatikan sampai besok.`, 'info');
             }
         } else {
             st[`snooze_${type}`] = Date.now() + 60 * 60 * 1000;
             if (typeof window.showToast === 'function') {
-                window.showToast(`⏱️ Pengingat ${type} ditunda 1 jam.`, 'info');
+                window.showToast(`⏱️ Pengingat ${type} (${getCabangLabel()}) ditunda 1 jam.`, 'info');
             }
         }
         saveDailyState(st);
@@ -43944,10 +44050,12 @@ ${contentTypesSheetsXml}
         isHovered = false;
         lastTickTs = Date.now();
 
-        box.classList.remove('rem-saldo', 'rem-stok', 'rem-piutang', 'rem-shift');
-        box.classList.add(rem.cls || 'rem-shift');
+        const isZ2 = getCabangKey() === '2';
+        box.classList.remove('rem-saldo', 'rem-stok', 'rem-piutang', 'rem-shift', 'branch-z1', 'branch-z2');
+        box.classList.add(rem.cls || 'rem-shift', isZ2 ? 'branch-z2' : 'branch-z1');
 
         const iconEl = document.getElementById('zcRemIcon');
+        const branchEl = document.getElementById('zcRemBranchBadge');
         const kickerEl = document.getElementById('zcRemKicker');
         const titleEl = document.getElementById('zcRemTitle');
         const descEl = document.getElementById('zcRemDesc');
@@ -43956,6 +44064,11 @@ ${contentTypesSheetsXml}
         const fillEl = document.getElementById('zcRemProgressFill');
 
         if (iconEl) iconEl.textContent = rem.icon || '🔔';
+        if (branchEl) {
+            branchEl.textContent = `🏢 ${getCabangLabel()}`;
+            branchEl.classList.remove('branch-1', 'branch-2');
+            branchEl.classList.add(isZ2 ? 'branch-2' : 'branch-1');
+        }
         if (kickerEl) kickerEl.textContent = isPreview ? `PREVIEW • ${rem.kicker}` : rem.kicker;
         if (titleEl) titleEl.textContent = rem.title;
         if (descEl) descEl.innerHTML = rem.desc;
